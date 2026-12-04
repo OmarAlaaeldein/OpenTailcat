@@ -1,0 +1,1 @@
+Packaging update for F-Droid: the native engine can be built with newer Go 1.27 patch releases, and signed packages no longer carry the Android Gradle Plugin's dependency list. No changes to app behavior.

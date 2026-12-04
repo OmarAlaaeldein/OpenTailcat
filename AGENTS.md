@@ -10,7 +10,7 @@ Project metadata:
 - Android: `com.tailcat.vpn`, min API 26, target API 35, compile API 37
 - Toolchain: Kotlin 2.4.21, Gradle 9.9.1, JDK 21, Go 1.27.4, NDK `29.0.14206865`
 - Dependency versions: `gradle/libs.versions.toml`, `core-engine/go.mod`
-- Current version: 1.8.5 (`docs/releases/`)
+- Current version: 1.8.6 (`docs/releases/`)
 
 ## Status
 
@@ -135,6 +135,7 @@ Build gotchas:
 - Always include the flavor name (`github` or `fdroid`). Bare tasks like `testDebugUnitTest`, `assembleRelease`, or `lint` are ambiguous.
 - Pass `-PnoAbiSplits` to build a single universal APK for F-Droid. ABI splits cannot be combined with `bundleRelease` (AGP issue 402800800), so `app/build.gradle.kts` disables splits automatically when a task name contains `bundle`.
 - `app/libs/libtailcat.aar` is checked in. After any change under `core-engine/` or `third_party/`, rebuild it and commit `app/libs/libtailcat.aar`, `app/libs/libtailcat.aar.sha256`, and `app/libs/libtailcat.aar.sourcehash`. CI fails if either hash does not match.
+- F-Droid builds `assembleFdroidRelease -PnoAbiSplits` from a `v*` tag with a recipe kept in `fdroiddata`, not in this repo. Keep the `fdroid` APK free of updater code and `REQUEST_INSTALL_PACKAGES`.
 - Do not add a Gradle toolchain auto-provisioning plugin such as `org.gradle.toolchains.foojay-resolver-convention`. F-Droid's scanner rejects plugins that download JDK binaries from third parties. `gradle/gradle-daemon-jvm.properties` pins the daemon JVM instead.
 
 Rebuilding the AAR:
@@ -143,7 +144,7 @@ Rebuilding the AAR:
 env GOTOOLCHAIN=go1.27.4 core-engine/build-aar.sh && unzip -l app/libs/libtailcat.aar
 ```
 
-`build-aar.sh` enforces Go 1.27.4, NDK `29.0.14206865`, 16 KB ELF LOAD alignment, `-javapkg=com.tailcat.golib`, `-androidapi=26`, `arm64` + `amd64` targets, expected Java API methods, and consumer ProGuard rules. Cross-host CI compares module lists, Java API, and source hash.
+`build-aar.sh` requires Go 1.27.4 or a newer 1.27 patch (F-Droid takes Go from Debian `trixie-backports`; the checked-in AAR is built with 1.27.4), NDK `29.0.14206865`, 16 KB ELF LOAD alignment, `-javapkg=com.tailcat.golib`, `-androidapi=26`, `arm64` + `amd64` targets, expected Java API methods, and consumer ProGuard rules. Cross-host CI compares module lists, Java API, and source hash.
 
 ## Release process
 

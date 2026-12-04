@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Deterministic and Reproducible Build Script for libtailcat.aar
-# Requirements: Go 1.27.4, Android NDK (API 26+)
+# Requirements: Go 1.27.4 (or a newer 1.27 patch), Android NDK (API 26+)
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
@@ -60,11 +60,15 @@ fi
 echo "==> Using Android NDK: ${ANDROID_NDK_HOME} (Pkg.Revision = ${NDK_REVISION})"
 echo "==> Using Go: $(go version)"
 
-# Enforce exact Go version 1.27.4 (1.27.2 carries GO-2026-6809 in crypto/x509;
-# 1.27.1 carries GO-2026-6611/6612/6613/6617)
+# Require Go 1.27.4 or a newer 1.27 patch release. Older patches carry known
+# vulnerabilities (1.27.2: GO-2026-6809 in crypto/x509; 1.27.1:
+# GO-2026-6611/6612/6613/6617). Distributions such as Debian, whose Go package
+# F-Droid builds with, move to newer patches on their own schedule. The
+# checked-in AAR is built with exactly 1.27.4.
 GO_VER_STR="$(go version)"
-if [[ "${GO_VER_STR}" != *"go version go1.27.4 "* ]]; then
-    echo "ERROR: Pinned Go version 1.27.4 is required. Found: ${GO_VER_STR}" >&2
+GO_VER_RE='go version go1\.27\.([0-9]+) '
+if [[ ! "${GO_VER_STR}" =~ ${GO_VER_RE} ]] || (( BASH_REMATCH[1] < 4 )); then
+    echo "ERROR: Go 1.27.4 or a newer 1.27 patch is required. Found: ${GO_VER_STR}" >&2
     exit 1
 fi
 

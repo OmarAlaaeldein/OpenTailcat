@@ -31,8 +31,8 @@ android {
         applicationId = "com.tailcat.vpn"
         minSdk = 26
         targetSdk = 35
-        versionCode = 56
-        versionName = "1.8.5"
+        versionCode = 57
+        versionName = "1.8.6"
 
         buildConfigField("String", "REPO_SLUG", "\"$repoSlug\"")
 
@@ -101,6 +101,12 @@ android {
             include("arm64-v8a", "x86_64")
             isUniversalApk = false
         }
+    }
+    // Leave AGP's dependency list out of signed packages: it is encrypted so
+    // that only Google can read it, which F-Droid does not accept.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
