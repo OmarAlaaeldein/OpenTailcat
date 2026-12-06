@@ -156,6 +156,15 @@ object DnsValidator {
     }
 
     private fun validateIpv6(ipStr: String): DnsValidationResult {
+        // Syntactic pre-check: an IPv6 literal contains only hex digits,
+        // colons, and (for an embedded IPv4 tail) dots. Anything else —
+        // including a hostname with a stray colon such as "zz::1" — is
+        // refused here, before InetAddress.getByName could treat it as a
+        // name and hand it to a resolver.
+        if (ipStr.any { it !in '0'..'9' && it !in 'a'..'f' && it !in 'A'..'F' && it != ':' && it != '.' }) {
+            return DnsValidationResult.Invalid("Invalid IPv6 address format")
+        }
+
         val parsed = runCatching {
             val addr = InetAddress.getByName(ipStr)
             if (addr is Inet6Address) addr else null

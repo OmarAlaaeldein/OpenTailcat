@@ -208,7 +208,7 @@ The `github` flavor enables the self-updater (`UPDATER_ENABLED = true`) and adds
 | --- | --- | --- |
 | IPv4 TCP | Terminated by gVisor, proxied via `Client.DialTCP`, half-close forwarded, max 512 active connections | Gateway |
 | UDP/53 & TCP/53 | Forwarded to TUN destination (`PROFILE_RESOLVER`) or `ForcedDNS` (`FORCED_RESOLVER`). When `tcpOnly` is set, UDP/53 switches to pipelined DNS-over-TCP with EDNS-aware TC truncation (512 B classic fallback) | Gateway |
-| Other IPv4 UDP | `Client.DialUDP`, device-wide 1024-flow LRU table; idle timeouts: 2 s answered DNS / 10 s unanswered DNS / 30 s unreplied UDP / 2 min replied UDP | Gateway |
+| Other IPv4 UDP | `Client.DialUDP`, device-wide 1024-flow LRU table; idle timeouts: 2 s answered DNS / 20 s unanswered DNS / 30 s unreplied UDP / 2 min replied UDP | Gateway |
 | UDP payload > 1232 B | Dropped (`mtuExceeded`); unfragmented packets get local ICMP Frag-Needed (1260) or Packet Too Big (1280), rate-limited to 100/s | None |
 | IPv6 TCP/UDP | Same 15 s TCP / 10 s UDP dial timeouts; public IPv6 rejected pre-dial when `ipv6Egress` is false (NAT64 `64:ff9b::/96` exempt) | Gateway if IPv6 WAN works, else RST/drop |
 | Destination in a user-blocked country | Refused in `resolveFlowDestination` after the DNS redirect and IPv6 gate (TCP RST, UDP drop), counted in `policyRejections`; well-known NAT64 is judged by its embedded IPv4. The engine's own speed-test and exit-IP flows bypass the gate by design | None |

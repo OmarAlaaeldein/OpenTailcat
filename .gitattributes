@@ -1,0 +1,6 @@
+# Test fixtures are compared byte-for-byte against Go's json.MarshalIndent
+# output, which uses LF line endings (see core-engine/exitnode/contract_test.go
+# and the Kotlin ExitNodeStatsTest that reads the same files). Force LF in the
+# working tree on every platform so a CRLF checkout (core.autocrlf=true on
+# Windows) cannot fail the contract tests.
+core-engine/testdata/*.json text eol=lf
