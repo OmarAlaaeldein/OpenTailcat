@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.tailcat.vpn.core.speedtest.SpeedTestStage
+import com.tailcat.vpn.core.speedtest.formatSpeedMbps
 import com.tailcat.vpn.ui.theme.AccentCyan
 import com.tailcat.vpn.ui.theme.BorderSubtle
 import com.tailcat.vpn.ui.theme.EmeraldConnected
@@ -28,7 +29,6 @@ import com.tailcat.vpn.ui.theme.TextPrimary
 import com.tailcat.vpn.ui.theme.TextSecondary
 import com.tailcat.vpn.ui.theme.VioletDerp
 import com.tailcat.vpn.ui.theme.rememberReducedMotion
-import java.util.Locale
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -145,7 +145,7 @@ fun SpeedometerGauge(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             val stageLabel = when (stage) {
                 SpeedTestStage.IDLE -> "READY"
-                SpeedTestStage.MEASURING_PING -> "MEASURING PING"
+                SpeedTestStage.MEASURING_PING -> "MEASURING LATENCY"
                 SpeedTestStage.TESTING_DOWNLOAD -> "DOWNLOAD"
                 SpeedTestStage.TESTING_UPLOAD -> "UPLOAD"
                 SpeedTestStage.COMPLETED -> "TEST COMPLETE"
@@ -161,7 +161,7 @@ fun SpeedometerGauge(
             Text(text = stageLabel, color = stageColor, style = TailcatText.Eyebrow)
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = String.format(Locale.US, "%.1f", currentSpeedMbps),
+                text = formatSpeedMbps(currentSpeedMbps),
                 color = TextPrimary,
                 style = TailcatText.Display
             )

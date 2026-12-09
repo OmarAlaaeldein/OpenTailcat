@@ -1,5 +1,6 @@
 package com.tailcat.vpn.ui.screens.speedtest
 
+import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -38,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -57,8 +59,8 @@ import com.tailcat.vpn.BuildConfig
 import com.tailcat.vpn.core.speedtest.FindingSeverity
 import com.tailcat.vpn.core.speedtest.SpeedTestReport
 import com.tailcat.vpn.core.speedtest.SpeedTestStage
+import com.tailcat.vpn.core.speedtest.formatSpeedMbps
 import com.tailcat.vpn.ui.screens.speedtest.components.SpeedometerGauge
-import java.util.Locale
 import kotlinx.coroutines.launch
 import com.tailcat.vpn.ui.theme.panel
 import com.tailcat.vpn.ui.theme.TailcatButtons
@@ -69,6 +71,7 @@ import com.tailcat.vpn.ui.theme.EmeraldConnected
 import com.tailcat.vpn.ui.theme.RedDegraded
 import com.tailcat.vpn.ui.theme.SurfaceDark
 import com.tailcat.vpn.ui.theme.SurfaceElevated
+import com.tailcat.vpn.ui.theme.TextMuted
 import com.tailcat.vpn.ui.theme.TextPrimary
 import com.tailcat.vpn.ui.theme.TextSecondary
 import com.tailcat.vpn.ui.theme.VioletDerp
@@ -92,6 +95,13 @@ fun SpeedTestScreen(
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
+
+    DisposableEffect(viewModel) {
+        onDispose {
+            // A rotation disposes this too, but the user has not left.
+            if ((context as? Activity)?.isChangingConfigurations != true) viewModel.onScreenLeft()
+        }
+    }
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -199,14 +209,14 @@ fun SpeedTestScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // 4-Card Telemetry Grid (Ping, Jitter, Download, Upload)
+            // 4-Card Telemetry Grid (latency, jitter, download, upload)
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     MetricTile(
-                        title = "PING (RTT)",
+                        title = "HTTPS LATENCY",
                         value = if (testState.pingMs > 0) "${testState.pingMs} ms" else "--",
                         icon = Icons.Default.Timer,
                         tint = AccentCyan,
@@ -214,7 +224,7 @@ fun SpeedTestScreen(
                         modifier = Modifier.weight(1f)
                     )
                     MetricTile(
-                        title = "JITTER",
+                        title = "HTTPS JITTER",
                         value = if (testState.jitterMs > 0) "±${testState.jitterMs} ms" else "--",
                         icon = Icons.Default.Waves,
                         tint = AccentCyan,
@@ -229,7 +239,7 @@ fun SpeedTestScreen(
                 ) {
                     MetricTile(
                         title = "DOWNLOAD",
-                        value = if (testState.downloadMbps > 0) String.format(Locale.US, "%.1f Mbps", testState.downloadMbps) else "--",
+                        value = if (testState.downloadMbps > 0) "${formatSpeedMbps(testState.downloadMbps)} Mbps" else "--",
                         icon = Icons.Default.ArrowDownward,
                         tint = EmeraldConnected,
                         isActive = testState.stage == SpeedTestStage.TESTING_DOWNLOAD,
@@ -237,7 +247,7 @@ fun SpeedTestScreen(
                     )
                     MetricTile(
                         title = "UPLOAD",
-                        value = if (testState.uploadMbps > 0) String.format(Locale.US, "%.1f Mbps", testState.uploadMbps) else "--",
+                        value = if (testState.uploadMbps > 0) "${formatSpeedMbps(testState.uploadMbps)} Mbps" else "--",
                         icon = Icons.Default.ArrowUpward,
                         tint = VioletDerp,
                         isActive = testState.stage == SpeedTestStage.TESTING_UPLOAD,
@@ -246,7 +256,13 @@ fun SpeedTestScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Latency and jitter time a complete HTTPS request, not a network round trip.",
+                style = MaterialTheme.typography.bodySmall.copy(color = TextMuted, fontSize = 11.sp)
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
 
             if (testState.stage == SpeedTestStage.FAILED) {
                 val headline = testState.errorMessage ?: "The benchmark could not complete"

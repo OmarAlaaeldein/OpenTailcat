@@ -144,8 +144,15 @@ class ProfileRepository(private val preferencesStore: PreferencesStorage) {
         }
         _profiles.value = updatedList
 
-        // Always activate the newly paired or updated profile immediately
-        setActiveProfile(profile)
+        // Always activate the newly paired or updated profile immediately. The
+        // active profile's id is already stored, so refreshing it cannot fail.
+        if (_activeProfile.value?.id == profile.id) {
+            _activeProfile.value = profile
+        } else if (!setActiveProfile(profile)) {
+            return Result.failure(
+                IllegalStateException("The gateway was saved but could not be selected")
+            )
+        }
 
         return Result.success(profile)
     }
@@ -182,11 +189,12 @@ class ProfileRepository(private val preferencesStore: PreferencesStorage) {
         return Result.success(updated)
     }
 
-    fun setActiveProfile(profile: GatewayProfile) {
+    /** Returns false, changing nothing, when the selection could not be saved. */
+    fun setActiveProfile(profile: GatewayProfile): Boolean {
         require(_profiles.value.any { it.id == profile.id }) { "Profile is not saved" }
-        if (preferencesStore.saveActiveProfileId(profile.id)) {
-            _activeProfile.value = profile
-        }
+        if (!preferencesStore.saveActiveProfileId(profile.id)) return false
+        _activeProfile.value = profile
+        return true
     }
 
     fun deleteProfile(id: String) {

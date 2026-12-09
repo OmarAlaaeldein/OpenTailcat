@@ -50,6 +50,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -193,7 +194,7 @@ fun HomeScreen(
             // status or a shorter phone scrolls instead of resizing the controls.
             val shareBlock = 88.dp
             val aboveShare = maxHeight - shareBlock
-            val ring = (aboveShare - 292.dp).coerceIn(180.dp, minOf(maxWidth, 340.dp))
+            val ring = powerRingSize(aboveShare - 292.dp, maxWidth)
             Column(modifier = Modifier.fillMaxSize()) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -265,6 +266,7 @@ fun HomeScreen(
 
                     TelemetryCard(
                         metrics = metrics,
+                        tunnelState = tunnelState,
                         egressInfo = egressInfo,
                         mtu = activeProfile?.mtu ?: 1280,
                         onRefreshIp = viewModel::refreshIp,
@@ -302,6 +304,15 @@ fun HomeScreen(
             onDismiss = { showAddDialog = false }
         )
     }
+}
+
+/**
+ * The ring takes the free height, between a floor and a ceiling. A window
+ * narrower than the floor wins: the ring never exceeds the width.
+ */
+internal fun powerRingSize(free: Dp, maxWidth: Dp): Dp {
+    val ceiling = minOf(maxWidth, 340.dp).coerceAtLeast(0.dp)
+    return free.coerceIn(minOf(180.dp, ceiling), ceiling)
 }
 
 /** The other role, held in the open space under the connection card. */

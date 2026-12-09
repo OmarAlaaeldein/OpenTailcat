@@ -99,7 +99,10 @@ class HomeViewModel : ViewModel() {
 
     fun selectProfile(profile: GatewayProfile) {
         val changed = profile.id != activeProfile.value?.id
-        profileRepository.setActiveProfile(profile)
+        if (!profileRepository.setActiveProfile(profile)) {
+            showMessage("Could not save the gateway selection. The previous gateway is still selected.")
+            return
+        }
         if (changed) {
             tunnelController.clearLastError()
             stopSessionForProfileChange()

@@ -11,53 +11,106 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.isActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import com.tailcat.vpn.core.tls.PinnedHttps
 import kotlin.math.abs
-import kotlin.math.round
 
-class SpeedTestEngine {
+/** What a run measures with. Tests substitute it; the app uses [AppSpeedTestBackend]. */
+interface SpeedTestBackend {
+    fun tunnelState(): TunnelState
+    fun tunnelStats(): NetworkMetrics?
+
+    /** Gateway measurements. They block in native code and cannot be interrupted. */
+    fun gatewayPingMs(): Long
+    fun gatewayDownloadMbps(onProgress: (Double, Float) -> Unit): Double
+    fun gatewayUploadMbps(onProgress: (Double, Float) -> Unit): Double
+
+    /** Device-route measurements. [devicePingMs] returns -1 on failure. */
+    fun devicePingMs(): Long
+    suspend fun deviceDownloadMbps(onProgress: (Double, Float) -> Unit): Double
+    suspend fun deviceUploadMbps(onProgress: (Double, Float) -> Unit): Double
+}
+
+/**
+ * Runs one benchmark at a time. Every run has an id, and only the newest run
+ * may publish: a run that was cancelled, reset or replaced can still be
+ * blocked in a native measurement, and whatever it returns is dropped.
+ */
+class SpeedTestEngine(private val backend: SpeedTestBackend = AppSpeedTestBackend()) {
 
     private val _testState = MutableStateFlow(SpeedTestResult())
     val testState: StateFlow<SpeedTestResult> = _testState.asStateFlow()
 
-    private var currentStage: SpeedTestStage = SpeedTestStage.IDLE
-    private var stageDetail: String? = null
+    private val stateLock = Any()
+    private var activeRun = 0L
 
-    suspend fun runSpeedTest(viaGateway: Boolean = false) = withContext(Dispatchers.IO) {
-        currentStage = SpeedTestStage.MEASURING_PING
-        stageDetail = null
-        val initialTunnel = tunnelState()
-        _testState.value = SpeedTestResult(
-            stage = SpeedTestStage.MEASURING_PING,
-            progress = 0.05f,
-            viaGateway = viaGateway,
-            tunnelState = initialTunnel
+    /** Held while measuring, so a superseded run's traffic does not skew the next one. */
+    private val measuring = Mutex()
+
+    private fun beginRun(initial: SpeedTestResult): Long = synchronized(stateLock) {
+        _testState.value = initial
+        ++activeRun
+    }
+
+    private fun publish(run: Long, change: (SpeedTestResult) -> SpeedTestResult) {
+        synchronized(stateLock) {
+            if (run == activeRun) _testState.value = change(_testState.value)
+        }
+    }
+
+    fun reset() {
+        synchronized(stateLock) {
+            activeRun++
+            _testState.value = SpeedTestResult()
+        }
+    }
+
+    suspend fun runSpeedTest(viaGateway: Boolean = false) {
+        val initialTunnel = backend.tunnelState()
+        // Claimed before the first suspension, so ids follow the order of calls.
+        val run = beginRun(
+            SpeedTestResult(
+                stage = SpeedTestStage.MEASURING_PING,
+                progress = 0.05f,
+                viaGateway = viaGateway,
+                tunnelState = initialTunnel
+            )
         )
+        withContext(Dispatchers.IO) {
+            measuring.withLock { measure(run, viaGateway, initialTunnel) }
+        }
+    }
 
+    private suspend fun measure(run: Long, viaGateway: Boolean, initialTunnel: TunnelState) {
+        var currentStage = SpeedTestStage.MEASURING_PING
+        var stageDetail: String? = null
         try {
-            // Stage 1: Ping & Jitter Measurement
+            // Stage 1: latency and jitter of a whole HTTPS request.
             val pingSamples = mutableListOf<Long>()
             var lastPingError: String? = null
             for (i in 1..5) {
-                if (!isActive) return@withContext
+                currentCoroutineContext().ensureActive()
                 val ping = if (viaGateway) {
-                    runCatching { TailcatApplication.instance.tunnelEngine.measureTunnelPingMs() }
-                        .onFailure { lastPingError = it.message ?: "Tunnel ping failed" }
+                    runCatching { backend.gatewayPingMs() }
+                        .onFailure { lastPingError = it.message ?: "Tunnel latency request failed" }
                         .getOrDefault(-1L)
                 } else {
-                    measureSinglePing().also { if (it <= 0L && lastPingError == null) {
+                    backend.devicePingMs().also { if (it <= 0L && lastPingError == null) {
                         lastPingError = "Latency endpoint unreachable"
                     } }
                 }
+                currentCoroutineContext().ensureActive()
                 if (ping > 0) {
                     pingSamples.add(ping)
                 }
-                _testState.value = _testState.value.copy(
-                    pingMs = if (pingSamples.isNotEmpty()) pingSamples.average().toLong() else 0L,
-                    progress = 0.05f + (i * 0.03f)
-                )
+                publish(run) {
+                    it.copy(
+                        pingMs = if (pingSamples.isNotEmpty()) pingSamples.average().toLong() else 0L,
+                        progress = 0.05f + (i * 0.03f)
+                    )
+                }
                 delay(150)
             }
 
@@ -72,61 +125,66 @@ class SpeedTestEngine {
                 0L
             }
 
+            currentCoroutineContext().ensureActive()
             currentStage = SpeedTestStage.TESTING_DOWNLOAD
             stageDetail = if (viaGateway) "gateway download via Client.DialTCP" else "device-route download"
-            _testState.value = _testState.value.copy(
-                stage = SpeedTestStage.TESTING_DOWNLOAD,
-                pingMs = finalPing,
-                jitterMs = jitter,
-                progress = 0.20f
-            )
+            publish(run) {
+                it.copy(
+                    stage = SpeedTestStage.TESTING_DOWNLOAD,
+                    pingMs = finalPing,
+                    jitterMs = jitter,
+                    progress = 0.20f
+                )
+            }
 
             // The gateway and device-route tests report the running rate the
             // same way, so the gauge moves during either.
             val onDownload: (Double, Float) -> Unit = { currentMbps, stageProgress ->
-                val shown = round(currentMbps * 10.0) / 10.0
-                _testState.value = _testState.value.copy(
-                    downloadMbps = shown,
-                    currentSpeedGauge = shown,
-                    progress = 0.20f + (stageProgress * 0.40f)
-                )
+                publish(run) {
+                    it.copy(
+                        downloadMbps = currentMbps,
+                        currentSpeedGauge = currentMbps,
+                        progress = 0.20f + (stageProgress * 0.40f)
+                    )
+                }
             }
             val downloadSpeed = if (viaGateway) {
-                runCatching { TailcatApplication.instance.tunnelEngine.measureTunnelDownloadMbps(onDownload) }
+                runCatching { backend.gatewayDownloadMbps(onDownload) }
                     .getOrElse { throw IllegalStateException(it.message ?: "Tunnel download failed", it) }
                     .also { mbps -> check(mbps > 0.0) { "Download test returned no data" } }
-            } else measureDownloadSpeed(onDownload)
+            } else backend.deviceDownloadMbps(onDownload)
 
+            currentCoroutineContext().ensureActive()
             currentStage = SpeedTestStage.TESTING_UPLOAD
             stageDetail = if (viaGateway) "gateway upload via Client.DialTCP" else "device-route upload"
-            _testState.value = _testState.value.copy(
-                stage = SpeedTestStage.TESTING_UPLOAD,
-                downloadMbps = downloadSpeed,
-                currentSpeedGauge = 0.0,
-                progress = 0.60f
-            )
-
-            val onUpload: (Double, Float) -> Unit = { currentMbps, stageProgress ->
-                val shown = round(currentMbps * 10.0) / 10.0
-                _testState.value = _testState.value.copy(
-                    uploadMbps = shown,
-                    currentSpeedGauge = shown,
-                    progress = 0.60f + (stageProgress * 0.40f)
+            publish(run) {
+                it.copy(
+                    stage = SpeedTestStage.TESTING_UPLOAD,
+                    downloadMbps = downloadSpeed,
+                    currentSpeedGauge = 0.0,
+                    progress = 0.60f
                 )
             }
+
+            val onUpload: (Double, Float) -> Unit = { currentMbps, stageProgress ->
+                publish(run) {
+                    it.copy(
+                        uploadMbps = currentMbps,
+                        currentSpeedGauge = currentMbps,
+                        progress = 0.60f + (stageProgress * 0.40f)
+                    )
+                }
+            }
             val uploadSpeed = if (viaGateway) {
-                runCatching { TailcatApplication.instance.tunnelEngine.measureTunnelUploadMbps(onUpload) }
+                runCatching { backend.gatewayUploadMbps(onUpload) }
                     .getOrElse { throw IllegalStateException(it.message ?: "Tunnel upload failed", it) }
                     .also { mbps -> check(mbps > 0.0) { "Upload test returned no data" } }
-            } else measureUploadSpeed(onUpload)
+            } else backend.deviceUploadMbps(onUpload)
 
             // Stage 4: Completed
+            currentCoroutineContext().ensureActive()
             val metrics = snapshotMetrics(viaGateway)
-            val tunnel = if (!viaGateway && initialTunnel == TunnelState.DISCONNECTED) {
-                TunnelState.DISCONNECTED
-            } else {
-                tunnelState()
-            }
+            val tunnel = reportedTunnelState(viaGateway, initialTunnel)
             val findings = SpeedTroubleshooter.diagnose(
                 tunnelState = tunnel,
                 metrics = metrics,
@@ -136,30 +194,29 @@ class SpeedTestEngine {
                 nowUnixSec = System.currentTimeMillis() / 1000L,
                 stageDetail = stageDetail
             )
-            _testState.value = _testState.value.copy(
-                stage = SpeedTestStage.COMPLETED,
-                downloadMbps = downloadSpeed,
-                uploadMbps = uploadSpeed,
-                currentSpeedGauge = downloadSpeed,
-                progress = 1.0f,
-                failedStage = null,
-                stageDetail = stageDetail,
-                findings = findings,
-                errorMessage = null,
-                metricsSnapshot = metrics,
-                tunnelState = tunnel
-            )
-
+            publish(run) {
+                it.copy(
+                    stage = SpeedTestStage.COMPLETED,
+                    downloadMbps = downloadSpeed,
+                    uploadMbps = uploadSpeed,
+                    currentSpeedGauge = downloadSpeed,
+                    progress = 1.0f,
+                    failedStage = null,
+                    stageDetail = stageDetail,
+                    findings = findings,
+                    errorMessage = null,
+                    metricsSnapshot = metrics,
+                    tunnelState = tunnel
+                )
+            }
         } catch (error: CancellationException) {
             throw error
         } catch (e: Exception) {
+            // A cancelled measurement can surface as an ordinary I/O error.
+            currentCoroutineContext().ensureActive()
             val failed = currentStage
             val metrics = snapshotMetrics(viaGateway)
-            val tunnel = if (!viaGateway && initialTunnel == TunnelState.DISCONNECTED) {
-                TunnelState.DISCONNECTED
-            } else {
-                tunnelState()
-            }
+            val tunnel = reportedTunnelState(viaGateway, initialTunnel)
             val findings = SpeedTroubleshooter.diagnose(
                 tunnelState = tunnel,
                 metrics = metrics,
@@ -169,32 +226,61 @@ class SpeedTestEngine {
                 nowUnixSec = System.currentTimeMillis() / 1000L,
                 stageDetail = stageDetail
             )
-            _testState.value = _testState.value.copy(
-                stage = SpeedTestStage.FAILED,
-                errorMessage = SpeedTroubleshooter.sanitizeMessage(
-                    e.message ?: "Speed test encountered an error"
-                ).ifBlank { "Speed test encountered an error" },
-                failedStage = failed,
-                stageDetail = stageDetail,
-                findings = findings,
-                metricsSnapshot = metrics,
-                tunnelState = tunnel
-            )
+            publish(run) {
+                it.copy(
+                    stage = SpeedTestStage.FAILED,
+                    errorMessage = SpeedTroubleshooter.sanitizeMessage(
+                        e.message ?: "Speed test encountered an error"
+                    ).ifBlank { "Speed test encountered an error" },
+                    failedStage = failed,
+                    stageDetail = stageDetail,
+                    findings = findings,
+                    metricsSnapshot = metrics,
+                    tunnelState = tunnel
+                )
+            }
         }
     }
 
-    private fun tunnelState(): TunnelState = runCatching {
+    private fun reportedTunnelState(viaGateway: Boolean, initialTunnel: TunnelState): TunnelState =
+        if (!viaGateway && initialTunnel == TunnelState.DISCONNECTED) {
+            TunnelState.DISCONNECTED
+        } else {
+            backend.tunnelState()
+        }
+
+    private fun snapshotMetrics(viaGateway: Boolean): NetworkMetrics? {
+        if (!viaGateway && backend.tunnelState() != TunnelState.CONNECTED) return null
+        return backend.tunnelStats()
+    }
+
+    companion object {
+        /** The measured rate in decimal Mbps, unrounded and with no floor. */
+        internal fun measuredMbps(bytes: Long, elapsedMs: Long): Double =
+            (bytes * 8.0) / ((elapsedMs.coerceAtLeast(1L) / 1000.0) * 1_000_000.0)
+    }
+}
+
+/** The app's engine for gateway runs, pinned HTTPS over device routes otherwise. */
+internal class AppSpeedTestBackend : SpeedTestBackend {
+
+    override fun tunnelState(): TunnelState = runCatching {
         TailcatApplication.instance.tunnelController.tunnelState.value
     }.getOrDefault(TunnelState.DISCONNECTED)
 
-    private fun snapshotMetrics(viaGateway: Boolean): NetworkMetrics? {
-        if (!viaGateway && tunnelState() != TunnelState.CONNECTED) return null
-        return runCatching {
-            TailcatApplication.instance.tunnelEngine.getStats()
-        }.getOrNull()
-    }
+    override fun tunnelStats(): NetworkMetrics? = runCatching {
+        TailcatApplication.instance.tunnelEngine.getStats()
+    }.getOrNull()
 
-    private fun measureSinglePing(): Long {
+    override fun gatewayPingMs(): Long = TailcatApplication.instance.tunnelEngine.measureTunnelPingMs()
+
+    override fun gatewayDownloadMbps(onProgress: (Double, Float) -> Unit): Double =
+        TailcatApplication.instance.tunnelEngine.measureTunnelDownloadMbps(onProgress)
+
+    override fun gatewayUploadMbps(onProgress: (Double, Float) -> Unit): Double =
+        TailcatApplication.instance.tunnelEngine.measureTunnelUploadMbps(onProgress)
+
+    override fun devicePingMs(): Long {
         return try {
             val startTime = System.nanoTime()
             val conn = PinnedHttps.open("https://1.1.1.1/cdn-cgi/trace").apply {
@@ -218,7 +304,7 @@ class SpeedTestEngine {
         }
     }
 
-    private suspend fun measureDownloadSpeed(onProgress: (Double, Float) -> Unit): Double {
+    override suspend fun deviceDownloadMbps(onProgress: (Double, Float) -> Unit): Double {
         val testDurationMs = 5000L
         var totalBytesRead = 0L
         var startTime = 0L
@@ -240,12 +326,10 @@ class SpeedTestEngine {
                     if (bytes == -1) break
                     totalBytesRead += bytes
 
-                    val elapsedSec = (System.currentTimeMillis() - startTime) / 1000.0
-                    if (elapsedSec > 0.3) {
-                        val rawMbps = (totalBytesRead * 8.0) / (elapsedSec * 1_000_000.0)
-                        val cleanMbps = round(rawMbps * 10.0) / 10.0
-                        val stageProgress = ((System.currentTimeMillis() - startTime) / testDurationMs.toFloat()).coerceIn(0f, 1f)
-                        onProgress(cleanMbps, stageProgress)
+                    val elapsedMs = System.currentTimeMillis() - startTime
+                    if (elapsedMs > 300) {
+                        val stageProgress = (elapsedMs / testDurationMs.toFloat()).coerceIn(0f, 1f)
+                        onProgress(SpeedTestEngine.measuredMbps(totalBytesRead, elapsedMs), stageProgress)
                     }
                 }
             }
@@ -258,12 +342,10 @@ class SpeedTestEngine {
         }
 
         check(totalBytesRead > 0L) { "Download test returned no data" }
-        val totalElapsedSec = ((System.currentTimeMillis() - startTime).coerceAtLeast(1L)) / 1000.0
-        val finalMbps = round(((totalBytesRead * 8.0) / (totalElapsedSec * 1_000_000.0)) * 10.0) / 10.0
-        return finalMbps.coerceAtLeast(0.1)
+        return SpeedTestEngine.measuredMbps(totalBytesRead, System.currentTimeMillis() - startTime)
     }
 
-    private suspend fun measureUploadSpeed(onProgress: (Double, Float) -> Unit): Double {
+    override suspend fun deviceUploadMbps(onProgress: (Double, Float) -> Unit): Double {
         val testDurationMs = 4000L
         var totalBytesSent = 0L
         var startTime = 0L
@@ -285,12 +367,10 @@ class SpeedTestEngine {
                     stream.write(buffer)
                     totalBytesSent += buffer.size
 
-                    val elapsedSec = (System.currentTimeMillis() - startTime) / 1000.0
-                    if (elapsedSec > 0.3) {
-                        val rawMbps = (totalBytesSent * 8.0) / (elapsedSec * 1_000_000.0)
-                        val cleanMbps = round(rawMbps * 10.0) / 10.0
-                        val stageProgress = ((System.currentTimeMillis() - startTime) / testDurationMs.toFloat()).coerceIn(0f, 1f)
-                        onProgress(cleanMbps, stageProgress)
+                    val elapsedMs = System.currentTimeMillis() - startTime
+                    if (elapsedMs > 300) {
+                        val stageProgress = (elapsedMs / testDurationMs.toFloat()).coerceIn(0f, 1f)
+                        onProgress(SpeedTestEngine.measuredMbps(totalBytesSent, elapsedMs), stageProgress)
                     }
                 }
                 stream.flush()
@@ -306,12 +386,6 @@ class SpeedTestEngine {
         }
 
         check(totalBytesSent > 0L) { "Upload test returned no data" }
-        val totalElapsedSec = ((System.currentTimeMillis() - startTime).coerceAtLeast(1L)) / 1000.0
-        val finalMbps = round(((totalBytesSent * 8.0) / (totalElapsedSec * 1_000_000.0)) * 10.0) / 10.0
-        return finalMbps.coerceAtLeast(0.1)
-    }
-
-    fun reset() {
-        _testState.value = SpeedTestResult()
+        return SpeedTestEngine.measuredMbps(totalBytesSent, System.currentTimeMillis() - startTime)
     }
 }

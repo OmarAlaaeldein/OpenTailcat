@@ -13,7 +13,18 @@ class SpeedTestBannerTest {
         // The banner used to say "not CONNECTED" on a connected phone before a run.
         assertEquals(SpeedTestBanner.GATEWAY, SpeedTestBanner.text(SpeedTestStage.IDLE, false, TunnelState.CONNECTED))
         assertEquals(SpeedTestBanner.DEVICE, SpeedTestBanner.text(SpeedTestStage.IDLE, false, TunnelState.DISCONNECTED))
-        assertEquals(SpeedTestBanner.HALF_UP, SpeedTestBanner.text(SpeedTestStage.IDLE, false, TunnelState.DEGRADED))
+        // DEGRADED is measured through the gateway, so the banner says so.
+        assertEquals(SpeedTestBanner.GATEWAY, SpeedTestBanner.text(SpeedTestStage.IDLE, false, TunnelState.DEGRADED))
+        assertEquals(SpeedTestBanner.HALF_UP, SpeedTestBanner.text(SpeedTestStage.IDLE, false, TunnelState.CONNECTING))
+        assertEquals(SpeedTestBanner.HALF_UP, SpeedTestBanner.text(SpeedTestStage.IDLE, false, TunnelState.RECONNECTING))
+    }
+
+    @Test
+    fun theBannerBeforeARunMatchesThePathTheRunWillUse() {
+        for (state in TunnelState.entries) {
+            val banner = SpeedTestBanner.text(SpeedTestStage.IDLE, false, state)
+            assertEquals(state.name, SpeedTestBanner.measuresViaGateway(state), banner == SpeedTestBanner.GATEWAY)
+        }
     }
 
     @Test

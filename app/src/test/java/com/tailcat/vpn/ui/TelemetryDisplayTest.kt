@@ -29,6 +29,20 @@ class TelemetryDisplayTest {
     )
 
     @Test
+    fun theDeviceIpIsNeverShownWhileATunnelIsStartingOrReconnecting() {
+        for (state in TunnelState.entries) {
+            val shown = TelemetryDisplay.egress(NetworkMetrics(), "198.51.100.7", 1_000L, state)
+            if (state == TunnelState.DISCONNECTED) {
+                assertEquals(TelemetryDisplay.Egress("Device IP", "198.51.100.7"), shown)
+                assertEquals(true, TelemetryDisplay.canShowDeviceIp(state))
+            } else {
+                assertEquals(state.name, TelemetryDisplay.Egress("Exit IP", "—"), shown)
+                assertEquals(false, TelemetryDisplay.canShowDeviceIp(state))
+            }
+        }
+    }
+
+    @Test
     fun degradedIsNotDescribedAsRelaying() {
         val label = TelemetryDisplay.statusLabel(TunnelState.DEGRADED, deviceOffline = false, engineAvailable = true)
         assertEquals("DEGRADED • GATEWAY NOT RESPONDING", label)

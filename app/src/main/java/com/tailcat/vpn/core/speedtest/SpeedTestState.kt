@@ -2,6 +2,17 @@ package com.tailcat.vpn.core.speedtest
 
 import com.tailcat.vpn.core.model.NetworkMetrics
 import com.tailcat.vpn.core.model.TunnelState
+import java.util.Locale
+
+/**
+ * A measured rate as shown on screen and in the report. A slow link keeps its
+ * digits instead of rounding to nothing or being raised to a floor.
+ */
+fun formatSpeedMbps(mbps: Double): String = when {
+    mbps > 0.0 && mbps < 0.01 -> "<0.01"
+    mbps > 0.0 && mbps < 1.0 -> String.format(Locale.US, "%.2f", mbps)
+    else -> String.format(Locale.US, "%.1f", mbps)
+}
 
 enum class SpeedTestStage {
     IDLE,

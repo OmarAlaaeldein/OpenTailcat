@@ -4,9 +4,11 @@ import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CheckboxColors
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 
 /**
@@ -74,9 +76,13 @@ internal val TailcatColorScheme = darkColorScheme(
 fun TailcatTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = TailcatColorScheme,
-        typography = Typography,
-        content = content
-    )
+        typography = Typography
+    ) {
+        // MaterialTheme does not set the content color; only Surface does, and
+        // this app draws on transparent Scaffolds and Modifier.panel(). Without
+        // this, text with no explicit color resolves to Color.Black.
+        CompositionLocalProvider(LocalContentColor provides TextPrimary, content = content)
+    }
 }
 
 object TailcatButtons {

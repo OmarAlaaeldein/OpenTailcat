@@ -25,10 +25,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -52,6 +55,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -91,6 +96,7 @@ fun AddProfileDialog(
 ) {
     // Keep the pairing token strictly in memory; never serialize secrets into savedInstanceState.
     var tokenInput by remember { mutableStateOf("") }
+    var showToken by remember { mutableStateOf(false) }
     var nameInput by rememberSaveable { mutableStateOf("") }
     var dnsInput by rememberSaveable {
         mutableStateOf(TailcatApplication.instance.preferencesStore.defaultDns)
@@ -185,6 +191,25 @@ fun AddProfileDialog(
                         errorMessage = null
                     },
                     label = { Text("Connection token (tc...)") },
+                    // The keyboard type does not mask the field in Compose.
+                    visualTransformation = if (showToken) {
+                        VisualTransformation.None
+                    } else {
+                        PasswordVisualTransformation()
+                    },
+                    trailingIcon = {
+                        IconButton(onClick = { showToken = !showToken }) {
+                            Icon(
+                                imageVector = if (showToken) {
+                                    Icons.Default.VisibilityOff
+                                } else {
+                                    Icons.Default.Visibility
+                                },
+                                contentDescription = if (showToken) "Hide token" else "Show token",
+                                tint = TextSecondary
+                            )
+                        }
+                    },
                     // Password type tells keyboards not to learn or suggest the credential.
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Password,

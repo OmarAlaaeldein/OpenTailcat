@@ -253,6 +253,51 @@ class ProfileRepositoryTest {
     }
 
     @Test
+    fun aSelectionThatCannotBeSavedIsReportedAndNotApplied() {
+        val backing = FakePreferencesStorage()
+        var failSelection = false
+        val storage = object : PreferencesStorage by backing {
+            override fun saveActiveProfileId(id: String?): Boolean =
+                if (failSelection) false else backing.saveActiveProfileId(id)
+        }
+        val repo = ProfileRepository(storage)
+        val first = repo.addOrUpdateFromToken("Only", validOfficialToken).getOrThrow()
+        val other = first.copy(id = "other", serverPublicKey = "bb", name = "Other")
+        backing.savedProfilesJson = JSONArray(backing.savedProfilesJson).put(
+            JSONObject().apply {
+                put("id", other.id)
+                put("name", other.name)
+                put("token", other.token)
+                put("serverPublicKey", other.serverPublicKey)
+            }
+        ).toString()
+        val reloaded = ProfileRepository(storage)
+        failSelection = true
+
+        assertFalse(reloaded.setActiveProfile(reloaded.profiles.value.last()))
+        assertEquals(first.id, reloaded.activeProfile.value?.id)
+
+        // Re-pairing the active gateway needs no new selection and still succeeds.
+        val again = reloaded.addOrUpdateFromToken("Renamed", validOfficialToken)
+        assertTrue(again.isSuccess)
+        assertEquals("Renamed", reloaded.activeProfile.value?.name)
+    }
+
+    @Test
+    fun pairingANewGatewayThatCannotBeSelectedFails() {
+        val storage = object : PreferencesStorage by FakePreferencesStorage() {
+            override fun saveActiveProfileId(id: String?): Boolean = false
+        }
+        val repo = ProfileRepository(storage)
+
+        val result = repo.addOrUpdateFromToken("Unselectable", validOfficialToken)
+
+        assertTrue(result.isFailure)
+        assertEquals(null, repo.activeProfile.value)
+        assertEquals(1, repo.profiles.value.size)
+    }
+
+    @Test
     fun writeFailureDoesNotMutateInMemoryProfiles() {
         val failingStorage = object : PreferencesStorage by FakePreferencesStorage() {
             override fun saveProfilesJson(json: String?): Boolean = false

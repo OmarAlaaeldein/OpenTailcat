@@ -27,13 +27,14 @@ object SpeedTestReport {
         result.errorMessage?.takeIf { it.isNotBlank() }?.let {
             lines += "error=${SpeedTroubleshooter.sanitizeMessage(it)}"
         }
+        // Latency and jitter time a whole HTTPS request, not a network round trip.
         lines += String.format(
             Locale.US,
-            "result: pingMs=%d jitterMs=%d downloadMbps=%.1f uploadMbps=%.1f",
+            "result: httpsRequestMs=%d httpsRequestJitterMs=%d downloadMbps=%s uploadMbps=%s",
             result.pingMs,
             result.jitterMs,
-            result.downloadMbps,
-            result.uploadMbps
+            formatSpeedMbps(result.downloadMbps),
+            formatSpeedMbps(result.uploadMbps)
         )
         lines += formatTunnel(result.metricsSnapshot, nowUnixSec)
         lines += "findings:"

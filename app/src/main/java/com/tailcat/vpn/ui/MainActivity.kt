@@ -81,7 +81,6 @@ class MainActivity : ComponentActivity() {
             requestedScreen.value = intent?.getStringExtra(EXTRA_SCREEN)
             intent?.removeExtra(EXTRA_SCREEN)
         }
-        TailcatApplication.instance.tunnelController.onUiResumed()
         // The UI is always dark: force light system-bar icons. The default
         // auto style would pick dark icons on a device set to light mode.
         enableEdgeToEdge(

@@ -21,7 +21,7 @@ class SpeedTestViewModel : ViewModel() {
     fun startSpeedTest() {
         activeJob?.cancel()
         val state = TailcatApplication.instance.tunnelController.tunnelState.value
-        val viaGateway = state == TunnelState.CONNECTED || state == TunnelState.DEGRADED
+        val viaGateway = SpeedTestBanner.measuresViaGateway(state)
         activeJob = viewModelScope.launch {
             engine.runSpeedTest(viaGateway)
         }
@@ -30,5 +30,14 @@ class SpeedTestViewModel : ViewModel() {
     fun reset() {
         activeJob?.cancel()
         engine.reset()
+    }
+
+    /**
+     * A run that is still measuring is abandoned: left in the background, a
+     * device-route run would keep going after a Connect and report a path it
+     * no longer used. A finished result stays on screen.
+     */
+    fun onScreenLeft() {
+        if (activeJob?.isActive == true) reset()
     }
 }

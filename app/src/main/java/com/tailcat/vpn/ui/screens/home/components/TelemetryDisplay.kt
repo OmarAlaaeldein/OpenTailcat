@@ -25,11 +25,21 @@ object TelemetryDisplay {
     data class Egress(val label: String, val value: String)
 
     /**
-     * While the tunnel is live the exit address comes only from the engine's
-     * audit through the tunnel; otherwise the device's own address is shown.
+     * The device address is looked up over the app's own routes, so it can be
+     * shown or refreshed only while the tunnel is off. In any other state the
+     * last answer is stale.
      */
-    fun egress(metrics: NetworkMetrics, deviceIp: String, nowSec: Long): Egress {
-        if (!metrics.isLiveRunning(nowSec)) return Egress("Device IP", deviceIp)
+    fun canShowDeviceIp(state: TunnelState): Boolean = state == TunnelState.DISCONNECTED
+
+    /**
+     * While the tunnel is live the exit address comes only from the engine's
+     * audit through the tunnel. While it is starting or reconnecting there is
+     * no address to show.
+     */
+    fun egress(metrics: NetworkMetrics, deviceIp: String, nowSec: Long, state: TunnelState): Egress {
+        if (!metrics.isLiveRunning(nowSec)) {
+            return if (canShowDeviceIp(state)) Egress("Device IP", deviceIp) else Egress("Exit IP", "—")
+        }
         val exit = metrics.tunnelEgressIp
         val error = metrics.egressAuditError
         val value = when {

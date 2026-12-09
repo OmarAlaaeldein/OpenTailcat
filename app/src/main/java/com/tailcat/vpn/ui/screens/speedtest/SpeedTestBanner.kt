@@ -12,10 +12,17 @@ object SpeedTestBanner {
     const val HALF_UP =
         "The tunnel is not connected. This run uses device routes, which enter the VPN interface while it is active; it is not a gateway measurement."
 
+    /**
+     * Whether a run started now measures through the gateway. The banner and
+     * the run share this: DEGRADED still has live pumps and a running engine.
+     */
+    fun measuresViaGateway(tunnelState: TunnelState): Boolean =
+        tunnelState == TunnelState.CONNECTED || tunnelState == TunnelState.DEGRADED
+
     fun text(stage: SpeedTestStage, viaGateway: Boolean, tunnelState: TunnelState): String = when {
         // A started or finished run reports the path it actually used.
         stage != SpeedTestStage.IDLE && viaGateway -> GATEWAY
-        stage == SpeedTestStage.IDLE && tunnelState == TunnelState.CONNECTED -> GATEWAY
+        stage == SpeedTestStage.IDLE && measuresViaGateway(tunnelState) -> GATEWAY
         tunnelState == TunnelState.DISCONNECTED -> DEVICE
         else -> HALF_UP
     }

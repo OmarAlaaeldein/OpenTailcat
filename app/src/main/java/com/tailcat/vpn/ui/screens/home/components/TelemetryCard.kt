@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.tailcat.vpn.core.metrics.TrafficFormat
 import com.tailcat.vpn.core.model.EgressInfo
 import com.tailcat.vpn.core.model.NetworkMetrics
+import com.tailcat.vpn.core.model.TunnelState
 import com.tailcat.vpn.service.VpnInterfaceSpec
 import com.tailcat.vpn.ui.theme.AccentCyan
 import com.tailcat.vpn.ui.theme.EmeraldConnected
@@ -47,6 +48,7 @@ import com.tailcat.vpn.ui.theme.panel
 @Composable
 fun TelemetryCard(
     metrics: NetworkMetrics,
+    tunnelState: TunnelState,
     egressInfo: EgressInfo,
     mtu: Int,
     onRefreshIp: () -> Unit = {},
@@ -58,7 +60,8 @@ fun TelemetryCard(
     // plane failed and metrics were stale. Now we require live RUNNING.
     val nowSec = System.currentTimeMillis() / 1000L
     val tunnelActive = metrics.isLiveRunning(nowSec)
-    val egress = TelemetryDisplay.egress(metrics, egressInfo.ip, nowSec)
+    val egress = TelemetryDisplay.egress(metrics, egressInfo.ip, nowSec, tunnelState)
+    val deviceLookup = !tunnelActive && TelemetryDisplay.canShowDeviceIp(tunnelState)
 
     Column(
         modifier = modifier
@@ -114,20 +117,20 @@ fun TelemetryCard(
                             overflow = TextOverflow.Ellipsis,
                             softWrap = false
                         )
-                    } else if (egressInfo.city != null || egressInfo.country != null) {
+                    } else if (deviceLookup && (egressInfo.city != null || egressInfo.country != null)) {
                         val location = listOfNotNull(egressInfo.city, egressInfo.country).joinToString(", ")
                         Text(text = location, color = TextSecondary, style = TailcatText.Eyebrow)
                     }
                 }
             }
 
-            if (!tunnelActive && egressInfo.isChecking) {
+            if (deviceLookup && egressInfo.isChecking) {
                 CircularProgressIndicator(
                     strokeWidth = 2.dp,
                     color = AccentCyan,
                     modifier = Modifier.size(16.dp)
                 )
-            } else if (!tunnelActive) {
+            } else if (deviceLookup) {
                 IconButton(onClick = onRefreshIp) {
                     Icon(
                         imageVector = Icons.Default.Refresh,
