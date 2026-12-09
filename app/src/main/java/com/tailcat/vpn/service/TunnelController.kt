@@ -201,6 +201,7 @@ class TunnelController(
 
     fun validateStartRequest(requireOnline: Boolean = true): String? {
         startBlocker?.invoke()?.let { return it }
+        if (!profileRepository.reloadIfUnreadable()) return ProfileRepository.UNREADABLE_MESSAGE
         val profile = profileRepository.activeProfile.value
             ?: return "Add a gateway token before connecting."
         if (requireOnline && !networkMonitor.isOnline) {

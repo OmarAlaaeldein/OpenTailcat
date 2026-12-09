@@ -15,6 +15,7 @@ class SplitTunnelExclusionsTest {
             listOf("com.alpha", "com.beta"),
             SplitTunnelExclusions.validPackages(
                 excluded = setOf("com.beta", "", "  ", "com.alpha", "com.uninstalled"),
+                ownPackage = "com.tailcat.vpn",
                 isInstalled = ::isInstalled
             )
         )
@@ -26,6 +27,7 @@ class SplitTunnelExclusionsTest {
             listOf("com.alpha", "com.beta", "com.gamma"),
             SplitTunnelExclusions.validPackages(
                 excluded = setOf("com.gamma", "com.alpha", "com.beta"),
+                ownPackage = "com.tailcat.vpn",
                 isInstalled = ::isInstalled
             )
         )
@@ -37,6 +39,7 @@ class SplitTunnelExclusionsTest {
             emptyList<String>(),
             SplitTunnelExclusions.validPackages(
                 excluded = emptySet(),
+                ownPackage = "com.tailcat.vpn",
                 isInstalled = ::isInstalled
             )
         )
@@ -48,7 +51,21 @@ class SplitTunnelExclusionsTest {
             emptyList<String>(),
             SplitTunnelExclusions.validPackages(
                 excluded = setOf("com.gone.one", "com.gone.two"),
+                ownPackage = "com.tailcat.vpn",
                 isInstalled = ::isInstalled
+            )
+        )
+    }
+
+    @Test
+    fun theAppNeverExcludesItself() {
+        // A stale or imported preference must not get past the settings UI.
+        assertEquals(
+            listOf("com.alpha"),
+            SplitTunnelExclusions.validPackages(
+                excluded = setOf("com.tailcat.vpn", "com.alpha"),
+                ownPackage = "com.tailcat.vpn",
+                isInstalled = { true }
             )
         )
     }

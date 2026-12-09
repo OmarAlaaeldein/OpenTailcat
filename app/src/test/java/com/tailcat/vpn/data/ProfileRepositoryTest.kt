@@ -298,6 +298,63 @@ class ProfileRepositoryTest {
     }
 
     @Test
+    fun rePairingKeepsTheProfilesDnsSettings() {
+        val first = repository.addOrUpdateFromToken(
+            "Home", validOfficialToken, customDns = "9.9.9.9", dnsPolicy = DnsPolicy.FORCED_RESOLVER
+        ).getOrThrow()
+
+        // The pairing dialog sends its defaults again.
+        val again = repository.addOrUpdateFromToken("", validOfficialToken).getOrThrow()
+
+        assertEquals(first.id, again.id)
+        assertEquals("9.9.9.9", again.customDns)
+        assertEquals(DnsPolicy.FORCED_RESOLVER, again.dnsPolicy)
+    }
+
+    @Test
+    fun unreadableStoredProfilesAreNeverOverwritten() {
+        val backing = FakePreferencesStorage()
+        ProfileRepository(backing).addOrUpdateFromToken("Kept", validOfficialToken).getOrThrow()
+        val stored = backing.savedProfilesJson
+        var readable = false
+        var writes = 0
+        val storage = object : PreferencesStorage by backing {
+            override fun readSavedProfilesJson(): Result<String?> =
+                if (readable) Result.success(backing.savedProfilesJson)
+                else Result.failure(IllegalStateException("keystore unavailable"))
+
+            override fun saveProfilesJson(json: String?): Boolean {
+                writes++
+                return backing.saveProfilesJson(json)
+            }
+        }
+        val repo = ProfileRepository(storage)
+
+        assertTrue(repo.profiles.value.isEmpty())
+        val refused = repo.addOrUpdateFromToken("Replacement", validOfficialToken)
+        assertEquals(ProfileRepository.UNREADABLE_MESSAGE, refused.exceptionOrNull()?.message)
+        repo.deleteProfile("anything")
+        assertEquals(0, writes)
+        assertEquals(stored, backing.savedProfilesJson)
+
+        // Once the Keystore answers again the stored gateways come back first.
+        readable = true
+        assertTrue(repo.reloadIfUnreadable())
+        assertEquals(listOf("Kept"), repo.profiles.value.map { it.name })
+        assertEquals("Kept", repo.activeProfile.value?.name)
+    }
+
+    @Test
+    fun deletingTheLastProfileStoresAnEmptyListNotNothing() {
+        val added = repository.addOrUpdateFromToken("Only", validOfficialToken).getOrThrow()
+
+        repository.deleteProfile(added.id)
+
+        assertEquals("[]", fakeStorage.savedProfilesJson)
+        assertTrue(ProfileRepository(fakeStorage).profiles.value.isEmpty())
+    }
+
+    @Test
     fun writeFailureDoesNotMutateInMemoryProfiles() {
         val failingStorage = object : PreferencesStorage by FakePreferencesStorage() {
             override fun saveProfilesJson(json: String?): Boolean = false

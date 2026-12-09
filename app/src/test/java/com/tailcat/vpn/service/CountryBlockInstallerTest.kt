@@ -67,6 +67,17 @@ class CountryBlockInstallerTest {
     }
 
     @Test
+    fun aSelectedCountryWithNoDataAbandonsTheStartWithoutCallingTheEngine() {
+        val engine = RecordingEngine()
+        val failure = assertThrows(PermanentStartFailure::class.java) {
+            CountryBlockInstaller.install(setOf("CN", "QQ"), "1.1.1.1", ranges, engine::set)
+        }
+        assertTrue(failure.message, failure.message!!.contains("QQ"))
+        // Installing only the known countries would connect without part of the filter.
+        assertTrue("the engine must not be called", engine.calls.isEmpty())
+    }
+
+    @Test
     fun aListTheEngineRejectsAbandonsTheStartWithItsMessage() {
         val engine = RecordingEngine(IllegalStateException("DNS resolver 1.0.1.9 is inside a blocked country"))
         val failure = assertThrows(PermanentStartFailure::class.java) {

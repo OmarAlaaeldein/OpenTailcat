@@ -21,19 +21,31 @@ class SealedPreferencesTest {
             }
             return true
         }
+
+        override fun clear(): Boolean {
+            if (!commitResult) return false
+            values.clear()
+            return true
+        }
     }
 
     /** Reversible stand-in for the Keystore; [broken] makes every call fail. */
     private class FakeCipher : ValueCipher {
         var broken = false
+        /** Decryption fails while sealing still works: the dangerous half. */
+        var openBroken = false
+        var keyExists = true
+
+        override fun hasKey(): Boolean = keyExists
 
         override fun seal(key: String, plain: String): String {
             check(!broken) { "keystore unavailable" }
+            keyExists = true // sealing creates a missing key
             return "$key|${plain.reversed()}"
         }
 
         override fun open(key: String, sealed: String): String {
-            check(!broken) { "keystore unavailable" }
+            check(!broken && !openBroken && keyExists) { "keystore unavailable" }
             val (boundKey, body) = sealed.split("|", limit = 2)
             check(boundKey == key) { "value belongs to another key" }
             return body.reversed()
@@ -110,5 +122,66 @@ class SealedPreferencesTest {
         assertEquals("true", prefs.getString("key_vpn_wanted"))
         assertEquals("1400", prefs.getString("key_default_mtu"))
         assertEquals("[\"a.app\",\"b.app\"]", prefs.getString("key_split_tunnel_excluded"))
+    }
+
+    @Test
+    fun aFailedReadIsNotCached() {
+        val backing = MapBacking()
+        SealedPreferences(backing, FakeCipher()).putString("profiles", "[1]")
+        val cipher = FakeCipher().apply { openBroken = true }
+        val prefs = SealedPreferences(backing, cipher)
+
+        assertEquals(SealedPreferences.Read.Unreadable, prefs.read("profiles"))
+        cipher.openBroken = false
+
+        assertEquals("[1]", prefs.getString("profiles"))
+        assertEquals(SealedPreferences.Read.Absent, prefs.read("never written"))
+    }
+
+    @Test
+    fun anUnreadableValueIsNeverOverwritten() {
+        val backing = MapBacking()
+        SealedPreferences(backing, FakeCipher()).putString("profiles", "[1]")
+        val stored = backing.values.getValue("profiles")
+        val prefs = SealedPreferences(backing, FakeCipher().apply { openBroken = true })
+
+        assertFalse(prefs.putString("profiles", "[]", commit = true))
+        assertFalse(prefs.putString("profiles", null, commit = true))
+        assertEquals(stored, backing.values["profiles"])
+        // Other keys, and flags that only need their newest value, still write.
+        assertTrue(prefs.putString("active", "a", commit = true))
+        assertTrue(prefs.putString("profiles", "[2]", commit = true, overwriteUnreadable = true))
+    }
+
+    @Test
+    fun valuesOfAKeyThatNoLongerExistsAreLostAndReplaceable() {
+        val backing = MapBacking()
+        SealedPreferences(backing, FakeCipher()).apply {
+            putString("profiles", "[1]")
+            putString("countries", "[\"CN\"]")
+        }
+        val cipher = FakeCipher().apply { keyExists = false }
+        val prefs = SealedPreferences(backing, cipher)
+
+        assertEquals(SealedPreferences.Read.Absent, prefs.read("profiles"))
+        assertTrue(prefs.putString("profiles", "[2]", commit = true))
+
+        // The rest of the old key's values went with it, so none stays stuck as
+        // "unreadable" once the new key exists.
+        assertEquals(setOf("profiles"), backing.values.keys)
+        assertEquals(SealedPreferences.Read.Absent, prefs.read("countries"))
+    }
+
+    @Test
+    fun anOldStoreIsDeletedOnlyAfterItWasImported() {
+        var deleted = 0
+        val delete = { deleted++; Unit }
+
+        assertFalse(migrateOldStore({ error("cannot open") }, { true }, delete))
+        assertFalse(migrateOldStore({ mapOf("a" to "b") }, { false }, delete))
+        assertEquals("kept for the next start", 0, deleted)
+
+        assertTrue(migrateOldStore({ mapOf("a" to "b") }, { true }, delete))
+        assertEquals(1, deleted)
     }
 }

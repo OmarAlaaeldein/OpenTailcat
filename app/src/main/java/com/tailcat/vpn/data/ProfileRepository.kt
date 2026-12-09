@@ -21,12 +21,30 @@ class ProfileRepository(private val preferencesStore: PreferencesStorage) {
     private val _activeProfile = MutableStateFlow<GatewayProfile?>(null)
     val activeProfile: StateFlow<GatewayProfile?> = _activeProfile.asStateFlow()
 
+    /** True while the saved profiles exist but could not be decrypted. */
+    private var unreadable = false
+
     init {
         loadProfiles()
     }
 
+    /**
+     * Retries a load that could not decrypt. While it stays false nothing may
+     * be saved: writing the in-memory list would replace the stored gateways.
+     */
+    @Synchronized
+    fun reloadIfUnreadable(): Boolean {
+        if (unreadable) loadProfiles()
+        return !unreadable
+    }
+
     private fun loadProfiles() {
-        val list = parseProfiles(preferencesStore.savedProfilesJson)
+        val json = preferencesStore.readSavedProfilesJson().getOrElse {
+            unreadable = true
+            return
+        }
+        unreadable = false
+        val list = parseProfiles(json)
         _profiles.value = list
 
         val activeId = preferencesStore.activeProfileId
@@ -75,9 +93,8 @@ class ProfileRepository(private val preferencesStore: PreferencesStorage) {
     }
 
     private fun saveProfiles(list: List<GatewayProfile>): Boolean {
-        if (list.isEmpty()) {
-            return preferencesStore.saveProfilesJson(null)
-        }
+        // An empty list is stored, not removed, so a migration retried on a
+        // later start cannot bring deleted gateways back.
         val array = JSONArray()
         for (p in list) {
             val obj = JSONObject().apply {
@@ -103,6 +120,7 @@ class ProfileRepository(private val preferencesStore: PreferencesStorage) {
         customDns: String = "1.1.1.1",
         dnsPolicy: DnsPolicy = DnsPolicy.PROFILE_RESOLVER
     ): Result<GatewayProfile> {
+        if (!reloadIfUnreadable()) return Result.failure(IllegalStateException(UNREADABLE_MESSAGE))
         val dnsValidation = DnsValidator.validate(customDns)
         if (dnsValidation !is DnsValidationResult.Valid) {
             val reason = (dnsValidation as DnsValidationResult.Invalid).reason
@@ -124,15 +142,16 @@ class ProfileRepository(private val preferencesStore: PreferencesStorage) {
         val tokenData = validation.parsed
         val existing = _profiles.value.find { it.serverPublicKey == tokenData.serverPublicKeyHex }
 
+        // Re-pairing the same gateway (e.g. a refreshed token) keeps its name,
+        // MTU and DNS settings; DNS stays editable in Settings.
         val profile = GatewayProfile(
             id = existing?.id ?: UUID.randomUUID().toString(),
-            // Re-pairing the same gateway (e.g. a refreshed token) keeps its name and MTU.
             name = name.ifBlank { existing?.name ?: "Gateway-${tokenData.serverPublicKeyHex.take(6)}" },
             token = tokenData.rawToken,
             serverPublicKey = tokenData.serverPublicKeyHex,
             derpRegionId = tokenData.derpRegionId,
-            customDns = dnsValidation.ip,
-            dnsPolicy = dnsPolicy,
+            customDns = existing?.customDns ?: dnsValidation.ip,
+            dnsPolicy = existing?.dnsPolicy ?: dnsPolicy,
             mtu = existing?.mtu ?: preferencesStore.defaultMtu,
             isDefault = existing?.isDefault ?: _profiles.value.isEmpty(),
             createdAt = existing?.createdAt ?: System.currentTimeMillis()
@@ -162,6 +181,7 @@ class ProfileRepository(private val preferencesStore: PreferencesStorage) {
         customDns: String,
         dnsPolicy: DnsPolicy
     ): Result<GatewayProfile> {
+        if (!reloadIfUnreadable()) return Result.failure(IllegalStateException(UNREADABLE_MESSAGE))
         val existing = _profiles.value.find { it.id == profileId }
             ?: return Result.failure(IllegalArgumentException("Profile not found"))
 
@@ -191,6 +211,7 @@ class ProfileRepository(private val preferencesStore: PreferencesStorage) {
 
     /** Returns false, changing nothing, when the selection could not be saved. */
     fun setActiveProfile(profile: GatewayProfile): Boolean {
+        if (!reloadIfUnreadable()) return false
         require(_profiles.value.any { it.id == profile.id }) { "Profile is not saved" }
         if (!preferencesStore.saveActiveProfileId(profile.id)) return false
         _activeProfile.value = profile
@@ -198,6 +219,7 @@ class ProfileRepository(private val preferencesStore: PreferencesStorage) {
     }
 
     fun deleteProfile(id: String) {
+        if (!reloadIfUnreadable()) return
         val updatedList = _profiles.value.filter { it.id != id }
         if (!saveProfiles(updatedList)) return
         _profiles.value = updatedList
@@ -207,5 +229,11 @@ class ProfileRepository(private val preferencesStore: PreferencesStorage) {
             _activeProfile.value = nextActive
             preferencesStore.saveActiveProfileId(nextActive?.id)
         }
+    }
+
+    companion object {
+        const val UNREADABLE_MESSAGE =
+            "Saved gateways cannot be decrypted right now, so they were left unchanged. " +
+                "Restart the app; if this persists, clear its storage in Android settings and pair again."
     }
 }

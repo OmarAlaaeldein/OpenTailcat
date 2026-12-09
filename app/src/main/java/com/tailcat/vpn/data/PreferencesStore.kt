@@ -37,6 +37,12 @@ interface PreferencesStorage {
      */
     var debugMode: Boolean
 
+    /** The saved profile array; a failure when one is stored but cannot be decrypted. */
+    fun readSavedProfilesJson(): Result<String?> = Result.success(savedProfilesJson)
+
+    /** The blocked countries, or null when a selection is stored but cannot be read. */
+    fun readBlockedCountries(): Set<String>? = blockedCountries
+
     fun saveProfilesJson(json: String?): Boolean {
         savedProfilesJson = json
         return true
@@ -53,11 +59,33 @@ private fun isCountryCode(value: String): Boolean =
     value.length == 2 && value.all { it in 'A'..'Z' }
 
 /**
+ * Copies an older preferences store and deletes it. A store that cannot be
+ * read, or values that cannot be sealed, stay where they are for the next
+ * start. Returns true once the old store is gone.
+ */
+internal fun migrateOldStore(
+    read: () -> Map<String, Any?>,
+    importMissing: (Map<String, Any?>) -> Boolean,
+    delete: () -> Unit,
+    onUnreadable: (Exception) -> Unit = {}
+): Boolean {
+    val old = try {
+        read()
+    } catch (e: Exception) {
+        onUnreadable(e)
+        return false
+    }
+    if (!importMissing(old)) return false
+    delete()
+    return true
+}
+
+/**
  * Preferences sealed with an AES-256-GCM key in the Android Keystore. If the
  * key is lost, values read as missing (the user pairs again) rather than
  * crashing the app at start, which the deprecated EncryptedSharedPreferences
  * did. Data from that store (1.2–1.4) and from the plaintext store before it
- * is migrated once.
+ * is migrated once and removed.
  */
 class PreferencesStore internal constructor(
     context: Context,
@@ -107,15 +135,23 @@ class PreferencesStore internal constructor(
         set(value) { store.putString(KEY_SPLIT_TUNNEL_EXCLUDED, SealedPreferences.encode(value)) }
 
     override var blockedCountries: Set<String>
-        get() = store.getString(KEY_BLOCKED_COUNTRIES)?.let { json ->
-            runCatching {
-                val array = JSONArray(json)
-                (0 until array.length()).map { array.getString(it) }.filter(::isCountryCode).toSet()
-            }.getOrNull()
-        } ?: emptySet()
+        get() = readBlockedCountries() ?: emptySet()
         set(value) {
-            store.putString(KEY_BLOCKED_COUNTRIES, SealedPreferences.encode(value.filter(::isCountryCode).toSet()))
+            store.putString(
+                KEY_BLOCKED_COUNTRIES,
+                SealedPreferences.encode(value.filter(::isCountryCode).toSet()),
+                commit = true
+            )
         }
+
+    override fun readBlockedCountries(): Set<String>? = when (val read = store.read(KEY_BLOCKED_COUNTRIES)) {
+        SealedPreferences.Read.Absent -> emptySet()
+        SealedPreferences.Read.Unreadable -> null
+        is SealedPreferences.Read.Value -> runCatching {
+            val array = JSONArray(read.text)
+            (0 until array.length()).map { array.getString(it) }.filter(::isCountryCode).toSet()
+        }.getOrNull()
+    }
 
     override var savedProfilesJson: String?
         get() = store.getString(KEY_SAVED_PROFILES)
@@ -124,51 +160,58 @@ class PreferencesStore internal constructor(
     override fun saveProfilesJson(json: String?): Boolean =
         store.putString(KEY_SAVED_PROFILES, json, commit = true)
 
+    override fun readSavedProfilesJson(): Result<String?> = when (val read = store.read(KEY_SAVED_PROFILES)) {
+        SealedPreferences.Read.Absent -> Result.success(null)
+        SealedPreferences.Read.Unreadable -> Result.failure(IllegalStateException("Saved gateways cannot be decrypted"))
+        is SealedPreferences.Read.Value -> Result.success(read.text)
+    }
+
+    // Only the newest intent matters, so an unreadable old value is replaced:
+    // refusing a Disconnect here could restore the VPN later.
     override var vpnWanted: Boolean
         get() = store.getString(KEY_VPN_WANTED).toBoolean()
-        set(value) { store.putString(KEY_VPN_WANTED, value.toString(), commit = true) }
+        set(value) {
+            store.putString(KEY_VPN_WANTED, value.toString(), commit = true, overwriteUnreadable = true)
+        }
 
     override var debugMode: Boolean
         get() = store.getString(KEY_DEBUG_MODE).toBoolean()
         set(value) { store.putString(KEY_DEBUG_MODE, value.toString()) }
 
     /**
-     * Copies values from the plaintext store (before 1.2) and from
-     * EncryptedSharedPreferences (1.2–1.4) for keys this store lacks, then
-     * deletes the old store. An EncryptedSharedPreferences file that cannot be
-     * opened is kept and retried on the next start. Nothing here is logged
-     * beyond the exception type: the values hold tokens.
+     * Moves the plaintext store (before 1.2) and EncryptedSharedPreferences
+     * (1.2–1.4) into this one, for keys it lacks, then deletes them. A file
+     * that cannot be opened is kept and retried on the next start. Nothing
+     * here is logged beyond the exception type: the values hold tokens.
      */
     private fun migrate(context: Context) {
         val legacy = context.getSharedPreferences(legacyName, Context.MODE_PRIVATE)
-        if (legacy.all.isNotEmpty() && store.importMissing(legacy.all)) {
-            context.deleteSharedPreferences(legacyName)
+        if (legacy.all.isNotEmpty()) {
+            migrateOldStore(
+                read = { legacy.all },
+                importMissing = store::importMissing,
+                delete = { context.deleteSharedPreferences(legacyName) }
+            )
         }
 
         val sharedPrefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
         if (!File(sharedPrefsDir, "$encryptedName.xml").exists()) return
-        if (store.getString(KEY_SAVED_PROFILES) != null ||
-            store.getString(KEY_ENCRYPTED_MIGRATION_DONE) == "true"
-        ) {
-            return
-        }
-        val old = try {
-            EncryptedSharedPreferences.create(
-                context,
-                encryptedName,
-                MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build(),
-                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-            ).all
-        } catch (e: Exception) {
-            Log.w(TAG, "Previous encrypted preferences are unreadable (${e.javaClass.simpleName})")
-            store.putString(KEY_ENCRYPTED_MIGRATION_DONE, "true", commit = true)
-            return
-        }
-        if (store.importMissing(old)) {
-            context.deleteSharedPreferences(encryptedName)
-            store.putString(KEY_ENCRYPTED_MIGRATION_DONE, "true", commit = true)
-        }
+        migrateOldStore(
+            read = {
+                EncryptedSharedPreferences.create(
+                    context,
+                    encryptedName,
+                    MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build(),
+                    EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                    EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+                ).all
+            },
+            importMissing = store::importMissing,
+            delete = { context.deleteSharedPreferences(encryptedName) },
+            onUnreadable = { e ->
+                Log.w(TAG, "Previous encrypted preferences are unreadable (${e.javaClass.simpleName})")
+            }
+        )
     }
 
     companion object {
@@ -186,7 +229,6 @@ class PreferencesStore internal constructor(
         private const val KEY_SAVED_PROFILES = "key_saved_profiles"
         private const val KEY_VPN_WANTED = "key_vpn_wanted"
         private const val KEY_DEBUG_MODE = "key_debug_mode"
-        private const val KEY_ENCRYPTED_MIGRATION_DONE = "key_encrypted_migration_done"
 
         private const val MIN_MTU = 1_280
         private const val MAX_MTU = 1_500
@@ -203,33 +245,56 @@ private class SharedPreferencesBacking(private val prefs: SharedPreferences) : S
         editor.apply()
         return true
     }
+
+    override fun clear(): Boolean = prefs.edit().clear().commit()
 }
 
 /** AES-256-GCM with a non-exportable Android Keystore key; the IV is stored with each value. */
 internal class KeystoreValueCipher(private val alias: String) : ValueCipher {
     @Volatile private var cachedKey: SecretKey? = null
 
+    private fun keyStore(): KeyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
+
     @Synchronized
-    private fun key(): SecretKey {
+    override fun hasKey(): Boolean {
+        val exists = keyStore().containsAlias(alias)
+        if (!exists) cachedKey = null
+        return exists
+    }
+
+    /**
+     * A key is generated only when the alias does not exist. If it exists but
+     * cannot be loaded, generating would replace it and destroy every value.
+     */
+    @Synchronized
+    private fun key(createIfAbsent: Boolean): SecretKey {
         cachedKey?.let { return it }
-        val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
-        val key = keyStore.getKey(alias, null) as? SecretKey
-            ?: KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE).run {
-                init(
-                    KeyGenParameterSpec.Builder(
-                        alias,
-                        KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
-                    )
-                        .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                        .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                        .setKeySize(256)
-                        .build()
-                )
-                generateKey()
-            }
+        val keyStore = keyStore()
+        val key = if (keyStore.containsAlias(alias)) {
+            keyStore.getKey(alias, null) as? SecretKey
+                ?: throw KeyStoreException("The preferences key cannot be loaded")
+        } else {
+            if (!createIfAbsent) throw KeyStoreException("The preferences key does not exist")
+            generateKey()
+        }
         cachedKey = key
         return key
     }
+
+    private fun generateKey(): SecretKey =
+        KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE).run {
+            init(
+                KeyGenParameterSpec.Builder(
+                    alias,
+                    KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
+                )
+                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                    .setKeySize(256)
+                    .build()
+            )
+            generateKey()
+        }
 
     @Synchronized
     private fun invalidateCachedKey() {
@@ -239,7 +304,7 @@ internal class KeystoreValueCipher(private val alias: String) : ValueCipher {
     override fun seal(key: String, plain: String): String {
         return try {
             val cipher = Cipher.getInstance(TRANSFORMATION)
-            cipher.init(Cipher.ENCRYPT_MODE, key())
+            cipher.init(Cipher.ENCRYPT_MODE, key(createIfAbsent = true))
             cipher.updateAAD(key.toByteArray())
             val sealed = cipher.iv + cipher.doFinal(plain.toByteArray())
             Base64.encodeToString(sealed, Base64.NO_WRAP)
@@ -257,7 +322,7 @@ internal class KeystoreValueCipher(private val alias: String) : ValueCipher {
         require(raw.size > IV_BYTES) { "sealed value is too short" }
         return try {
             val cipher = Cipher.getInstance(TRANSFORMATION)
-            cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, raw, 0, IV_BYTES))
+            cipher.init(Cipher.DECRYPT_MODE, key(createIfAbsent = false), GCMParameterSpec(128, raw, 0, IV_BYTES))
             cipher.updateAAD(key.toByteArray())
             String(cipher.doFinal(raw, IV_BYTES, raw.size - IV_BYTES))
         } catch (e: InvalidKeyException) {

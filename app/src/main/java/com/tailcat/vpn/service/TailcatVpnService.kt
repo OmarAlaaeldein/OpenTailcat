@@ -81,6 +81,7 @@ class TailcatVpnService : VpnService() {
         if (!shuttingDown.get() && (startJob?.isActive == true || hasTun)) return START_STICKY
 
         val app = TailcatApplication.instance
+        app.profileRepository.reloadIfUnreadable()
         val profile = app.profileRepository.activeProfile.value
         // Only an explicit Connect tap fails fast; Always-on (SERVICE_INTERFACE
         // action), sticky restarts (null intent), and restores retry.
@@ -404,7 +405,10 @@ class TailcatVpnService : VpnService() {
         // The user's blocked countries are installed before prepare, so no
         // session, warm or routed, can exist without them. One snapshot is
         // used for the install and for the status the settings screen shows.
-        val blockedCountries = app.preferencesStore.blockedCountries
+        // A selection that cannot be read fails closed (retried: it may pass).
+        val blockedCountries = checkNotNull(app.preferencesStore.readBlockedCountries()) {
+            "The saved country filter cannot be read, so the tunnel did not start."
+        }
         CountryBlockInstaller.install(
             blockedCountries, dnsValidation.ip, app.countryRanges, app.tunnelEngine::setCountryBlocklist
         )
@@ -526,7 +530,8 @@ class TailcatVpnService : VpnService() {
      */
     private fun resolveExcludedApplications(): List<String> =
         SplitTunnelExclusions.validPackages(
-            TailcatApplication.instance.preferencesStore.splitTunnelExcludedApps
+            TailcatApplication.instance.preferencesStore.splitTunnelExcludedApps,
+            ownPackage = packageName
         ) { pkg ->
             runCatching { packageManager.getPackageInfo(pkg, 0) }.isSuccess
         }

@@ -13,14 +13,16 @@ object SplitTunnelExclusions {
     /**
      * Filters the stored package set for the current VPN build: blank entries
      * and packages no longer installed are skipped so a stale entry cannot
-     * fail [android.net.VpnService.Builder.establish]. The result order is
-     * deterministic.
+     * fail [android.net.VpnService.Builder.establish]. [ownPackage] is never
+     * excluded, whatever the stored set says (safety invariant 9). The result
+     * order is deterministic.
      */
     fun validPackages(
         excluded: Set<String>,
+        ownPackage: String,
         isInstalled: (String) -> Boolean
     ): List<String> = excluded
-        .filter { it.isNotBlank() && isInstalled(it) }
+        .filter { it.isNotBlank() && it != ownPackage && isInstalled(it) }
         .sorted()
 
     /** First UID of ordinary apps ([android.os.Process.FIRST_APPLICATION_UID]). */

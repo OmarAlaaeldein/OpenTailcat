@@ -37,15 +37,20 @@ class CountryRangesTest {
     }
 
     @Test
-    fun aCodeWithNoDataContributesNothing() {
-        assertEquals("", ranges(sample).prefixesFor(setOf("QQ")))
-        assertEquals("175.45.176.0/22", ranges(sample).prefixesFor(setOf("KP", "QQ")))
+    fun aSelectedCodeWithNoDataFailsClosed() {
+        for (selection in listOf(setOf("QQ"), setOf("KP", "QQ"))) {
+            val failure = assertThrows(CountryNotInDataException::class.java) {
+                ranges(sample).prefixesFor(selection)
+            }
+            assertEquals(listOf("QQ"), failure.codes)
+        }
     }
 
     @Test
-    fun aCountryLineWithoutPrefixesContributesNothing() {
+    fun aCountryLineWithoutPrefixesIsNoData() {
         val data = "SE\nNO 10.0.0.0/8\n"
-        assertEquals("10.0.0.0/8", ranges(data).prefixesFor(setOf("SE", "NO")))
+        assertThrows(CountryNotInDataException::class.java) { ranges(data).prefixesFor(setOf("SE", "NO")) }
+        assertEquals("10.0.0.0/8", ranges(data).prefixesFor(setOf("NO")))
         assertEquals(listOf("NO"), ranges(data).countries(Locale.ENGLISH).map { it.code })
     }
 

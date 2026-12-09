@@ -49,7 +49,7 @@ object DnsValidator {
 
         // Reject explicit host:port forms. Do not treat IPv6 hextets like ::53 as a port.
         if (trimmed.count { it == '.' } == 3 && trimmed.contains(":") &&
-            trimmed.substringAfterLast(':').all { it.isDigit() }
+            trimmed.substringAfterLast(':').all { it in '0'..'9' }
         ) {
             return DnsValidationResult.Invalid("Enter a plain numeric IP without ports, paths, zones, or CIDR prefixes")
         }
@@ -87,7 +87,9 @@ object DnsValidator {
             if (part.isEmpty() || part.length > 3) {
                 return DnsValidationResult.Invalid("Invalid octet in IPv4 address: '$part'")
             }
-            if (!part.all { it.isDigit() }) {
+            // ASCII only: isDigit() also accepts digits of other scripts, and
+            // the raw string is what gets stored and handed to Android.
+            if (!part.all { it in '0'..'9' }) {
                 return DnsValidationResult.Invalid("Non-numeric octet: '$part'")
             }
             // Disallow leading zeroes that could be interpreted as octal (e.g. 01)
@@ -208,6 +210,18 @@ object DnsValidator {
         // Documentation 2001:db8::/32
         if (raw[0] == 0x20.toByte() && raw[1] == 0x01.toByte() && raw[2] == 0x0d.toByte() && raw[3] == 0xb8.toByte()) {
             return DnsValidationResult.Invalid("Documentation 2001:db8::/32 address cannot be used as a DNS server")
+        }
+        // Documentation 3fff::/20 (RFC 9637)
+        if (raw[0] == 0x3f.toByte() && raw[1] == 0xff.toByte() && (raw[2].toInt() and 0xF0) == 0) {
+            return DnsValidationResult.Invalid("Documentation 3fff::/20 address cannot be used as a DNS server")
+        }
+        // 6to4 (2002::/16) and Teredo (2001::/32) tunnel an IPv4 destination;
+        // the exit-node policy refuses both.
+        if (raw[0] == 0x20.toByte() && raw[1] == 0x02.toByte()) {
+            return DnsValidationResult.Invalid("6to4 2002::/16 address cannot be used as a DNS server")
+        }
+        if (raw[0] == 0x20.toByte() && raw[1] == 0x01.toByte() && raw[2] == 0.toByte() && raw[3] == 0.toByte()) {
+            return DnsValidationResult.Invalid("Teredo 2001::/32 address cannot be used as a DNS server")
         }
         // RFC 8215 local-use NAT64 64:ff9b:1::/48
         if (raw[0] == 0x00.toByte() && raw[1] == 0x64.toByte() &&

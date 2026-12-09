@@ -246,4 +246,23 @@ class DnsValidatorTest {
             assertTrue("Expected '$ip' to be rejected", result is DnsValidationResult.Invalid)
         }
     }
+
+    @Test
+    fun digitsOfOtherScriptsAreNotAnIpAddress() {
+        // Arabic-Indic and full-width digits pass Char.isDigit() and toIntOrNull().
+        for (ip in listOf("١.١.١.١", "１.１.１.１", "1.1.1.١", "8.8.8.८")) {
+            assertFalse("Expected '$ip' to be rejected", DnsValidator.isValid(ip))
+        }
+    }
+
+    @Test
+    fun tunnelledAndDocumentationIpv6PrefixesAreRejected() {
+        for (ip in listOf("3fff::1", "3fff:fff:ffff::1", "2002:808:808::1", "2001::1", "2001:0:4136:e378::1")) {
+            assertFalse("Expected '$ip' to be rejected", DnsValidator.isValid(ip))
+        }
+        // Neighbouring space stays usable.
+        for (ip in listOf("3fff:1000::1", "2001:4860:4860::8888", "2003::1")) {
+            assertTrue("Expected '$ip' to be valid", DnsValidator.isValid(ip))
+        }
+    }
 }

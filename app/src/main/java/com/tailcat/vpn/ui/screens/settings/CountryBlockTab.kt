@@ -63,9 +63,12 @@ internal fun CountryBlockTab(
             }
         }
     }
+    // A saved code the data no longer lists must stay visible: it stops the tunnel.
     val blockedNames = remember(countries, blocked) {
-        countries.orEmpty().filter { it.code in blocked }.map { it.name }
+        val names = countries.orEmpty().associate { it.code to it.name }
+        blocked.map { names[it] ?: it }.sorted()
     }
+    val selectionUnreadable = remember { app.preferencesStore.readBlockedCountries() == null }
 
     Column(
         modifier = Modifier
@@ -115,6 +118,14 @@ internal fun CountryBlockTab(
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
                 }
+                if (selectionUnreadable) {
+                    Text(
+                        "The saved country selection cannot be read. Connections will not start, " +
+                            "and the selection cannot be changed, until it can be read again.",
+                        style = MaterialTheme.typography.bodySmall.copy(color = YellowWarning),
+                        modifier = Modifier.padding(bottom = 12.dp)
+                    )
+                }
                 if (loadFailed) {
                     Text(
                         "The country data could not be read. " +
@@ -142,8 +153,7 @@ internal fun CountryBlockTab(
                             .padding(bottom = 8.dp)
                     ) {
                         Text(
-                            // Names need the data; fall back to the saved codes.
-                            "Blocking: " + blockedNames.ifEmpty { blocked.sorted() }.joinToString(),
+                            "Blocking: " + blockedNames.joinToString(),
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.weight(1f)
                         )
