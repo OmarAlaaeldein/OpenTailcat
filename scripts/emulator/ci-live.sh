@@ -66,11 +66,44 @@ wait_for_mobile() {
   return 1
 }
 
+has_wifi() {
+  adb shell dumpsys connectivity | awk '
+    /NetworkAgentInfo\{/ && /Transports: WIFI([^|A-Z]|$)/ && /VALIDATED/ { found = 1 }
+    END { exit !found }
+  '
+}
+
+wait_for_wifi() {
+  local tries=$1
+  local _
+  for _ in $(seq 1 "$tries"); do
+    has_wifi && return 0
+    sleep 2
+  done
+  return 1
+}
+
 kick_mobile_radio() {
+  local attempt=$1
+  # Temporarily drop Wi-Fi so ConnectivityService issues a default internet
+  # request for CELLULAR, and re-toggle mobile_data_always_on once telephony
+  # has finished booting so cellular stays up after Wi-Fi returns.
+  adb shell settings put global mobile_data_always_on 0 || true
+  adb shell svc wifi disable >/dev/null || true
+  if [ "$attempt" -ge 2 ]; then
+    adb shell cmd connectivity airplane-mode enable >/dev/null 2>&1 || true
+    sleep 2
+    adb shell cmd connectivity airplane-mode disable >/dev/null 2>&1 || true
+    sleep 2
+  fi
   adb emu gsm data off >/dev/null || true
   sleep 2
   adb emu gsm voice home >/dev/null || true
   adb emu gsm data home >/dev/null || true
+  adb shell settings put global mobile_data 1 || true
+  adb shell settings put global mobile_data_always_on 1 || true
+  adb shell svc data disable >/dev/null 2>&1 || true
+  sleep 1
   adb shell svc data enable >/dev/null || true
 }
 
@@ -80,10 +113,13 @@ if [ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1 ]; then
   adb shell svc data enable || true
   if ! wait_for_mobile 10; then
     echo "cellular network was not up; cycling the emulator radio"
-    for _ in 1 2 3; do
-      kick_mobile_radio
-      wait_for_mobile 10 && break
+    for attempt in 1 2 3; do
+      kick_mobile_radio "$attempt"
+      wait_for_mobile 12 && break
     done
+    adb shell svc wifi enable >/dev/null || true
+    wait_for_wifi 15 || true
+    wait_for_mobile 5 || true
   fi
   if ! has_mobile_data; then
     echo "FAIL: emulator cellular network did not become available"

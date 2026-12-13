@@ -83,6 +83,8 @@ for line in sys.stdin:
     diagnostic="no validated internet"
   elif printf '%s\n' "$nodes" | grep -qi 'expired'; then
     diagnostic="token expired"
+  elif printf '%s\n' "$nodes" | grep -qiE 'gateway handshake failed.*(deadline exceeded|timed out|timeout)'; then
+    diagnostic="gateway handshake timed out"
   elif printf '%s\n' "$nodes" | grep -qi 'gateway handshake failed'; then
     diagnostic="gateway handshake failed"
   elif printf '%s\n' "$nodes" | grep -qi 'timed out\|timeout\|deadline exceeded'; then
@@ -102,5 +104,23 @@ for line in sys.stdin:
     exit 0
   fi
   sleep 4
+done
+# Print only fixed error categories from logcat (never raw lines/IPs/tokens).
+golog=$(adb logcat -d -s GoLog TailcatVpnService 2>/dev/null | tr -d '\r' || true)
+for cat in \
+  "no Android DNS" \
+  "protect failed" \
+  "derpmap" \
+  "context deadline exceeded" \
+  "no such host" \
+  "connection refused" \
+  "i/o timeout" \
+  "TLS handshake" \
+  "invalid token" \
+  "expired"
+do
+  if grep -qiF "$cat" <<<"$golog"; then
+    echo "log diagnostic: $cat"
+  fi
 done
 exit 1
