@@ -7,8 +7,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # ui_nodes prints "bounds[ clickable] | text | content-desc" for every node
 # that shows text. Anything shaped like a Tailcat token is redacted.
 ui_nodes() {
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-  adb shell cat /sdcard/ui.xml | python3 -c '
+  adb shell 'uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && cat /sdcard/ui.xml || true' | python3 -c '
 import re, sys
 s = sys.stdin.read()
 redact = lambda v: re.sub(r"tc[A-Za-z0-9_-]{30,}", "<token redacted>", v)

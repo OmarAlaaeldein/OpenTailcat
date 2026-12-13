@@ -38,7 +38,7 @@ if ! ui_nodes | grep -q "| Disconnect |"; then
   # Expand the OpenTailcat notification to reveal its action. Other
   # notifications ("Set a screen lock", ...) have Expand buttons too, so pick
   # the one whose row holds the OpenTailcat title.
-  title_y=$(ui_nodes | sed -n -E 's/^\[[0-9]+,([0-9]+)\]\[[0-9]+,([0-9]+)\] \| OpenTailcat: .*/\1 \2/p' | head -1)
+  title_y=$(ui_nodes | sed -n -E 's/^\[[0-9]+,([0-9]+)\]\[[0-9]+,([0-9]+)\] \| (OpenTailcat:|Connected to |Tunnel degraded|OpenTailcat \|).*/\1 \2/p' | head -1)
   if [ -n "$title_y" ]; then
     read -r t1 t2 <<<"$title_y"
     mid=$(( (t1 + t2) / 2 ))

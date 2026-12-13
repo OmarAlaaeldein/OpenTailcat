@@ -19,9 +19,10 @@ verify_forwarding() {
   response=$(tcp_probe)
   # Read notification health without resuming the app. Do not print profile
   # names or credential-bearing UI data.
-  state=$(adb shell dumpsys notification --noredact | awk '
-    /android.title=String \(OpenTailcat: Connected/ { state = "CONNECTED" }
-    /android.title=String \(OpenTailcat: Tunnel Degraded/ { state = "DEGRADED" }
+  state=$(adb shell dumpsys notification --noredact | awk -v pkg="$PKG" '
+    /NotificationRecord\(/ { in_app = (index($0, "pkg=" pkg " ") > 0) }
+    in_app && /android.title=String \((OpenTailcat: Connected|Connected to )/ { state = "CONNECTED" }
+    in_app && /android.title=String \((OpenTailcat: Tunnel Degraded|Tunnel degraded)/ { state = "DEGRADED" }
     END { print state }
   ')
   echo "$phase: state=${state:-inactive}, route=${route:-none}, TCP=${response:-none}"
