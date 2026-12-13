@@ -16,20 +16,83 @@ adb shell am force-stop "$PKG"
 sleep "$WAIT"
 
 adb logcat -d -v tag -s GoLog | tr -d '\r' | python3 -c '
-import re, sys
-allowed = {"1.1.1.1", "1.0.0.1", "2606:4700:4700::1111", "2606:4700:4700::1001"}
-v4 = re.compile(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])")
-v6 = re.compile(r"(?<![0-9A-Za-z:])(?:[0-9a-fA-F]{1,4}:){2,7}[0-9a-fA-F]{0,4}(?![0-9A-Za-z:])")
+import ipaddress, re, sys
+
+allowed_ips = {
+    ipaddress.ip_address("1.1.1.1"),
+    ipaddress.ip_address("1.0.0.1"),
+    ipaddress.ip_address("2606:4700:4700::1111"),
+    ipaddress.ip_address("2606:4700:4700::1001"),
+}
 # Addresses inside the tunnel (the VPN address and Tailcat per-session ULA)
 # do not reveal the device network.
-tunnel_internal = lambda a: a.startswith("100.64.") or a.lower().startswith("fd7a:115c:a1e0:")
+tunnel_nets = (
+    ipaddress.ip_network("100.64.0.0/16"),
+    ipaddress.ip_network("fd7a:115c:a1e0::/48"),
+)
+
+v4_re = re.compile(r"(?<![0-9.])(?:\d{1,3}\.){3}\d{1,3}(?![0-9.])")
+# Matches bracketed ([2001:db8::1]:443) and bare compressed/full IPv6 tokens,
+# including optional %zone suffixes; candidates are validated via ipaddress.
+v6_re = re.compile(
+    r"\[([0-9A-Fa-f:.]+(?:%[^\]\s]+)?)\]"
+    r"|(?<![0-9A-Za-z:])([0-9A-Fa-f:.]*:[0-9A-Fa-f:.]*(?:%[A-Za-z0-9_.-]+)?)(?![0-9A-Za-z:])"
+)
+token_re = re.compile(r"\btc[A-Za-z0-9_-]{16,}\b")
+key_re = re.compile(r"\b(?:nodekey|discokey|privkey):[0-9a-fA-F]{16,}\b")
+
+def parse_v4(raw):
+    try:
+        return ipaddress.IPv4Address(raw)
+    except ValueError:
+        return None
+
+def parse_v6(raw):
+    host = raw.split("%", 1)[0]
+    if host.count(":") < 2:
+        return None
+    try:
+        return ipaddress.IPv6Address(host)
+    except ValueError:
+        return None
+
+def is_permitted(addr):
+    if addr in allowed_ips:
+        return True
+    if getattr(addr, "ipv4_mapped", None) is not None and addr.ipv4_mapped in allowed_ips:
+        return True
+    return any(addr in net for net in tunnel_nets)
+
+def redact_line(line):
+    def mask_v6(m):
+        raw = m.group(1) if m.group(1) is not None else m.group(2)
+        if parse_v6(raw) is None:
+            return m.group(0)
+        return "[<ip6>]" if m.group(1) is not None else "<ip6>"
+    def mask_v4(m):
+        return "<ip4>" if parse_v4(m.group(0)) is not None else m.group(0)
+    line = v6_re.sub(mask_v6, line)
+    line = v4_re.sub(mask_v4, line)
+    line = token_re.sub("<token>", line)
+    line = key_re.sub("<key>", line)
+    return line
+
 lines = [l for l in sys.stdin if re.match(r"[VDIWEF]/GoLog", l)]
 bad = []
 for l in lines:
-    found = [a for a in v4.findall(l) + v6.findall(l)
-             if a not in allowed and not tunnel_internal(a)]
+    found = []
+    for m in v4_re.finditer(l):
+        addr = parse_v4(m.group(0))
+        if addr is not None and not is_permitted(addr):
+            found.append(addr)
+    for m in v6_re.finditer(l):
+        raw = m.group(1) if m.group(1) is not None else m.group(2)
+        addr = parse_v6(raw)
+        if addr is not None and not is_permitted(addr):
+            found.append(addr)
     if found:
-        bad.append(v6.sub("<ip6>", v4.sub("<ip4>", l.rstrip())))
+        bad.append(redact_line(l.rstrip()))
+
 print(f"GoLog lines: {len(lines)}, lines with other IP addresses: {len(bad)}")
 for l in bad[:20]:
     print("  " + l)

@@ -32,14 +32,7 @@ if [[ "$got" != "$want" ]]; then
 fi
 
 echo "==> AAR sourcehash tracks native tree"
-got_src="$(find core-engine third_party \
-  -type f \
-  ! -path '*/.git/*' \
-  ! -name .git \
-  ! -name '*.aar' \
-  ! -name '*.aar.sha256' \
-  ! -path '*/build/*' \
-  -print0 |
+got_src="$(git ls-files -z --recurse-submodules -- core-engine third_party |
   LC_ALL=C sort -z |
   xargs -0 shasum -a 256 |
   shasum -a 256 |

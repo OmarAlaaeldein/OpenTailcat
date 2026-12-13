@@ -13,13 +13,33 @@ val enableAbiSplits = !project.hasProperty("noAbiSplits") &&
 // data: the tracked tree must not embed a personal account name. A published
 // build supplies the real slug through OPENTAILCAT_REPO_SLUG or
 // -PopentailcatRepoSlug; the default is a neutral placeholder used by tests.
+val defaultPlaceholderRepoSlug = "opentailcat/OpenTailcat"
 val repoSlug = (System.getenv("OPENTAILCAT_REPO_SLUG")
     ?: project.findProperty("opentailcatRepoSlug") as String?)
     ?.trim()
     ?.takeIf { it.isNotEmpty() }
-    ?: "opentailcat/OpenTailcat"
+    ?: defaultPlaceholderRepoSlug
 require(Regex("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$").matches(repoSlug)) {
     "Invalid opentailcatRepoSlug: $repoSlug"
+}
+
+val isGithubPublishBuild = gradle.startParameter.taskNames.any { task ->
+    val lower = task.lowercase()
+    val isBuildTask = lower.contains("assemble") || lower.contains("bundle") || lower.contains("package")
+    val isPublishType = lower.contains("development") || lower.contains("release")
+    val isFdroidOnly = lower.contains("fdroid") && !lower.contains("github")
+    isBuildTask && isPublishType && !isFdroidOnly
+}
+if (repoSlug == defaultPlaceholderRepoSlug && isGithubPublishBuild) {
+    logger.warn(
+        "\n========================================================================\n" +
+            "WARNING: Building a GitHub development/release artifact with the\n" +
+            "placeholder repository slug \"$defaultPlaceholderRepoSlug\".\n" +
+            "The in-app updater will NOT reach your releases. Pass\n" +
+            "-PopentailcatRepoSlug=<owner>/<repo> or set OPENTAILCAT_REPO_SLUG\n" +
+            "for publishable builds.\n" +
+            "========================================================================\n"
+    )
 }
 
 android {

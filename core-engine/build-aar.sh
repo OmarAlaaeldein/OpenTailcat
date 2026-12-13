@@ -96,20 +96,14 @@ trap 'rm -rf "${TMP_VERIFY_DIR}" "${CANONICAL_BUILD_DIR}"' EXIT
 cp -R "${ROOT_DIR}/core-engine" "${CANONICAL_BUILD_DIR}/core-engine"
 cp -R "${ROOT_DIR}/third_party" "${CANONICAL_BUILD_DIR}/third_party"
 
-# Hash the exact native source tree the AAR is built from so CI can fail when
-# Go/third_party changes land without a rebuild (AAR must not lag source).
+# Hash the tracked native source tree (including the third_party/tailcat
+# submodule) so untracked local files do not change the hash and CI fails when
+# Go/third_party changes land without a rebuild.
 # The hash is written only after the new AAR is built, verified, and in place.
 native_source_hash() {
     (
         cd "${ROOT_DIR}" &&
-        find core-engine third_party \
-            -type f \
-            ! -path '*/.git/*' \
-            ! -name .git \
-            ! -name '*.aar' \
-            ! -name '*.aar.sha256' \
-            ! -path '*/build/*' \
-            -print0 |
+        git ls-files -z --recurse-submodules -- core-engine third_party |
             LC_ALL=C sort -z |
             xargs -0 shasum -a 256 |
             shasum -a 256 |
@@ -184,7 +178,7 @@ REQUIRED_METHODS=(
 )
 
 for method in "${REQUIRED_METHODS[@]}"; do
-    if ! echo "${JAVAP_OUT}" | grep -q "${method}"; then
+    if ! printf '%s\n' "${JAVAP_OUT}" | grep -qE "[[:space:]]${method}\("; then
         echo "ERROR: Required Engine method '${method}' is missing from generated Java API!" >&2
         exit 1
     fi
@@ -208,12 +202,18 @@ for abi in "arm64-v8a" "x86_64"; do
         exit 1
     fi
     echo "--- Checking ${abi} (${SO_PATH}) ---"
-    LOAD_LINES="$("${READELF_BIN}" -l "${SO_PATH}" | grep "LOAD")"
+    # -W forces wide single-line output on both llvm-readelf and GNU readelf,
+    # so Align is always the last field of every LOAD row.
+    LOAD_LINES="$("${READELF_BIN}" -W -l "${SO_PATH}" | awk '$1 == "LOAD"')"
+    if [[ -z "${LOAD_LINES}" ]]; then
+        echo "ERROR: No ELF LOAD segments found in ${abi}!" >&2
+        exit 1
+    fi
     echo "${LOAD_LINES}"
-    # Every LOAD segment must have an alignment of at least 0x4000 (16 KB)
+    # Every LOAD segment must have a power-of-two alignment of at least 0x4000 (16 KB)
     while IFS= read -r line; do
-        ALIGN_VAL="$(echo "${line}" | awk '{print $NF}')"
-        if [[ "${ALIGN_VAL}" != "0x4000" && "${ALIGN_VAL}" != "0x10000" && "${ALIGN_VAL}" != "0x200000" ]]; then
+        ALIGN_VAL="$(printf '%s\n' "${line}" | awk '{print $NF}')"
+        if [[ ! "${ALIGN_VAL}" =~ ^0x[0-9a-fA-F]+$ ]] || (( ALIGN_VAL < 0x4000 )) || (( (ALIGN_VAL & (ALIGN_VAL - 1)) != 0 )); then
             echo "ERROR: ELF LOAD segment in ${abi} does not satisfy 16 KB alignment: ${line}" >&2
             exit 1
         fi
@@ -237,8 +237,8 @@ printf '%s  %s\n' "${AAR_HASH}" "${OUTPUT_AAR}" > "${METADATA_DIR}/sha256.txt"
 unzip -l "${STAGED_AAR}" > "${METADATA_DIR}/contents.txt"
 echo "${JAVAP_OUT}" > "${METADATA_DIR}/signatures.txt"
 go version -m "${TMP_VERIFY_DIR}/jni/arm64-v8a/libgojni.so" > "${METADATA_DIR}/go-version-m.txt"
-"${READELF_BIN}" -l "${TMP_VERIFY_DIR}/jni/arm64-v8a/libgojni.so" > "${METADATA_DIR}/alignment-arm64.txt"
-"${READELF_BIN}" -l "${TMP_VERIFY_DIR}/jni/x86_64/libgojni.so" > "${METADATA_DIR}/alignment-x86_64.txt"
+"${READELF_BIN}" -W -l "${TMP_VERIFY_DIR}/jni/arm64-v8a/libgojni.so" > "${METADATA_DIR}/alignment-arm64.txt"
+"${READELF_BIN}" -W -l "${TMP_VERIFY_DIR}/jni/x86_64/libgojni.so" > "${METADATA_DIR}/alignment-x86_64.txt"
 "${READELF_BIN}" -n "${TMP_VERIFY_DIR}/jni/arm64-v8a/libgojni.so" > "${METADATA_DIR}/ndk-ident-arm64.txt" || true
 "${READELF_BIN}" -n "${TMP_VERIFY_DIR}/jni/x86_64/libgojni.so" > "${METADATA_DIR}/ndk-ident-x86_64.txt" || true
 

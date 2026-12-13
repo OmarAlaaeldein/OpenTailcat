@@ -57,14 +57,7 @@ jobs:
           fi
       - name: Verify AAR matches native source tree
         run: |
-          got="$(find core-engine third_party \
-            -type f \
-            ! -path '*/.git/*' \
-            ! -name .git \
-            ! -name '*.aar' \
-            ! -name '*.aar.sha256' \
-            ! -path '*/build/*' \
-            -print0 |
+          got="$(git ls-files -z --recurse-submodules -- core-engine third_party |
             LC_ALL=C sort -z |
             xargs -0 sha256sum |
             sha256sum |
