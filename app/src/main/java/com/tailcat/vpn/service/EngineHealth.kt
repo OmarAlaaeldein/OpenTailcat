@@ -55,7 +55,25 @@ object EngineHealth {
     fun nextStalePollCount(reason: TeardownReason, consecutiveStalePolls: Int): Int =
         if (reason is TeardownReason.HealthStale) consecutiveStalePolls + 1 else 0
 
-    fun teardownReason(metrics: NetworkMetrics, nowUnixSec: Long): TeardownReason {
+    /**
+     * When the device last regained a validated network, given this poll:
+     * null while it has none.
+     */
+    fun nextOnlineSince(previous: Long?, online: Boolean, nowUnixSec: Long): Long? =
+        if (online) previous ?: nowUnixSec else null
+
+    /**
+     * [onlineSinceUnixSec] is when the device last regained a validated
+     * network, or null while it has none. Gateway silence is expected without
+     * one, and tearing the session down would drop the TUN and leave apps on
+     * the bare network when it returns, so the TUN stays up and blackholes.
+     * Once the network is back, silence counts from that moment.
+     */
+    fun teardownReason(
+        metrics: NetworkMetrics,
+        nowUnixSec: Long,
+        onlineSinceUnixSec: Long? = 0L
+    ): TeardownReason {
         if (metrics.state == "FAILED") {
             return TeardownReason.PumpFailed(metrics.egressAuditError)
         }
@@ -63,8 +81,8 @@ object EngineHealth {
             val age = (nowUnixSec - metrics.healthUnixSec).coerceAtLeast(0L)
             return TeardownReason.HealthStale(ageSec = age, state = metrics.state.ifBlank { "?" })
         }
-        if (metrics.discoStale && metrics.lastDiscoOkUnixSec > 0L) {
-            val silentSec = nowUnixSec - metrics.lastDiscoOkUnixSec
+        if (onlineSinceUnixSec != null && metrics.discoStale && metrics.lastDiscoOkUnixSec > 0L) {
+            val silentSec = nowUnixSec - maxOf(metrics.lastDiscoOkUnixSec, onlineSinceUnixSec)
             if (silentSec >= GATEWAY_LOSS_SEC) {
                 return TeardownReason.GatewayLost(ageSec = silentSec)
             }

@@ -40,6 +40,14 @@ class TunnelController(
     internal val roleInterlock: Any get() = interlockLock
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** All network-state updates go through here, in order. */
+    val networkState = NetworkStateDelivery(
+        snapshot = { networkMonitor.getNetworkStateJSON() },
+        deliver = { tunnelEngine.updateNetworkState(it) },
+        scope = scope
+    )
+
     val ipAuditor = IpAuditor()
     val egressInfo = ipAuditor.egressInfo
     private var ipAuditJob: Job? = null
@@ -128,11 +136,9 @@ class TunnelController(
     init {
         refreshPublicIp()
 
-        networkMonitor.setOnNetworkStateChangedListener { networkType, stateJson ->
+        networkMonitor.setOnNetworkStateChangedListener { networkType, _ ->
             // Never invoke JNI/Go on the NetworkCallback thread synchronously.
-            scope.launch(Dispatchers.IO) {
-                tunnelEngine.updateNetworkState(stateJson)
-            }
+            networkState.onChanged()
             when {
                 networkType == NetworkType.NONE -> {
                     // Match the atomic transition in the lifecycle model. A
@@ -308,6 +314,7 @@ class TunnelController(
         val job = scope.launch {
             var consecutiveFailures = 0
             var consecutiveStaleHealth = 0
+            var onlineSince: Long? = if (networkMonitor.isOnline) 0L else null
             while (isActive && _tunnelState.value != TunnelState.DISCONNECTED) {
                 runCatching { tunnelEngine.getStats() }
                     .onSuccess { metrics ->
@@ -318,7 +325,9 @@ class TunnelController(
                             _networkMetrics.value = metrics
                         }
                         if (!current) return@launch
-                        val reason = EngineHealth.teardownReason(metrics, unixNow())
+                        val polledAt = unixNow()
+                        onlineSince = EngineHealth.nextOnlineSince(onlineSince, networkMonitor.isOnline, polledAt)
+                        val reason = EngineHealth.teardownReason(metrics, polledAt, onlineSince)
                         consecutiveStaleHealth = EngineHealth.nextStalePollCount(
                             reason,
                             consecutiveStaleHealth

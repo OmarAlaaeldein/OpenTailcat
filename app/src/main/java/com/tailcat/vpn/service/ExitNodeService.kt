@@ -136,7 +136,7 @@ class ExitNodeService : Service() {
         // before it connects; sharing needs the same, because the app's single
         // push at launch can predate the networks being known.
         val app = TailcatApplication.instance
-        runCatching { app.tunnelEngine.updateNetworkState(app.networkMonitor.getNetworkStateJSON()) }
+        runCatching { app.tunnelController.networkState.deliverNow() }
 
         val refusal = controller.start(config)
         if (refusal != null) {

@@ -142,11 +142,6 @@ class TunnelEngine : NativeEngine {
         call("setCountryBlocklist") { Engine.setCountryBlocklist(prefixes, resolverIp) }
     }
 
-    override fun ensureTransportProtect() {
-        if (!loaded) return
-        call("ensureTransportProtect") { Engine.ensureTransportProtect() }
-    }
-
     override fun updateNetworkState(networkStateJson: String) {
         if (!loaded) return
         runCatching { call("updateNetworkState") { Engine.updateNetworkState(networkStateJson) } }

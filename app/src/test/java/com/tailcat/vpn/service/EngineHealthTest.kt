@@ -114,6 +114,47 @@ class EngineHealthTest {
     }
 
     @Test
+    fun silenceWithoutANetworkDoesNotTearTheTunnelDown() {
+        val silent = metrics(healthUnixSec = 1_000L)
+            .copy(discoStale = true, lastDiscoOkUnixSec = 1_000L - 10 * EngineHealth.GATEWAY_LOSS_SEC)
+        assertEquals(
+            EngineHealth.TeardownReason.Healthy,
+            EngineHealth.teardownReason(silent, 1_000L, onlineSinceUnixSec = null)
+        )
+        // Being offline hides nothing about the engine itself.
+        assertTrue(
+            EngineHealth.teardownReason(metrics(state = "FAILED"), 1_000L, null)
+                is EngineHealth.TeardownReason.PumpFailed
+        )
+        assertTrue(
+            EngineHealth.teardownReason(metrics(healthUnixSec = 900L), 1_000L, null)
+                is EngineHealth.TeardownReason.HealthStale
+        )
+    }
+
+    @Test
+    fun silenceCountsFromWhenTheNetworkReturned() {
+        val silent = metrics(healthUnixSec = 1_000L)
+            .copy(discoStale = true, lastDiscoOkUnixSec = 1_000L - 10 * EngineHealth.GATEWAY_LOSS_SEC)
+        assertEquals(
+            EngineHealth.TeardownReason.Healthy,
+            EngineHealth.teardownReason(silent, 1_000L, onlineSinceUnixSec = 995L)
+        )
+        assertEquals(
+            EngineHealth.TeardownReason.GatewayLost(EngineHealth.GATEWAY_LOSS_SEC),
+            EngineHealth.teardownReason(silent, 1_000L, 1_000L - EngineHealth.GATEWAY_LOSS_SEC)
+        )
+    }
+
+    @Test
+    fun onlineSinceRestartsAfterEveryOutage() {
+        assertEquals(null, EngineHealth.nextOnlineSince(null, online = false, nowUnixSec = 10L))
+        assertEquals(20L, EngineHealth.nextOnlineSince(null, online = true, nowUnixSec = 20L))
+        assertEquals(20L, EngineHealth.nextOnlineSince(20L, online = true, nowUnixSec = 30L))
+        assertEquals(null, EngineHealth.nextOnlineSince(20L, online = false, nowUnixSec = 40L))
+    }
+
+    @Test
     fun briefDiscoGapStaysHealthy() {
         val m = metrics(healthUnixSec = 1_000L)
             .copy(discoStale = true, lastDiscoOkUnixSec = 1_000L - EngineHealth.GATEWAY_LOSS_SEC + 1)

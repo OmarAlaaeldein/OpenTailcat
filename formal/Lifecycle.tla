@@ -200,14 +200,14 @@ end macro;
 
 \* launchSerializedStart { ... }: the new job joins lastStartJob first.
 \* (Serial mutant: start jobs join nothing, a reconnect joins only startJob.)
-macro LaunchJob(k, i, rt, prv)
+macro LaunchJob(k, i, rt, prv, epo)
 begin
   if nJob < MaxJobs then
     jobOn  := [jobOn  EXCEPT ![nJob + 1] = TRUE];
     jKind  := [jKind  EXCEPT ![nJob + 1] = k];
     jInst  := [jInst  EXCEPT ![nJob + 1] = i];
     jRetry := [jRetry EXCEPT ![nJob + 1] = rt];
-    jEp    := [jEp    EXCEPT ![nJob + 1] = ep[i]];
+    jEp    := [jEp    EXCEPT ![nJob + 1] = epo];
     jPrev  := [jPrev  EXCEPT ![nJob + 1] = prv];
     startJob := [startJob EXCEPT ![i] = nJob + 1];
     lastJob := nJob + 1;
@@ -424,6 +424,7 @@ end procedure;
 \* shSG likewise scopes a STOP intent's shutdown to the starts accepted
 \* before the intent (startGeneration).
 procedure Shutdown(shI, shM, shEp, shSG)
+variables shJ = 0;                                     \* startJob read in the CAS step
 begin
 SHc:  if shut[shI] \/ (shEp # -1 /\ ep[shI] # shEp) \/ (shSG # -1 /\ sGen[shI] # shSG) then
         return;                                        \* scoped checks / compareAndSet(false, true) failed
@@ -431,10 +432,11 @@ SHc:  if shut[shI] \/ (shEp # -1 /\ ep[shI] # shEp) \/ (shSG # -1 /\ sGen[shI] #
         shut := [shut EXCEPT ![shI] = TRUE];
         ep   := [ep EXCEPT ![shI] = ep[shI] + 1];
         casGen := [casGen EXCEPT ![shI] = sGen[shI]];
+        shJ := startJob[shI];                          \* under startLock, with the CAS
       end if;
 SH1:  handler := 0;                                    \* sessionFailureHandler = null
-      if startJob[shI] # 0 then                         \* startJob?.cancel() (the CURRENT startJob)
-        jCanc := [jCanc EXCEPT ![startJob[shI]] = TRUE];
+      if shJ # 0 then                                  \* cancel the job the CAS saw
+        jCanc := [jCanc EXCEPT ![shJ] = TRUE];
       end if;
       pollOn := FALSE;                                 \* stopPolling()
 SH2:  androidOpen := CloseT(androidOpen, vpnIf[shI]);   \* tun?.close()
@@ -836,7 +838,7 @@ PRc:  if rcT then
       end if;
 PRe:  if rcE then                                      \* epoch = shutdownEpoch.get(); startJob = launchSerializedStart {...}
         rcE := FALSE;
-        LaunchJob("reconn", rcH, TRUE, IF Mut("Serial") THEN startJob[rcH] ELSE lastJob);
+        LaunchJob("reconn", rcH, TRUE, IF Mut("Serial") THEN startJob[rcH] ELSE lastJob, ep[rcH]);
       end if;
       rcH := 0;
 end while;
@@ -876,7 +878,7 @@ end process;
 (****************** Kotlin main thread: onStartCommand *********************)
 
 fair process main = 3000
-variables it = "", mi = 0, mgo = FALSE;
+variables it = "", mi = 0, mgo = FALSE, mep = 0;
 begin
 ML: while TRUE do
 MG:  either
@@ -938,15 +940,16 @@ MS:  if mi = 0 then
        if it = "AO" then vpnWanted := TRUE; end if;    \* SERVICE_INTERFACE
        shut := [shut EXCEPT ![mi] = FALSE];            \* synchronized(interfaceLock) { startGeneration++; shuttingDown.set(false) }
        sGen := [sGen EXCEPT ![mi] = sGen[mi] + 1];
+       mep  := ep[mi];                                 \* the epoch this start was accepted in
        ui := "CONNECTING";
        uiSess := 0;
        mgo := TRUE;
      end if;
-MS2: if mgo then                                       \* synchronized(startLock) { epoch = shutdownEpoch.get(); startJob = launchSerializedStart {...} }
+MS2: if mgo then                                       \* synchronized(startLock) { startJob = launchSerializedStart {...} }
        mgo := FALSE;
-       LaunchJob("start", mi, (it # "USER"), IF Mut("Serial") THEN 0 ELSE lastJob);
+       LaunchJob("start", mi, (it # "USER"), IF Mut("Serial") THEN 0 ELSE lastJob, mep);
      end if;
-MEnd: it := ""; mi := 0;
+MEnd: it := ""; mi := 0; mep := 0;
 end while;
 end process;
 
@@ -1103,8 +1106,8 @@ TunAlive(t) == \/ androidOpen[t]
                \/ \E b \in Br : bTun[b] = t /\ bSt[b] \in {"new", "up", "dead"}
 DefaultRoutes == osCur # 0 /\ tunKind[osCur] = "routed" /\ TunAlive(osCur)
 
-VARIABLES ps, pprev, tun, as, ab, ss, shI, shM, shEp, shSG, bx, perm, psnap, 
-          pg, nsnap, nok, ng, it, mi, mgo
+VARIABLES ps, pprev, tun, as, ab, ss, shI, shM, shEp, shSG, shJ, bx, perm, 
+          psnap, pg, nsnap, nok, ng, it, mi, mgo, mep
 
 vars == << eSt, eCur, stopping, hAge, disco, nSess, sCanc, sClient, sBr, 
            sProven, sOwner, gcPend, nBr, bSt, bCb, bSess, bTun, cbSt, ret, 
@@ -1116,7 +1119,8 @@ vars == << eSt, eCur, stopping, hAge, disco, nSess, sCanc, sClient, sBr,
            pollGen, rcH, rcT, rcE, netRestore, netGen, intents, net, gw, 
            faults, starts, discs, badTicks, prepAfterShut, staleStop, 
            boundHit, pc, stack, ps, pprev, tun, as, ab, ss, shI, shM, shEp, 
-           shSG, bx, perm, psnap, pg, nsnap, nok, ng, it, mi, mgo >>
+           shSG, shJ, bx, perm, psnap, pg, nsnap, nok, ng, it, mi, mgo, mep
+        >>
 
 ProcSet == (BPs) \cup (GCs) \cup (SDs) \cup (FINs) \cup (NSs) \cup (Jobs) \cup {1000} \cup {1100} \cup {3000} \cup {2000} \cup {4000} \cup {5000}
 
@@ -1214,6 +1218,7 @@ Init == (* Global variables *)
         /\ shM = [ self \in ProcSet |-> defaultInitValue]
         /\ shEp = [ self \in ProcSet |-> defaultInitValue]
         /\ shSG = [ self \in ProcSet |-> defaultInitValue]
+        /\ shJ = [ self \in ProcSet |-> 0]
         (* Process bpump *)
         /\ bx = [self \in BPs |-> self - 300]
         (* Process job *)
@@ -1229,6 +1234,7 @@ Init == (* Global variables *)
         /\ it = ""
         /\ mi = 0
         /\ mgo = FALSE
+        /\ mep = 0
         /\ stack = [self \in ProcSet |-> << >>]
         /\ pc = [self \in ProcSet |-> CASE self \in BPs -> "BPL"
                                         [] self \in GCs -> "GCL"
@@ -1275,8 +1281,8 @@ P1(self) == /\ pc[self] = "P1"
                             vpnWanted, pollOn, pollDue, pollStale, pollGen, 
                             rcH, rcT, rcE, netRestore, netGen, intents, net, 
                             gw, faults, starts, discs, badTicks, tun, as, ab, 
-                            ss, shI, shM, shEp, shSG, bx, perm, psnap, pg, 
-                            nsnap, nok, ng, it, mi, mgo >>
+                            ss, shI, shM, shEp, shSG, shJ, bx, perm, psnap, pg, 
+                            nsnap, nok, ng, it, mi, mgo, mep >>
 
 P2(self) == /\ pc[self] = "P2"
             /\ IF pprev[self] # 0
@@ -1297,8 +1303,9 @@ P2(self) == /\ pc[self] = "P2"
                             pollGen, rcH, rcT, rcE, netRestore, netGen, 
                             intents, net, gw, faults, starts, discs, badTicks, 
                             prepAfterShut, staleStop, boundHit, stack, ps, 
-                            pprev, tun, as, ab, ss, shI, shM, shEp, shSG, bx, 
-                            perm, psnap, pg, nsnap, nok, ng, it, mi, mgo >>
+                            pprev, tun, as, ab, ss, shI, shM, shEp, shSG, shJ, 
+                            bx, perm, psnap, pg, nsnap, nok, ng, it, mi, mgo, 
+                            mep >>
 
 P3(self) == /\ pc[self] = "P3"
             /\ \/ /\ sCanc[ps[self]] \/ ~Reach \/ (EnPrepFail /\ faults < MaxFaults)
@@ -1333,8 +1340,8 @@ P3(self) == /\ pc[self] = "P3"
                             pollGen, rcH, rcT, rcE, netRestore, netGen, 
                             intents, net, gw, starts, discs, badTicks, 
                             prepAfterShut, staleStop, boundHit, tun, as, ab, 
-                            ss, shI, shM, shEp, shSG, bx, perm, psnap, pg, 
-                            nsnap, nok, ng, it, mi, mgo >>
+                            ss, shI, shM, shEp, shSG, shJ, bx, perm, psnap, pg, 
+                            nsnap, nok, ng, it, mi, mgo, mep >>
 
 P5(self) == /\ pc[self] = "P5"
             /\ IF eCur # ps[self] \/ sCanc[ps[self]]
@@ -1363,8 +1370,8 @@ P5(self) == /\ pc[self] = "P5"
                             pollGen, rcH, rcT, rcE, netRestore, netGen, 
                             intents, net, gw, faults, starts, discs, badTicks, 
                             prepAfterShut, staleStop, boundHit, tun, as, ab, 
-                            ss, shI, shM, shEp, shSG, bx, perm, psnap, pg, 
-                            nsnap, nok, ng, it, mi, mgo >>
+                            ss, shI, shM, shEp, shSG, shJ, bx, perm, psnap, pg, 
+                            nsnap, nok, ng, it, mi, mgo, mep >>
 
 Prepare(self) == P1(self) \/ P2(self) \/ P3(self) \/ P5(self)
 
@@ -1404,8 +1411,8 @@ A1(self) == /\ pc[self] = "A1"
                             rcH, rcT, rcE, netRestore, netGen, intents, net, 
                             gw, faults, starts, discs, badTicks, prepAfterShut, 
                             staleStop, boundHit, ps, pprev, ss, shI, shM, shEp, 
-                            shSG, bx, perm, psnap, pg, nsnap, nok, ng, it, mi, 
-                            mgo >>
+                            shSG, shJ, bx, perm, psnap, pg, nsnap, nok, ng, it, 
+                            mi, mgo, mep >>
 
 A3(self) == /\ pc[self] = "A3"
             /\ IF sCanc[as[self]]
@@ -1430,8 +1437,8 @@ A3(self) == /\ pc[self] = "A3"
                             pollGen, rcH, rcT, rcE, netRestore, netGen, 
                             intents, net, gw, faults, starts, discs, badTicks, 
                             prepAfterShut, staleStop, boundHit, ps, pprev, ss, 
-                            shI, shM, shEp, shSG, bx, perm, psnap, pg, nsnap, 
-                            nok, ng, it, mi, mgo >>
+                            shI, shM, shEp, shSG, shJ, bx, perm, psnap, pg, 
+                            nsnap, nok, ng, it, mi, mgo, mep >>
 
 A4(self) == /\ pc[self] = "A4"
             /\ \/ /\ EnAttachFail /\ faults < MaxFaults
@@ -1475,8 +1482,8 @@ A4(self) == /\ pc[self] = "A4"
                             pollStale, pollGen, rcH, rcT, rcE, netRestore, 
                             netGen, intents, net, gw, starts, discs, badTicks, 
                             prepAfterShut, staleStop, ps, pprev, ss, shI, shM, 
-                            shEp, shSG, bx, perm, psnap, pg, nsnap, nok, ng, 
-                            it, mi, mgo >>
+                            shEp, shSG, shJ, bx, perm, psnap, pg, nsnap, nok, 
+                            ng, it, mi, mgo, mep >>
 
 A5(self) == /\ pc[self] = "A5"
             /\ IF GuardIdentity /\ (eCur # as[self] \/ sCanc[as[self]])
@@ -1504,8 +1511,8 @@ A5(self) == /\ pc[self] = "A5"
                             rcH, rcT, rcE, netRestore, netGen, intents, net, 
                             gw, faults, starts, discs, badTicks, prepAfterShut, 
                             staleStop, boundHit, ps, pprev, ss, shI, shM, shEp, 
-                            shSG, bx, perm, psnap, pg, nsnap, nok, ng, it, mi, 
-                            mgo >>
+                            shSG, shJ, bx, perm, psnap, pg, nsnap, nok, ng, it, 
+                            mi, mgo, mep >>
 
 A6(self) == /\ pc[self] = "A6"
             /\ IF bSt[ab[self]] = "new"
@@ -1526,8 +1533,9 @@ A6(self) == /\ pc[self] = "A6"
                             pollGen, rcH, rcT, rcE, netRestore, netGen, 
                             intents, net, gw, faults, starts, discs, badTicks, 
                             prepAfterShut, staleStop, boundHit, stack, ps, 
-                            pprev, tun, as, ab, ss, shI, shM, shEp, shSG, bx, 
-                            perm, psnap, pg, nsnap, nok, ng, it, mi, mgo >>
+                            pprev, tun, as, ab, ss, shI, shM, shEp, shSG, shJ, 
+                            bx, perm, psnap, pg, nsnap, nok, ng, it, mi, mgo, 
+                            mep >>
 
 A7(self) == /\ pc[self] = "A7"
             /\ IF bSt[ab[self]] = "up" /\ ~sCanc[as[self]]
@@ -1558,8 +1566,8 @@ A7(self) == /\ pc[self] = "A7"
                             rcH, rcT, rcE, netRestore, netGen, intents, net, 
                             gw, faults, starts, discs, badTicks, prepAfterShut, 
                             staleStop, boundHit, ps, pprev, ss, shI, shM, shEp, 
-                            shSG, bx, perm, psnap, pg, nsnap, nok, ng, it, mi, 
-                            mgo >>
+                            shSG, shJ, bx, perm, psnap, pg, nsnap, nok, ng, it, 
+                            mi, mgo, mep >>
 
 A8(self) == /\ pc[self] = "A8"
             /\ IF GuardIdentity /\ (eCur # as[self] \/ sCanc[as[self]])
@@ -1611,8 +1619,8 @@ A8(self) == /\ pc[self] = "A8"
                             rcH, rcT, rcE, netRestore, netGen, intents, net, 
                             gw, faults, starts, discs, badTicks, prepAfterShut, 
                             staleStop, boundHit, ps, pprev, ss, shI, shM, shEp, 
-                            shSG, bx, perm, psnap, pg, nsnap, nok, ng, it, mi, 
-                            mgo >>
+                            shSG, shJ, bx, perm, psnap, pg, nsnap, nok, ng, it, 
+                            mi, mgo, mep >>
 
 AttachTun(self) == A1(self) \/ A3(self) \/ A4(self) \/ A5(self) \/ A6(self)
                       \/ A7(self) \/ A8(self)
@@ -1647,8 +1655,8 @@ S1(self) == /\ pc[self] = "S1"
                             rcH, rcT, rcE, netRestore, netGen, intents, net, 
                             gw, faults, starts, discs, badTicks, prepAfterShut, 
                             staleStop, boundHit, ps, pprev, tun, as, ab, shI, 
-                            shM, shEp, shSG, bx, perm, psnap, pg, nsnap, nok, 
-                            ng, it, mi, mgo >>
+                            shM, shEp, shSG, shJ, bx, perm, psnap, pg, nsnap, 
+                            nok, ng, it, mi, mgo, mep >>
 
 S2(self) == /\ pc[self] = "S2"
             /\ IF ss[self] # 0
@@ -1669,8 +1677,9 @@ S2(self) == /\ pc[self] = "S2"
                             pollGen, rcH, rcT, rcE, netRestore, netGen, 
                             intents, net, gw, faults, starts, discs, badTicks, 
                             prepAfterShut, staleStop, boundHit, stack, ps, 
-                            pprev, tun, as, ab, ss, shI, shM, shEp, shSG, bx, 
-                            perm, psnap, pg, nsnap, nok, ng, it, mi, mgo >>
+                            pprev, tun, as, ab, ss, shI, shM, shEp, shSG, shJ, 
+                            bx, perm, psnap, pg, nsnap, nok, ng, it, mi, mgo, 
+                            mep >>
 
 S3(self) == /\ pc[self] = "S3"
             /\ eSt' = "STOPPED"
@@ -1691,8 +1700,8 @@ S3(self) == /\ pc[self] = "S3"
                             pollGen, rcH, rcT, rcE, netRestore, netGen, 
                             intents, net, gw, faults, starts, discs, badTicks, 
                             prepAfterShut, staleStop, boundHit, ps, pprev, tun, 
-                            as, ab, shI, shM, shEp, shSG, bx, perm, psnap, pg, 
-                            nsnap, nok, ng, it, mi, mgo >>
+                            as, ab, shI, shM, shEp, shSG, shJ, bx, perm, psnap, 
+                            pg, nsnap, nok, ng, it, mi, mgo, mep >>
 
 SWait(self) == /\ pc[self] = "SWait"
                /\ ~stopping
@@ -1713,14 +1722,16 @@ SWait(self) == /\ pc[self] = "SWait"
                                rcH, rcT, rcE, netRestore, netGen, intents, net, 
                                gw, faults, starts, discs, badTicks, 
                                prepAfterShut, staleStop, boundHit, ps, pprev, 
-                               tun, as, ab, shI, shM, shEp, shSG, bx, perm, 
-                               psnap, pg, nsnap, nok, ng, it, mi, mgo >>
+                               tun, as, ab, shI, shM, shEp, shSG, shJ, bx, 
+                               perm, psnap, pg, nsnap, nok, ng, it, mi, mgo, 
+                               mep >>
 
 Stop(self) == S1(self) \/ S2(self) \/ S3(self) \/ SWait(self)
 
 SHc(self) == /\ pc[self] = "SHc"
              /\ IF shut[shI[self]] \/ (shEp[self] # -1 /\ ep[shI[self]] # shEp[self]) \/ (shSG[self] # -1 /\ sGen[shI[self]] # shSG[self])
                    THEN /\ pc' = [pc EXCEPT ![self] = Head(stack[self]).pc]
+                        /\ shJ' = [shJ EXCEPT ![self] = Head(stack[self]).shJ]
                         /\ shI' = [shI EXCEPT ![self] = Head(stack[self]).shI]
                         /\ shM' = [shM EXCEPT ![self] = Head(stack[self]).shM]
                         /\ shEp' = [shEp EXCEPT ![self] = Head(stack[self]).shEp]
@@ -1730,6 +1741,7 @@ SHc(self) == /\ pc[self] = "SHc"
                    ELSE /\ shut' = [shut EXCEPT ![shI[self]] = TRUE]
                         /\ ep' = [ep EXCEPT ![shI[self]] = ep[shI[self]] + 1]
                         /\ casGen' = [casGen EXCEPT ![shI[self]] = sGen[shI[self]]]
+                        /\ shJ' = [shJ EXCEPT ![self] = startJob[shI[self]]]
                         /\ pc' = [pc EXCEPT ![self] = "SH1"]
                         /\ UNCHANGED << stack, shI, shM, shEp, shSG >>
              /\ UNCHANGED << eSt, eCur, stopping, hAge, disco, nSess, sCanc, 
@@ -1745,12 +1757,12 @@ SHc(self) == /\ pc[self] = "SHc"
                              netGen, intents, net, gw, faults, starts, discs, 
                              badTicks, prepAfterShut, staleStop, boundHit, ps, 
                              pprev, tun, as, ab, ss, bx, perm, psnap, pg, 
-                             nsnap, nok, ng, it, mi, mgo >>
+                             nsnap, nok, ng, it, mi, mgo, mep >>
 
 SH1(self) == /\ pc[self] = "SH1"
              /\ handler' = 0
-             /\ IF startJob[shI[self]] # 0
-                   THEN /\ jCanc' = [jCanc EXCEPT ![startJob[shI[self]]] = TRUE]
+             /\ IF shJ[self] # 0
+                   THEN /\ jCanc' = [jCanc EXCEPT ![shJ[self]] = TRUE]
                    ELSE /\ TRUE
                         /\ jCanc' = jCanc
              /\ pollOn' = FALSE
@@ -1768,8 +1780,8 @@ SH1(self) == /\ pc[self] = "SH1"
                              netGen, intents, net, gw, faults, starts, discs, 
                              badTicks, prepAfterShut, staleStop, boundHit, 
                              stack, ps, pprev, tun, as, ab, ss, shI, shM, shEp, 
-                             shSG, bx, perm, psnap, pg, nsnap, nok, ng, it, mi, 
-                             mgo >>
+                             shSG, shJ, bx, perm, psnap, pg, nsnap, nok, ng, 
+                             it, mi, mgo, mep >>
 
 SH2(self) == /\ pc[self] = "SH2"
              /\ androidOpen' = CloseT(androidOpen, vpnIf[shI[self]])
@@ -1787,8 +1799,9 @@ SH2(self) == /\ pc[self] = "SH2"
                              pollGen, rcH, rcT, rcE, netRestore, netGen, 
                              intents, net, gw, faults, starts, discs, badTicks, 
                              prepAfterShut, staleStop, boundHit, stack, ps, 
-                             pprev, tun, as, ab, ss, shI, shM, shEp, shSG, bx, 
-                             perm, psnap, pg, nsnap, nok, ng, it, mi, mgo >>
+                             pprev, tun, as, ab, ss, shI, shM, shEp, shSG, shJ, 
+                             bx, perm, psnap, pg, nsnap, nok, ng, it, mi, mgo, 
+                             mep >>
 
 SH3(self) == /\ pc[self] = "SH3"
              /\ IF shM[self] = "sync"
@@ -1816,8 +1829,8 @@ SH3(self) == /\ pc[self] = "SH3"
                              netRestore, netGen, intents, net, gw, faults, 
                              starts, discs, badTicks, prepAfterShut, staleStop, 
                              boundHit, ps, pprev, tun, as, ab, shI, shM, shEp, 
-                             shSG, bx, perm, psnap, pg, nsnap, nok, ng, it, mi, 
-                             mgo >>
+                             shSG, shJ, bx, perm, psnap, pg, nsnap, nok, ng, 
+                             it, mi, mgo, mep >>
 
 SH4(self) == /\ pc[self] = "SH4"
              /\ IF shM[self] = "sync"
@@ -1833,6 +1846,7 @@ SH4(self) == /\ pc[self] = "SH4"
                         /\ instUp' = [instUp EXCEPT ![shI[self]] = FALSE]
                         /\ UNCHANGED finReq
              /\ pc' = [pc EXCEPT ![self] = Head(stack[self]).pc]
+             /\ shJ' = [shJ EXCEPT ![self] = Head(stack[self]).shJ]
              /\ shI' = [shI EXCEPT ![self] = Head(stack[self]).shI]
              /\ shM' = [shM EXCEPT ![self] = Head(stack[self]).shM]
              /\ shEp' = [shEp EXCEPT ![self] = Head(stack[self]).shEp]
@@ -1850,7 +1864,7 @@ SH4(self) == /\ pc[self] = "SH4"
                              netGen, intents, net, gw, faults, starts, discs, 
                              badTicks, prepAfterShut, staleStop, boundHit, ps, 
                              pprev, tun, as, ab, ss, bx, perm, psnap, pg, 
-                             nsnap, nok, ng, it, mi, mgo >>
+                             nsnap, nok, ng, it, mi, mgo, mep >>
 
 Shutdown(self) == SHc(self) \/ SH1(self) \/ SH2(self) \/ SH3(self)
                      \/ SH4(self)
@@ -1870,8 +1884,9 @@ BPL(self) == /\ pc[self] = "BPL"
                              rcH, rcT, rcE, netRestore, netGen, intents, net, 
                              gw, faults, starts, discs, badTicks, 
                              prepAfterShut, staleStop, boundHit, stack, ps, 
-                             pprev, tun, as, ab, ss, shI, shM, shEp, shSG, bx, 
-                             perm, psnap, pg, nsnap, nok, ng, it, mi, mgo >>
+                             pprev, tun, as, ab, ss, shI, shM, shEp, shSG, shJ, 
+                             bx, perm, psnap, pg, nsnap, nok, ng, it, mi, mgo, 
+                             mep >>
 
 BPw(self) == /\ pc[self] = "BPw"
              /\ \/ /\ EnPump /\ bx[self] \in PumpBr /\ bSt[bx[self]] = "up" /\ ~sCanc[bSess[bx[self]]] /\ faults < MaxFaults
@@ -1924,8 +1939,8 @@ BPw(self) == /\ pc[self] = "BPw"
                              rcH, rcT, rcE, netRestore, netGen, intents, net, 
                              gw, starts, discs, badTicks, prepAfterShut, 
                              staleStop, boundHit, stack, ps, pprev, tun, as, 
-                             ab, ss, shI, shM, shEp, shSG, bx, perm, psnap, pg, 
-                             nsnap, nok, ng, it, mi, mgo >>
+                             ab, ss, shI, shM, shEp, shSG, shJ, bx, perm, 
+                             psnap, pg, nsnap, nok, ng, it, mi, mgo, mep >>
 
 bpump(self) == BPL(self) \/ BPw(self)
 
@@ -1944,8 +1959,9 @@ GCL(self) == /\ pc[self] = "GCL"
                              rcH, rcT, rcE, netRestore, netGen, intents, net, 
                              gw, faults, starts, discs, badTicks, 
                              prepAfterShut, staleStop, boundHit, stack, ps, 
-                             pprev, tun, as, ab, ss, shI, shM, shEp, shSG, bx, 
-                             perm, psnap, pg, nsnap, nok, ng, it, mi, mgo >>
+                             pprev, tun, as, ab, ss, shI, shM, shEp, shSG, shJ, 
+                             bx, perm, psnap, pg, nsnap, nok, ng, it, mi, mgo, 
+                             mep >>
 
 GCw(self) == /\ pc[self] = "GCw"
              /\ gcPend[self - 400]
@@ -1963,8 +1979,9 @@ GCw(self) == /\ pc[self] = "GCw"
                              rcH, rcT, rcE, netRestore, netGen, intents, net, 
                              gw, faults, starts, discs, badTicks, 
                              prepAfterShut, staleStop, boundHit, stack, ps, 
-                             pprev, tun, as, ab, ss, shI, shM, shEp, shSG, bx, 
-                             perm, psnap, pg, nsnap, nok, ng, it, mi, mgo >>
+                             pprev, tun, as, ab, ss, shI, shM, shEp, shSG, shJ, 
+                             bx, perm, psnap, pg, nsnap, nok, ng, it, mi, mgo, 
+                             mep >>
 
 GCc(self) == /\ pc[self] = "GCc"
              /\ sCanc' = [sCanc EXCEPT ![self - 400] = TRUE]
@@ -1983,8 +2000,9 @@ GCc(self) == /\ pc[self] = "GCc"
                              pollGen, rcH, rcT, rcE, netRestore, netGen, 
                              intents, net, gw, faults, starts, discs, badTicks, 
                              prepAfterShut, staleStop, boundHit, stack, ps, 
-                             pprev, tun, as, ab, ss, shI, shM, shEp, shSG, bx, 
-                             perm, psnap, pg, nsnap, nok, ng, it, mi, mgo >>
+                             pprev, tun, as, ab, ss, shI, shM, shEp, shSG, shJ, 
+                             bx, perm, psnap, pg, nsnap, nok, ng, it, mi, mgo, 
+                             mep >>
 
 gc(self) == GCL(self) \/ GCw(self) \/ GCc(self)
 
@@ -2003,8 +2021,9 @@ SDL(self) == /\ pc[self] = "SDL"
                              rcH, rcT, rcE, netRestore, netGen, intents, net, 
                              gw, faults, starts, discs, badTicks, 
                              prepAfterShut, staleStop, boundHit, stack, ps, 
-                             pprev, tun, as, ab, ss, shI, shM, shEp, shSG, bx, 
-                             perm, psnap, pg, nsnap, nok, ng, it, mi, mgo >>
+                             pprev, tun, as, ab, ss, shI, shM, shEp, shSG, shJ, 
+                             bx, perm, psnap, pg, nsnap, nok, ng, it, mi, mgo, 
+                             mep >>
 
 SDw(self) == /\ pc[self] = "SDw"
              /\ sdReq[self - 100]
@@ -2015,11 +2034,13 @@ SDw(self) == /\ pc[self] = "SDw"
                 /\ shSG' = [shSG EXCEPT ![self] = sdGen[self - 100]]
                 /\ stack' = [stack EXCEPT ![self] = << [ procedure |->  "Shutdown",
                                                          pc        |->  "SDe",
+                                                         shJ       |->  shJ[self],
                                                          shI       |->  shI[self],
                                                          shM       |->  shM[self],
                                                          shEp      |->  shEp[self],
                                                          shSG      |->  shSG[self] ] >>
                                                      \o stack[self]]
+             /\ shJ' = [shJ EXCEPT ![self] = 0]
              /\ pc' = [pc EXCEPT ![self] = "SHc"]
              /\ UNCHANGED << eSt, eCur, stopping, hAge, disco, nSess, sCanc, 
                              sClient, sBr, sProven, sOwner, gcPend, nBr, bSt, 
@@ -2034,7 +2055,7 @@ SDw(self) == /\ pc[self] = "SDw"
                              netRestore, netGen, intents, net, gw, faults, 
                              starts, discs, badTicks, prepAfterShut, staleStop, 
                              boundHit, ps, pprev, tun, as, ab, ss, bx, perm, 
-                             psnap, pg, nsnap, nok, ng, it, mi, mgo >>
+                             psnap, pg, nsnap, nok, ng, it, mi, mgo, mep >>
 
 SDe(self) == /\ pc[self] = "SDe"
              /\ TRUE
@@ -2052,8 +2073,9 @@ SDe(self) == /\ pc[self] = "SDe"
                              rcH, rcT, rcE, netRestore, netGen, intents, net, 
                              gw, faults, starts, discs, badTicks, 
                              prepAfterShut, staleStop, boundHit, stack, ps, 
-                             pprev, tun, as, ab, ss, shI, shM, shEp, shSG, bx, 
-                             perm, psnap, pg, nsnap, nok, ng, it, mi, mgo >>
+                             pprev, tun, as, ab, ss, shI, shM, shEp, shSG, shJ, 
+                             bx, perm, psnap, pg, nsnap, nok, ng, it, mi, mgo, 
+                             mep >>
 
 sd(self) == SDL(self) \/ SDw(self) \/ SDe(self)
 
@@ -2072,8 +2094,9 @@ FNL(self) == /\ pc[self] = "FNL"
                              rcH, rcT, rcE, netRestore, netGen, intents, net, 
                              gw, faults, starts, discs, badTicks, 
                              prepAfterShut, staleStop, boundHit, stack, ps, 
-                             pprev, tun, as, ab, ss, shI, shM, shEp, shSG, bx, 
-                             perm, psnap, pg, nsnap, nok, ng, it, mi, mgo >>
+                             pprev, tun, as, ab, ss, shI, shM, shEp, shSG, shJ, 
+                             bx, perm, psnap, pg, nsnap, nok, ng, it, mi, mgo, 
+                             mep >>
 
 FNw(self) == /\ pc[self] = "FNw"
              /\ finReq[self - 500] /\ pc[3000] \in {"ML", "MG"}
@@ -2106,8 +2129,8 @@ FNw(self) == /\ pc[self] = "FNw"
                              netGen, intents, net, gw, faults, starts, discs, 
                              badTicks, prepAfterShut, staleStop, boundHit, 
                              stack, ps, pprev, tun, as, ab, ss, shI, shM, shEp, 
-                             shSG, bx, perm, psnap, pg, nsnap, nok, ng, it, mi, 
-                             mgo >>
+                             shSG, shJ, bx, perm, psnap, pg, nsnap, nok, ng, 
+                             it, mi, mgo, mep >>
 
 fin(self) == FNL(self) \/ FNw(self)
 
@@ -2126,8 +2149,9 @@ NSL(self) == /\ pc[self] = "NSL"
                              rcH, rcT, rcE, netRestore, netGen, intents, net, 
                              gw, faults, starts, discs, badTicks, 
                              prepAfterShut, staleStop, boundHit, stack, ps, 
-                             pprev, tun, as, ab, ss, shI, shM, shEp, shSG, bx, 
-                             perm, psnap, pg, nsnap, nok, ng, it, mi, mgo >>
+                             pprev, tun, as, ab, ss, shI, shM, shEp, shSG, shJ, 
+                             bx, perm, psnap, pg, nsnap, nok, ng, it, mi, mgo, 
+                             mep >>
 
 NSw(self) == /\ pc[self] = "NSw"
              /\ nsRun[self - 200]
@@ -2145,8 +2169,9 @@ NSw(self) == /\ pc[self] = "NSw"
                              rcH, rcT, rcE, netRestore, netGen, intents, net, 
                              gw, faults, starts, discs, badTicks, 
                              prepAfterShut, staleStop, boundHit, stack, ps, 
-                             pprev, tun, as, ab, ss, shI, shM, shEp, shSG, bx, 
-                             perm, psnap, pg, nsnap, nok, ng, it, mi, mgo >>
+                             pprev, tun, as, ab, ss, shI, shM, shEp, shSG, shJ, 
+                             bx, perm, psnap, pg, nsnap, nok, ng, it, mi, mgo, 
+                             mep >>
 
 NSc(self) == /\ pc[self] = "NSc"
              /\ stack' = [stack EXCEPT ![self] = << [ procedure |->  "Stop",
@@ -2168,8 +2193,8 @@ NSc(self) == /\ pc[self] = "NSc"
                              rcH, rcT, rcE, netRestore, netGen, intents, net, 
                              gw, faults, starts, discs, badTicks, 
                              prepAfterShut, staleStop, boundHit, ps, pprev, 
-                             tun, as, ab, shI, shM, shEp, shSG, bx, perm, 
-                             psnap, pg, nsnap, nok, ng, it, mi, mgo >>
+                             tun, as, ab, shI, shM, shEp, shSG, shJ, bx, perm, 
+                             psnap, pg, nsnap, nok, ng, it, mi, mgo, mep >>
 
 NSd(self) == /\ pc[self] = "NSd"
              /\ nsRun' = [nsRun EXCEPT ![self - 200] = FALSE]
@@ -2187,8 +2212,8 @@ NSd(self) == /\ pc[self] = "NSd"
                              netRestore, netGen, intents, net, gw, faults, 
                              starts, discs, badTicks, prepAfterShut, staleStop, 
                              boundHit, stack, ps, pprev, tun, as, ab, ss, shI, 
-                             shM, shEp, shSG, bx, perm, psnap, pg, nsnap, nok, 
-                             ng, it, mi, mgo >>
+                             shM, shEp, shSG, shJ, bx, perm, psnap, pg, nsnap, 
+                             nok, ng, it, mi, mgo, mep >>
 
 ns(self) == NSL(self) \/ NSw(self) \/ NSc(self) \/ NSd(self)
 
@@ -2209,8 +2234,8 @@ JStart(self) == /\ pc[self] = "JStart"
                                 intents, net, gw, faults, starts, discs, 
                                 badTicks, prepAfterShut, staleStop, boundHit, 
                                 stack, ps, pprev, tun, as, ab, ss, shI, shM, 
-                                shEp, shSG, bx, perm, psnap, pg, nsnap, nok, 
-                                ng, it, mi, mgo >>
+                                shEp, shSG, shJ, bx, perm, psnap, pg, nsnap, 
+                                nok, ng, it, mi, mgo, mep >>
 
 JJoin(self) == /\ pc[self] = "JJoin"
                /\ jPrev[self] = 0 \/ jCanc[self] \/ PrevDone(self)
@@ -2231,8 +2256,8 @@ JJoin(self) == /\ pc[self] = "JJoin"
                                gw, faults, starts, discs, badTicks, 
                                prepAfterShut, staleStop, boundHit, stack, ps, 
                                pprev, tun, as, ab, ss, shI, shM, shEp, shSG, 
-                               bx, perm, psnap, pg, nsnap, nok, ng, it, mi, 
-                               mgo >>
+                               shJ, bx, perm, psnap, pg, nsnap, nok, ng, it, 
+                               mi, mgo, mep >>
 
 JKind(self) == /\ pc[self] = "JKind"
                /\ IF jKind[self] = "reconn"
@@ -2252,8 +2277,8 @@ JKind(self) == /\ pc[self] = "JKind"
                                gw, faults, starts, discs, badTicks, 
                                prepAfterShut, staleStop, boundHit, stack, ps, 
                                pprev, tun, as, ab, ss, shI, shM, shEp, shSG, 
-                               bx, perm, psnap, pg, nsnap, nok, ng, it, mi, 
-                               mgo >>
+                               shJ, bx, perm, psnap, pg, nsnap, nok, ng, it, 
+                               mi, mgo, mep >>
 
 RChk(self) == /\ pc[self] = "RChk"
               /\ IF ~Mut("F4") /\ Stale(self)
@@ -2272,8 +2297,9 @@ RChk(self) == /\ pc[self] = "RChk"
                               rcH, rcT, rcE, netRestore, netGen, intents, net, 
                               gw, faults, starts, discs, badTicks, 
                               prepAfterShut, staleStop, boundHit, stack, ps, 
-                              pprev, tun, as, ab, ss, shI, shM, shEp, shSG, bx, 
-                              perm, psnap, pg, nsnap, nok, ng, it, mi, mgo >>
+                              pprev, tun, as, ab, ss, shI, shM, shEp, shSG, 
+                              shJ, bx, perm, psnap, pg, nsnap, nok, ng, it, mi, 
+                              mgo, mep >>
 
 RReset(self) == /\ pc[self] = "RReset"
                 /\ staleStop' = (staleStop \/ (eCur # 0 /\ sOwner[eCur] > self))
@@ -2298,8 +2324,8 @@ RReset(self) == /\ pc[self] = "RReset"
                                 rcE, netRestore, netGen, intents, net, gw, 
                                 faults, starts, discs, badTicks, prepAfterShut, 
                                 boundHit, ps, pprev, tun, as, ab, shI, shM, 
-                                shEp, shSG, bx, perm, psnap, pg, nsnap, nok, 
-                                ng, it, mi, mgo >>
+                                shEp, shSG, shJ, bx, perm, psnap, pg, nsnap, 
+                                nok, ng, it, mi, mgo, mep >>
 
 RNote(self) == /\ pc[self] = "RNote"
                /\ TRUE
@@ -2318,8 +2344,8 @@ RNote(self) == /\ pc[self] = "RNote"
                                gw, faults, starts, discs, badTicks, 
                                prepAfterShut, staleStop, boundHit, stack, ps, 
                                pprev, tun, as, ab, ss, shI, shM, shEp, shSG, 
-                               bx, perm, psnap, pg, nsnap, nok, ng, it, mi, 
-                               mgo >>
+                               shJ, bx, perm, psnap, pg, nsnap, nok, ng, it, 
+                               mi, mgo, mep >>
 
 JoinNS(self) == /\ pc[self] = "JoinNS"
                 /\ ~GuardJoinNS \/ NsDone
@@ -2340,8 +2366,8 @@ JoinNS(self) == /\ pc[self] = "JoinNS"
                                 intents, net, gw, faults, starts, discs, 
                                 badTicks, prepAfterShut, staleStop, boundHit, 
                                 stack, ps, pprev, tun, as, ab, ss, shI, shM, 
-                                shEp, shSG, bx, perm, psnap, pg, nsnap, nok, 
-                                ng, it, mi, mgo >>
+                                shEp, shSG, shJ, bx, perm, psnap, pg, nsnap, 
+                                nok, ng, it, mi, mgo, mep >>
 
 Loop(self) == /\ pc[self] = "Loop"
               /\ IF ~Mut("F2") /\ Cancelled(self)
@@ -2364,8 +2390,9 @@ Loop(self) == /\ pc[self] = "Loop"
                               rcH, rcT, rcE, netRestore, netGen, intents, net, 
                               gw, faults, starts, discs, badTicks, 
                               prepAfterShut, staleStop, boundHit, stack, ps, 
-                              pprev, tun, as, ab, ss, shI, shM, shEp, shSG, bx, 
-                              perm, psnap, pg, nsnap, nok, ng, it, mi, mgo >>
+                              pprev, tun, as, ab, ss, shI, shM, shEp, shSG, 
+                              shJ, bx, perm, psnap, pg, nsnap, nok, ng, it, mi, 
+                              mgo, mep >>
 
 PrepCall(self) == /\ pc[self] = "PrepCall"
                   /\ stack' = [stack EXCEPT ![self] = << [ procedure |->  "Prepare",
@@ -2390,8 +2417,8 @@ PrepCall(self) == /\ pc[self] = "PrepCall"
                                   netRestore, netGen, intents, net, gw, faults, 
                                   starts, discs, badTicks, prepAfterShut, 
                                   staleStop, boundHit, tun, as, ab, ss, shI, 
-                                  shM, shEp, shSG, bx, perm, psnap, pg, nsnap, 
-                                  nok, ng, it, mi, mgo >>
+                                  shM, shEp, shSG, shJ, bx, perm, psnap, pg, 
+                                  nsnap, nok, ng, it, mi, mgo, mep >>
 
 PrepRet(self) == /\ pc[self] = "PrepRet"
                  /\ IF ret[self] = "err"
@@ -2422,8 +2449,9 @@ PrepRet(self) == /\ pc[self] = "PrepRet"
                                  netRestore, netGen, intents, net, gw, faults, 
                                  starts, discs, badTicks, prepAfterShut, 
                                  staleStop, boundHit, stack, ps, pprev, tun, 
-                                 as, ab, ss, shI, shM, shEp, shSG, bx, perm, 
-                                 psnap, pg, nsnap, nok, ng, it, mi, mgo >>
+                                 as, ab, ss, shI, shM, shEp, shSG, shJ, bx, 
+                                 perm, psnap, pg, nsnap, nok, ng, it, mi, mgo, 
+                                 mep >>
 
 WarmEst(self) == /\ pc[self] = "WarmEst"
                  /\ IF Mut("F3a")
@@ -2487,8 +2515,8 @@ WarmEst(self) == /\ pc[self] = "WarmEst"
                                  intents, net, gw, faults, starts, discs, 
                                  badTicks, prepAfterShut, staleStop, stack, ps, 
                                  pprev, tun, as, ab, ss, shI, shM, shEp, shSG, 
-                                 bx, perm, psnap, pg, nsnap, nok, ng, it, mi, 
-                                 mgo >>
+                                 shJ, bx, perm, psnap, pg, nsnap, nok, ng, it, 
+                                 mi, mgo, mep >>
 
 WarmAdopt(self) == /\ pc[self] = "WarmAdopt"
                    /\ IF Mut("F3a")
@@ -2522,8 +2550,8 @@ WarmAdopt(self) == /\ pc[self] = "WarmAdopt"
                                    faults, starts, discs, badTicks, 
                                    prepAfterShut, staleStop, boundHit, stack, 
                                    ps, pprev, tun, as, ab, ss, shI, shM, shEp, 
-                                   shSG, bx, perm, psnap, pg, nsnap, nok, ng, 
-                                   it, mi, mgo >>
+                                   shSG, shJ, bx, perm, psnap, pg, nsnap, nok, 
+                                   ng, it, mi, mgo, mep >>
 
 WarmAttach(self) == /\ pc[self] = "WarmAttach"
                     /\ IF Cancelled(self)
@@ -2558,8 +2586,9 @@ WarmAttach(self) == /\ pc[self] = "WarmAttach"
                                     netRestore, netGen, intents, net, gw, 
                                     faults, starts, discs, badTicks, 
                                     prepAfterShut, staleStop, boundHit, ps, 
-                                    pprev, ss, shI, shM, shEp, shSG, bx, perm, 
-                                    psnap, pg, nsnap, nok, ng, it, mi, mgo >>
+                                    pprev, ss, shI, shM, shEp, shSG, shJ, bx, 
+                                    perm, psnap, pg, nsnap, nok, ng, it, mi, 
+                                    mgo, mep >>
 
 WarmAttachRet(self) == /\ pc[self] = "WarmAttachRet"
                        /\ IF ret[self] = "err"
@@ -2587,8 +2616,8 @@ WarmAttachRet(self) == /\ pc[self] = "WarmAttachRet"
                                        starts, discs, badTicks, prepAfterShut, 
                                        staleStop, boundHit, stack, ps, pprev, 
                                        tun, as, ab, ss, shI, shM, shEp, shSG, 
-                                       bx, perm, psnap, pg, nsnap, nok, ng, it, 
-                                       mi, mgo >>
+                                       shJ, bx, perm, psnap, pg, nsnap, nok, 
+                                       ng, it, mi, mgo, mep >>
 
 WarmSnap(self) == /\ pc[self] = "WarmSnap"
                   /\ IF ~LiveSnap(Snap)
@@ -2613,8 +2642,8 @@ WarmSnap(self) == /\ pc[self] = "WarmSnap"
                                   intents, net, gw, faults, starts, discs, 
                                   badTicks, prepAfterShut, staleStop, boundHit, 
                                   stack, ps, pprev, tun, as, ab, ss, shI, shM, 
-                                  shEp, shSG, bx, perm, psnap, pg, nsnap, nok, 
-                                  ng, it, mi, mgo >>
+                                  shEp, shSG, shJ, bx, perm, psnap, pg, nsnap, 
+                                  nok, ng, it, mi, mgo, mep >>
 
 Sweep1(self) == /\ pc[self] = "Sweep1"
                 /\ IF Cancelled(self)
@@ -2638,8 +2667,8 @@ Sweep1(self) == /\ pc[self] = "Sweep1"
                                 netGen, intents, net, gw, faults, starts, 
                                 discs, badTicks, prepAfterShut, staleStop, 
                                 boundHit, stack, ps, pprev, tun, as, ab, ss, 
-                                shI, shM, shEp, shSG, bx, perm, psnap, pg, 
-                                nsnap, nok, ng, it, mi, mgo >>
+                                shI, shM, shEp, shSG, shJ, bx, perm, psnap, pg, 
+                                nsnap, nok, ng, it, mi, mgo, mep >>
 
 Disarm(self) == /\ pc[self] = "Disarm"
                 /\ IF eCur # 0 /\ sBr[eCur] # 0
@@ -2661,8 +2690,8 @@ Disarm(self) == /\ pc[self] = "Disarm"
                                 net, gw, faults, starts, discs, badTicks, 
                                 prepAfterShut, staleStop, boundHit, stack, ps, 
                                 pprev, tun, as, ab, ss, shI, shM, shEp, shSG, 
-                                bx, perm, psnap, pg, nsnap, nok, ng, it, mi, 
-                                mgo >>
+                                shJ, bx, perm, psnap, pg, nsnap, nok, ng, it, 
+                                mi, mgo, mep >>
 
 Detach(self) == /\ pc[self] = "Detach"
                 /\ IF eCur = 0
@@ -2703,8 +2732,8 @@ Detach(self) == /\ pc[self] = "Detach"
                                 rcE, netRestore, netGen, intents, net, gw, 
                                 faults, starts, discs, badTicks, prepAfterShut, 
                                 staleStop, boundHit, stack, ps, pprev, tun, as, 
-                                ab, ss, shI, shM, shEp, shSG, bx, perm, psnap, 
-                                pg, nsnap, nok, ng, it, mi, mgo >>
+                                ab, ss, shI, shM, shEp, shSG, shJ, bx, perm, 
+                                psnap, pg, nsnap, nok, ng, it, mi, mgo, mep >>
 
 RoutedEst(self) == /\ pc[self] = "RoutedEst"
                    /\ IF Mut("F3a")
@@ -2769,9 +2798,9 @@ RoutedEst(self) == /\ pc[self] = "RoutedEst"
                                    netRestore, netGen, intents, net, gw, 
                                    faults, starts, discs, badTicks, 
                                    prepAfterShut, staleStop, stack, ps, pprev, 
-                                   tun, as, ab, ss, shI, shM, shEp, shSG, bx, 
-                                   perm, psnap, pg, nsnap, nok, ng, it, mi, 
-                                   mgo >>
+                                   tun, as, ab, ss, shI, shM, shEp, shSG, shJ, 
+                                   bx, perm, psnap, pg, nsnap, nok, ng, it, mi, 
+                                   mgo, mep >>
 
 RoutedClear(self) == /\ pc[self] = "RoutedClear"
                      /\ IF vpnIf[jInst[self]] = jW[self]
@@ -2795,8 +2824,8 @@ RoutedClear(self) == /\ pc[self] = "RoutedClear"
                                      net, gw, faults, starts, discs, badTicks, 
                                      prepAfterShut, staleStop, boundHit, stack, 
                                      ps, pprev, tun, as, ab, ss, shI, shM, 
-                                     shEp, shSG, bx, perm, psnap, pg, nsnap, 
-                                     nok, ng, it, mi, mgo >>
+                                     shEp, shSG, shJ, bx, perm, psnap, pg, 
+                                     nsnap, nok, ng, it, mi, mgo, mep >>
 
 RoutedAdopt(self) == /\ pc[self] = "RoutedAdopt"
                      /\ IF Mut("F3a")
@@ -2830,8 +2859,8 @@ RoutedAdopt(self) == /\ pc[self] = "RoutedAdopt"
                                      faults, starts, discs, badTicks, 
                                      prepAfterShut, staleStop, boundHit, stack, 
                                      ps, pprev, tun, as, ab, ss, shI, shM, 
-                                     shEp, shSG, bx, perm, psnap, pg, nsnap, 
-                                     nok, ng, it, mi, mgo >>
+                                     shEp, shSG, shJ, bx, perm, psnap, pg, 
+                                     nsnap, nok, ng, it, mi, mgo, mep >>
 
 RoutedAttach(self) == /\ pc[self] = "RoutedAttach"
                       /\ IF Cancelled(self)
@@ -2867,9 +2896,9 @@ RoutedAttach(self) == /\ pc[self] = "RoutedAttach"
                                       rcT, rcE, netRestore, netGen, intents, 
                                       net, gw, faults, starts, discs, badTicks, 
                                       prepAfterShut, staleStop, boundHit, ps, 
-                                      pprev, ss, shI, shM, shEp, shSG, bx, 
+                                      pprev, ss, shI, shM, shEp, shSG, shJ, bx, 
                                       perm, psnap, pg, nsnap, nok, ng, it, mi, 
-                                      mgo >>
+                                      mgo, mep >>
 
 RoutedAttachRet(self) == /\ pc[self] = "RoutedAttachRet"
                          /\ IF ret[self] = "err"
@@ -2897,8 +2926,9 @@ RoutedAttachRet(self) == /\ pc[self] = "RoutedAttachRet"
                                          gw, faults, starts, discs, badTicks, 
                                          prepAfterShut, staleStop, boundHit, 
                                          stack, ps, pprev, tun, as, ab, ss, 
-                                         shI, shM, shEp, shSG, bx, perm, psnap, 
-                                         pg, nsnap, nok, ng, it, mi, mgo >>
+                                         shI, shM, shEp, shSG, shJ, bx, perm, 
+                                         psnap, pg, nsnap, nok, ng, it, mi, 
+                                         mgo, mep >>
 
 RoutedSnap(self) == /\ pc[self] = "RoutedSnap"
                     /\ IF ~LiveSnap(Snap)
@@ -2925,8 +2955,9 @@ RoutedSnap(self) == /\ pc[self] = "RoutedSnap"
                                     intents, net, gw, faults, starts, discs, 
                                     badTicks, prepAfterShut, staleStop, 
                                     boundHit, stack, ps, pprev, tun, as, ab, 
-                                    ss, shI, shM, shEp, shSG, bx, perm, psnap, 
-                                    pg, nsnap, nok, ng, it, mi, mgo >>
+                                    ss, shI, shM, shEp, shSG, shJ, bx, perm, 
+                                    psnap, pg, nsnap, nok, ng, it, mi, mgo, 
+                                    mep >>
 
 PostSweep(self) == /\ pc[self] = "PostSweep"
                    /\ TRUE
@@ -2947,8 +2978,8 @@ PostSweep(self) == /\ pc[self] = "PostSweep"
                                    faults, starts, discs, badTicks, 
                                    prepAfterShut, staleStop, boundHit, stack, 
                                    ps, pprev, tun, as, ab, ss, shI, shM, shEp, 
-                                   shSG, bx, perm, psnap, pg, nsnap, nok, ng, 
-                                   it, mi, mgo >>
+                                   shSG, shJ, bx, perm, psnap, pg, nsnap, nok, 
+                                   ng, it, mi, mgo, mep >>
 
 SetHandler(self) == /\ pc[self] = "SetHandler"
                     /\ IF ~Mut("F5") /\ Stale(self)
@@ -2984,8 +3015,8 @@ SetHandler(self) == /\ pc[self] = "SetHandler"
                                     faults, starts, discs, badTicks, 
                                     prepAfterShut, staleStop, boundHit, stack, 
                                     ps, pprev, tun, as, ab, ss, shI, shM, shEp, 
-                                    shSG, bx, perm, psnap, pg, nsnap, nok, ng, 
-                                    it, mi, mgo >>
+                                    shSG, shJ, bx, perm, psnap, pg, nsnap, nok, 
+                                    ng, it, mi, mgo, mep >>
 
 Catch(self) == /\ pc[self] = "Catch"
                /\ IF jExc[self] = "cancel"
@@ -3007,8 +3038,8 @@ Catch(self) == /\ pc[self] = "Catch"
                                gw, faults, starts, discs, badTicks, 
                                prepAfterShut, staleStop, boundHit, stack, ps, 
                                pprev, tun, as, ab, ss, shI, shM, shEp, shSG, 
-                               bx, perm, psnap, pg, nsnap, nok, ng, it, mi, 
-                               mgo >>
+                               shJ, bx, perm, psnap, pg, nsnap, nok, ng, it, 
+                               mi, mgo, mep >>
 
 CatchPerm(self) == /\ pc[self] = "CatchPerm"
                    /\ \/ /\ perm' = [perm EXCEPT ![self] = TRUE]
@@ -3030,8 +3061,8 @@ CatchPerm(self) == /\ pc[self] = "CatchPerm"
                                    faults, starts, discs, badTicks, 
                                    prepAfterShut, staleStop, boundHit, stack, 
                                    ps, pprev, tun, as, ab, ss, shI, shM, shEp, 
-                                   shSG, bx, psnap, pg, nsnap, nok, ng, it, mi, 
-                                   mgo >>
+                                   shSG, shJ, bx, psnap, pg, nsnap, nok, ng, 
+                                   it, mi, mgo, mep >>
 
 CatchDecide(self) == /\ pc[self] = "CatchDecide"
                      /\ IF ~Mut("N2") /\ ~Mut("F4") /\ Cancelled(self)
@@ -3065,8 +3096,8 @@ CatchDecide(self) == /\ pc[self] = "CatchDecide"
                                      faults, starts, discs, badTicks, 
                                      prepAfterShut, staleStop, boundHit, stack, 
                                      ps, pprev, tun, as, ab, ss, shI, shM, 
-                                     shEp, shSG, bx, perm, psnap, pg, nsnap, 
-                                     nok, ng, it, mi, mgo >>
+                                     shEp, shSG, shJ, bx, perm, psnap, pg, 
+                                     nsnap, nok, ng, it, mi, mgo, mep >>
 
 RetryReset(self) == /\ pc[self] = "RetryReset"
                     /\ perm' = [perm EXCEPT ![self] = FALSE]
@@ -3093,8 +3124,9 @@ RetryReset(self) == /\ pc[self] = "RetryReset"
                                     netRestore, netGen, intents, net, gw, 
                                     faults, starts, discs, badTicks, 
                                     prepAfterShut, boundHit, ps, pprev, tun, 
-                                    as, ab, shI, shM, shEp, shSG, bx, psnap, 
-                                    pg, nsnap, nok, ng, it, mi, mgo >>
+                                    as, ab, shI, shM, shEp, shSG, shJ, bx, 
+                                    psnap, pg, nsnap, nok, ng, it, mi, mgo, 
+                                    mep >>
 
 RetryNotify(self) == /\ pc[self] = "RetryNotify"
                      /\ sessLive' = FALSE
@@ -3118,8 +3150,8 @@ RetryNotify(self) == /\ pc[self] = "RetryNotify"
                                      faults, starts, discs, badTicks, 
                                      prepAfterShut, staleStop, boundHit, stack, 
                                      ps, pprev, tun, as, ab, ss, shI, shM, 
-                                     shEp, shSG, bx, perm, psnap, pg, nsnap, 
-                                     nok, ng, it, mi, mgo >>
+                                     shEp, shSG, shJ, bx, perm, psnap, pg, 
+                                     nsnap, nok, ng, it, mi, mgo, mep >>
 
 RetryDelay(self) == /\ pc[self] = "RetryDelay"
                     /\ IF jCanc[self]
@@ -3141,8 +3173,8 @@ RetryDelay(self) == /\ pc[self] = "RetryDelay"
                                     faults, starts, discs, badTicks, 
                                     prepAfterShut, staleStop, boundHit, stack, 
                                     ps, pprev, tun, as, ab, ss, shI, shM, shEp, 
-                                    shSG, bx, perm, psnap, pg, nsnap, nok, ng, 
-                                    it, mi, mgo >>
+                                    shSG, shJ, bx, perm, psnap, pg, nsnap, nok, 
+                                    ng, it, mi, mgo, mep >>
 
 RetryDelay2(self) == /\ pc[self] = "RetryDelay2"
                      /\ \/ /\ ~jCanc[self]
@@ -3165,8 +3197,8 @@ RetryDelay2(self) == /\ pc[self] = "RetryDelay2"
                                      faults, starts, discs, badTicks, 
                                      prepAfterShut, staleStop, boundHit, stack, 
                                      ps, pprev, tun, as, ab, ss, shI, shM, 
-                                     shEp, shSG, bx, perm, psnap, pg, nsnap, 
-                                     nok, ng, it, mi, mgo >>
+                                     shEp, shSG, shJ, bx, perm, psnap, pg, 
+                                     nsnap, nok, ng, it, mi, mgo, mep >>
 
 Abandon(self) == /\ pc[self] = "Abandon"
                  /\ staleStop' = (staleStop \/ (~Mut("F2") /\ eCur # 0 /\ sOwner[eCur] > self))
@@ -3193,8 +3225,9 @@ Abandon(self) == /\ pc[self] = "Abandon"
                                  pollStale, pollGen, rcH, rcT, rcE, netRestore, 
                                  netGen, intents, net, gw, faults, starts, 
                                  discs, badTicks, prepAfterShut, boundHit, ps, 
-                                 pprev, tun, as, ab, shI, shM, shEp, shSG, bx, 
-                                 perm, psnap, pg, nsnap, nok, ng, it, mi, mgo >>
+                                 pprev, tun, as, ab, shI, shM, shEp, shSG, shJ, 
+                                 bx, perm, psnap, pg, nsnap, nok, ng, it, mi, 
+                                 mgo, mep >>
 
 AbShut(self) == /\ pc[self] = "AbShut"
                 /\ IF Mut("F2") \/ Mut("Epoch")
@@ -3204,11 +3237,13 @@ AbShut(self) == /\ pc[self] = "AbShut"
                               /\ shSG' = [shSG EXCEPT ![self] = -1]
                               /\ stack' = [stack EXCEPT ![self] = << [ procedure |->  "Shutdown",
                                                                        pc        |->  "AbEnd",
+                                                                       shJ       |->  shJ[self],
                                                                        shI       |->  shI[self],
                                                                        shM       |->  shM[self],
                                                                        shEp      |->  shEp[self],
                                                                        shSG      |->  shSG[self] ] >>
                                                                    \o stack[self]]
+                           /\ shJ' = [shJ EXCEPT ![self] = 0]
                            /\ pc' = [pc EXCEPT ![self] = "SHc"]
                       ELSE /\ IF Mut("N2")
                                  THEN /\ IF ep[jInst[self]] = jEp[self]
@@ -3218,27 +3253,31 @@ AbShut(self) == /\ pc[self] = "AbShut"
                                                     /\ shSG' = [shSG EXCEPT ![self] = -1]
                                                     /\ stack' = [stack EXCEPT ![self] = << [ procedure |->  "Shutdown",
                                                                                              pc        |->  "AbEnd",
+                                                                                             shJ       |->  shJ[self],
                                                                                              shI       |->  shI[self],
                                                                                              shM       |->  shM[self],
                                                                                              shEp      |->  shEp[self],
                                                                                              shSG      |->  shSG[self] ] >>
                                                                                          \o stack[self]]
+                                                 /\ shJ' = [shJ EXCEPT ![self] = 0]
                                                  /\ pc' = [pc EXCEPT ![self] = "SHc"]
                                             ELSE /\ pc' = [pc EXCEPT ![self] = "AbEnd"]
                                                  /\ UNCHANGED << stack, shI, 
                                                                  shM, shEp, 
-                                                                 shSG >>
+                                                                 shSG, shJ >>
                                  ELSE /\ /\ shEp' = [shEp EXCEPT ![self] = jEp[self]]
                                          /\ shI' = [shI EXCEPT ![self] = jInst[self]]
                                          /\ shM' = [shM EXCEPT ![self] = "sync"]
                                          /\ shSG' = [shSG EXCEPT ![self] = -1]
                                          /\ stack' = [stack EXCEPT ![self] = << [ procedure |->  "Shutdown",
                                                                                   pc        |->  "AbEnd",
+                                                                                  shJ       |->  shJ[self],
                                                                                   shI       |->  shI[self],
                                                                                   shM       |->  shM[self],
                                                                                   shEp      |->  shEp[self],
                                                                                   shSG      |->  shSG[self] ] >>
                                                                               \o stack[self]]
+                                      /\ shJ' = [shJ EXCEPT ![self] = 0]
                                       /\ pc' = [pc EXCEPT ![self] = "SHc"]
                 /\ UNCHANGED << eSt, eCur, stopping, hAge, disco, nSess, sCanc, 
                                 sClient, sBr, sProven, sOwner, gcPend, nBr, 
@@ -3254,7 +3293,7 @@ AbShut(self) == /\ pc[self] = "AbShut"
                                 intents, net, gw, faults, starts, discs, 
                                 badTicks, prepAfterShut, staleStop, boundHit, 
                                 ps, pprev, tun, as, ab, ss, bx, perm, psnap, 
-                                pg, nsnap, nok, ng, it, mi, mgo >>
+                                pg, nsnap, nok, ng, it, mi, mgo, mep >>
 
 AbEnd(self) == /\ pc[self] = "AbEnd"
                /\ pc' = [pc EXCEPT ![self] = "JEnd"]
@@ -3272,8 +3311,8 @@ AbEnd(self) == /\ pc[self] = "AbEnd"
                                gw, faults, starts, discs, badTicks, 
                                prepAfterShut, staleStop, boundHit, stack, ps, 
                                pprev, tun, as, ab, ss, shI, shM, shEp, shSG, 
-                               bx, perm, psnap, pg, nsnap, nok, ng, it, mi, 
-                               mgo >>
+                               shJ, bx, perm, psnap, pg, nsnap, nok, ng, it, 
+                               mi, mgo, mep >>
 
 CatchShut(self) == /\ pc[self] = "CatchShut"
                    /\ /\ shEp' = [shEp EXCEPT ![self] = IF Mut("N2") THEN -1 ELSE jEp[self]]
@@ -3282,11 +3321,13 @@ CatchShut(self) == /\ pc[self] = "CatchShut"
                       /\ shSG' = [shSG EXCEPT ![self] = -1]
                       /\ stack' = [stack EXCEPT ![self] = << [ procedure |->  "Shutdown",
                                                                pc        |->  "CatchEnd",
+                                                               shJ       |->  shJ[self],
                                                                shI       |->  shI[self],
                                                                shM       |->  shM[self],
                                                                shEp      |->  shEp[self],
                                                                shSG      |->  shSG[self] ] >>
                                                            \o stack[self]]
+                   /\ shJ' = [shJ EXCEPT ![self] = 0]
                    /\ pc' = [pc EXCEPT ![self] = "SHc"]
                    /\ UNCHANGED << eSt, eCur, stopping, hAge, disco, nSess, 
                                    sCanc, sClient, sBr, sProven, sOwner, 
@@ -3304,7 +3345,7 @@ CatchShut(self) == /\ pc[self] = "CatchShut"
                                    faults, starts, discs, badTicks, 
                                    prepAfterShut, staleStop, boundHit, ps, 
                                    pprev, tun, as, ab, ss, bx, perm, psnap, pg, 
-                                   nsnap, nok, ng, it, mi, mgo >>
+                                   nsnap, nok, ng, it, mi, mgo, mep >>
 
 CatchEnd(self) == /\ pc[self] = "CatchEnd"
                   /\ pc' = [pc EXCEPT ![self] = "JEnd"]
@@ -3322,8 +3363,9 @@ CatchEnd(self) == /\ pc[self] = "CatchEnd"
                                   netRestore, netGen, intents, net, gw, faults, 
                                   starts, discs, badTicks, prepAfterShut, 
                                   staleStop, boundHit, stack, ps, pprev, tun, 
-                                  as, ab, ss, shI, shM, shEp, shSG, bx, perm, 
-                                  psnap, pg, nsnap, nok, ng, it, mi, mgo >>
+                                  as, ab, ss, shI, shM, shEp, shSG, shJ, bx, 
+                                  perm, psnap, pg, nsnap, nok, ng, it, mi, mgo, 
+                                  mep >>
 
 JEnd(self) == /\ pc[self] = "JEnd"
               /\ jDone' = [jDone EXCEPT ![self] = TRUE]
@@ -3341,8 +3383,8 @@ JEnd(self) == /\ pc[self] = "JEnd"
                               rcE, netRestore, netGen, intents, net, gw, 
                               faults, starts, discs, badTicks, prepAfterShut, 
                               staleStop, boundHit, stack, ps, pprev, tun, as, 
-                              ab, ss, shI, shM, shEp, shSG, bx, perm, psnap, 
-                              pg, nsnap, nok, ng, it, mi, mgo >>
+                              ab, ss, shI, shM, shEp, shSG, shJ, bx, perm, 
+                              psnap, pg, nsnap, nok, ng, it, mi, mgo, mep >>
 
 job(self) == JStart(self) \/ JJoin(self) \/ JKind(self) \/ RChk(self)
                 \/ RReset(self) \/ RNote(self) \/ JoinNS(self)
@@ -3372,8 +3414,8 @@ PL == /\ pc[1000] = "PL"
                       pollStale, pollGen, rcH, rcT, rcE, netRestore, netGen, 
                       intents, net, gw, faults, starts, discs, badTicks, 
                       prepAfterShut, staleStop, boundHit, stack, ps, pprev, 
-                      tun, as, ab, ss, shI, shM, shEp, shSG, bx, perm, psnap, 
-                      pg, nsnap, nok, ng, it, mi, mgo >>
+                      tun, as, ab, ss, shI, shM, shEp, shSG, shJ, bx, perm, 
+                      psnap, pg, nsnap, nok, ng, it, mi, mgo, mep >>
 
 PR == /\ pc[1000] = "PR"
       /\ pollOn /\ (pollDue \/ ~Timed)
@@ -3420,8 +3462,8 @@ PR == /\ pc[1000] = "PR"
                       vpnWanted, pollGen, rcE, netRestore, netGen, intents, 
                       net, gw, faults, starts, discs, badTicks, prepAfterShut, 
                       staleStop, boundHit, stack, ps, pprev, tun, as, ab, ss, 
-                      shI, shM, shEp, shSG, bx, perm, nsnap, nok, ng, it, mi, 
-                      mgo >>
+                      shI, shM, shEp, shSG, shJ, bx, perm, nsnap, nok, ng, it, 
+                      mi, mgo, mep >>
 
 PA == /\ pc[1000] = "PA"
       /\ IF UiRaces
@@ -3465,8 +3507,8 @@ PA == /\ pc[1000] = "PA"
                       vpnWanted, pollDue, pollGen, rcE, netRestore, netGen, 
                       intents, net, gw, faults, starts, discs, badTicks, 
                       prepAfterShut, staleStop, boundHit, stack, ps, pprev, 
-                      tun, as, ab, ss, shI, shM, shEp, shSG, bx, perm, pg, 
-                      nsnap, nok, ng, it, mi, mgo >>
+                      tun, as, ab, ss, shI, shM, shEp, shSG, shJ, bx, perm, pg, 
+                      nsnap, nok, ng, it, mi, mgo, mep >>
 
 PRc == /\ pc[1000] = "PRc"
        /\ IF rcT
@@ -3492,8 +3534,8 @@ PRc == /\ pc[1000] = "PRc"
                        pollStale, pollGen, netRestore, netGen, net, gw, faults, 
                        starts, discs, badTicks, prepAfterShut, staleStop, 
                        boundHit, stack, ps, pprev, tun, as, ab, ss, shI, shM, 
-                       shEp, shSG, bx, perm, psnap, pg, nsnap, nok, ng, it, mi, 
-                       mgo >>
+                       shEp, shSG, shJ, bx, perm, psnap, pg, nsnap, nok, ng, 
+                       it, mi, mgo, mep >>
 
 PRe == /\ pc[1000] = "PRe"
        /\ IF rcE
@@ -3503,7 +3545,7 @@ PRe == /\ pc[1000] = "PRe"
                              /\ jKind' = [jKind  EXCEPT ![nJob + 1] = "reconn"]
                              /\ jInst' = [jInst  EXCEPT ![nJob + 1] = rcH]
                              /\ jRetry' = [jRetry EXCEPT ![nJob + 1] = TRUE]
-                             /\ jEp' = [jEp    EXCEPT ![nJob + 1] = ep[rcH]]
+                             /\ jEp' = [jEp    EXCEPT ![nJob + 1] = (ep[rcH])]
                              /\ jPrev' = [jPrev  EXCEPT ![nJob + 1] = (IF Mut("Serial") THEN startJob[rcH] ELSE lastJob)]
                              /\ startJob' = [startJob EXCEPT ![rcH] = nJob + 1]
                              /\ lastJob' = nJob + 1
@@ -3527,8 +3569,8 @@ PRe == /\ pc[1000] = "PRe"
                        pollDue, pollStale, pollGen, rcT, netRestore, netGen, 
                        intents, net, gw, faults, starts, discs, badTicks, 
                        prepAfterShut, staleStop, stack, ps, pprev, tun, as, ab, 
-                       ss, shI, shM, shEp, shSG, bx, perm, psnap, pg, nsnap, 
-                       nok, ng, it, mi, mgo >>
+                       ss, shI, shM, shEp, shSG, shJ, bx, perm, psnap, pg, 
+                       nsnap, nok, ng, it, mi, mgo, mep >>
 
 poll == PL \/ PR \/ PA \/ PRc \/ PRe
 
@@ -3545,8 +3587,8 @@ NL == /\ pc[1100] = "NL"
                       pollStale, pollGen, rcH, rcT, rcE, netRestore, netGen, 
                       intents, net, gw, faults, starts, discs, badTicks, 
                       prepAfterShut, staleStop, boundHit, stack, ps, pprev, 
-                      tun, as, ab, ss, shI, shM, shEp, shSG, bx, perm, psnap, 
-                      pg, nsnap, nok, ng, it, mi, mgo >>
+                      tun, as, ab, ss, shI, shM, shEp, shSG, shJ, bx, perm, 
+                      psnap, pg, nsnap, nok, ng, it, mi, mgo, mep >>
 
 NR1 == /\ pc[1100] = "NR1"
        /\ netRestore
@@ -3568,8 +3610,8 @@ NR1 == /\ pc[1100] = "NR1"
                        pollDue, pollStale, pollGen, rcH, rcT, rcE, netGen, 
                        intents, net, gw, faults, starts, discs, badTicks, 
                        prepAfterShut, staleStop, boundHit, stack, ps, pprev, 
-                       tun, as, ab, ss, shI, shM, shEp, shSG, bx, perm, psnap, 
-                       pg, nok, it, mi, mgo >>
+                       tun, as, ab, ss, shI, shM, shEp, shSG, shJ, bx, perm, 
+                       psnap, pg, nok, it, mi, mgo, mep >>
 
 NR2 == /\ pc[1100] = "NR2"
        /\ IF UiRaces
@@ -3601,8 +3643,8 @@ NR2 == /\ pc[1100] = "NR2"
                        pollStale, pollGen, rcH, rcT, rcE, netRestore, netGen, 
                        intents, net, gw, faults, starts, discs, badTicks, 
                        prepAfterShut, staleStop, boundHit, stack, ps, pprev, 
-                       tun, as, ab, ss, shI, shM, shEp, shSG, bx, perm, psnap, 
-                       pg, nsnap, ng, it, mi, mgo >>
+                       tun, as, ab, ss, shI, shM, shEp, shSG, shJ, bx, perm, 
+                       psnap, pg, nsnap, ng, it, mi, mgo, mep >>
 
 NR3 == /\ pc[1100] = "NR3"
        /\ IF nok
@@ -3624,8 +3666,8 @@ NR3 == /\ pc[1100] = "NR3"
                        pollStale, pollGen, rcH, rcT, rcE, netRestore, netGen, 
                        intents, net, gw, faults, starts, discs, badTicks, 
                        prepAfterShut, staleStop, boundHit, stack, ps, pprev, 
-                       tun, as, ab, ss, shI, shM, shEp, shSG, bx, perm, psnap, 
-                       pg, ng, it, mi, mgo >>
+                       tun, as, ab, ss, shI, shM, shEp, shSG, shJ, bx, perm, 
+                       psnap, pg, ng, it, mi, mgo, mep >>
 
 ncb == NL \/ NR1 \/ NR2 \/ NR3
 
@@ -3642,8 +3684,8 @@ ML == /\ pc[3000] = "ML"
                       pollStale, pollGen, rcH, rcT, rcE, netRestore, netGen, 
                       intents, net, gw, faults, starts, discs, badTicks, 
                       prepAfterShut, staleStop, boundHit, stack, ps, pprev, 
-                      tun, as, ab, ss, shI, shM, shEp, shSG, bx, perm, psnap, 
-                      pg, nsnap, nok, ng, it, mi, mgo >>
+                      tun, as, ab, ss, shI, shM, shEp, shSG, shJ, bx, perm, 
+                      psnap, pg, nsnap, nok, ng, it, mi, mgo, mep >>
 
 MG == /\ pc[3000] = "MG"
       /\ \/ /\ intents # <<>>
@@ -3668,8 +3710,8 @@ MG == /\ pc[3000] = "MG"
                       pollStale, pollGen, rcH, rcT, rcE, netRestore, netGen, 
                       net, gw, faults, starts, discs, badTicks, prepAfterShut, 
                       staleStop, boundHit, stack, ps, pprev, tun, as, ab, ss, 
-                      shI, shM, shEp, shSG, bx, perm, psnap, pg, nsnap, nok, 
-                      ng, mgo >>
+                      shI, shM, shEp, shSG, shJ, bx, perm, psnap, pg, nsnap, 
+                      nok, ng, mgo, mep >>
 
 MR == /\ pc[3000] = "MR"
       /\ IF mi # 0
@@ -3703,8 +3745,8 @@ MR == /\ pc[3000] = "MR"
                       vpnWanted, pollOn, pollDue, pollStale, pollGen, rcH, rcT, 
                       rcE, netRestore, netGen, intents, net, gw, faults, 
                       starts, discs, badTicks, prepAfterShut, staleStop, stack, 
-                      ps, pprev, tun, as, ab, ss, shI, shM, shEp, shSG, bx, 
-                      perm, psnap, pg, nsnap, nok, ng, it, mgo >>
+                      ps, pprev, tun, as, ab, ss, shI, shM, shEp, shSG, shJ, 
+                      bx, perm, psnap, pg, nsnap, nok, ng, it, mgo, mep >>
 
 MS == /\ pc[3000] = "MS"
       /\ IF mi = 0
@@ -3712,7 +3754,7 @@ MS == /\ pc[3000] = "MS"
                  /\ pc' = [pc EXCEPT ![3000] = "MS2"]
                  /\ UNCHANGED << instUp, shut, sdReq, sdGen, sGen, dReq, ui, 
                                  uiSess, vpnWanted, stack, shI, shM, shEp, 
-                                 shSG, mgo >>
+                                 shSG, shJ, mgo, mep >>
             ELSE /\ IF it = "REVOKE"
                        THEN /\ vpnWanted' = FALSE
                             /\ sdReq' = [sdReq EXCEPT ![mi] = TRUE]
@@ -3720,7 +3762,7 @@ MS == /\ pc[3000] = "MS"
                             /\ pc' = [pc EXCEPT ![3000] = "MS2"]
                             /\ UNCHANGED << instUp, shut, sGen, dReq, ui, 
                                             uiSess, stack, shI, shM, shEp, 
-                                            shSG, mgo >>
+                                            shSG, shJ, mgo, mep >>
                        ELSE /\ IF it \in {"DESTROY", "DESTROYED"}
                                   THEN /\ instUp' = [instUp EXCEPT ![mi] = FALSE]
                                        /\ IF ~shut[mi]
@@ -3730,19 +3772,21 @@ MS == /\ pc[3000] = "MS"
                                                      /\ shSG' = [shSG EXCEPT ![3000] = -1]
                                                      /\ stack' = [stack EXCEPT ![3000] = << [ procedure |->  "Shutdown",
                                                                                               pc        |->  "MS2",
+                                                                                              shJ       |->  shJ[3000],
                                                                                               shI       |->  shI[3000],
                                                                                               shM       |->  shM[3000],
                                                                                               shEp      |->  shEp[3000],
                                                                                               shSG      |->  shSG[3000] ] >>
                                                                                           \o stack[3000]]
+                                                  /\ shJ' = [shJ EXCEPT ![3000] = 0]
                                                   /\ pc' = [pc EXCEPT ![3000] = "SHc"]
                                              ELSE /\ pc' = [pc EXCEPT ![3000] = "MS2"]
                                                   /\ UNCHANGED << stack, shI, 
                                                                   shM, shEp, 
-                                                                  shSG >>
+                                                                  shSG, shJ >>
                                        /\ UNCHANGED << shut, sdReq, sdGen, 
                                                        sGen, dReq, ui, uiSess, 
-                                                       vpnWanted, mgo >>
+                                                       vpnWanted, mgo, mep >>
                                   ELSE /\ IF it = "STOP"
                                              THEN /\ IF Mut("F7")
                                                         THEN /\ vpnWanted' = FALSE
@@ -3772,7 +3816,7 @@ MS == /\ pc[3000] = "MS"
                                                                                         dReq >>
                                                   /\ UNCHANGED << shut, sGen, 
                                                                   ui, uiSess, 
-                                                                  mgo >>
+                                                                  mgo, mep >>
                                              ELSE /\ IF (Mut("Dup") \/ ~shut[mi]) /\ (JobActive(startJob[mi]) \/ vpnIf[mi] # 0)
                                                         THEN /\ TRUE
                                                              /\ UNCHANGED << shut, 
@@ -3780,13 +3824,15 @@ MS == /\ pc[3000] = "MS"
                                                                              ui, 
                                                                              uiSess, 
                                                                              vpnWanted, 
-                                                                             mgo >>
+                                                                             mgo, 
+                                                                             mep >>
                                                         ELSE /\ IF it = "AO"
                                                                    THEN /\ vpnWanted' = TRUE
                                                                    ELSE /\ TRUE
                                                                         /\ UNCHANGED vpnWanted
                                                              /\ shut' = [shut EXCEPT ![mi] = FALSE]
                                                              /\ sGen' = [sGen EXCEPT ![mi] = sGen[mi] + 1]
+                                                             /\ mep' = ep[mi]
                                                              /\ ui' = "CONNECTING"
                                                              /\ uiSess' = 0
                                                              /\ mgo' = TRUE
@@ -3795,7 +3841,7 @@ MS == /\ pc[3000] = "MS"
                                                                   dReq >>
                                        /\ pc' = [pc EXCEPT ![3000] = "MS2"]
                                        /\ UNCHANGED << stack, shI, shM, shEp, 
-                                                       shSG >>
+                                                       shSG, shJ >>
       /\ UNCHANGED << eSt, eCur, stopping, hAge, disco, nSess, sCanc, sClient, 
                       sBr, sProven, sOwner, gcPend, nBr, bSt, bCb, bSess, bTun, 
                       cbSt, ret, nTun, tunKind, androidOpen, osCur, nInst, ep, 
@@ -3816,7 +3862,7 @@ MS2 == /\ pc[3000] = "MS2"
                              /\ jKind' = [jKind  EXCEPT ![nJob + 1] = "start"]
                              /\ jInst' = [jInst  EXCEPT ![nJob + 1] = mi]
                              /\ jRetry' = [jRetry EXCEPT ![nJob + 1] = ((it # "USER"))]
-                             /\ jEp' = [jEp    EXCEPT ![nJob + 1] = ep[mi]]
+                             /\ jEp' = [jEp    EXCEPT ![nJob + 1] = mep]
                              /\ jPrev' = [jPrev  EXCEPT ![nJob + 1] = (IF Mut("Serial") THEN 0 ELSE lastJob)]
                              /\ startJob' = [startJob EXCEPT ![mi] = nJob + 1]
                              /\ lastJob' = nJob + 1
@@ -3839,12 +3885,13 @@ MS2 == /\ pc[3000] = "MS2"
                        pollDue, pollStale, pollGen, rcH, rcT, rcE, netRestore, 
                        netGen, intents, net, gw, faults, starts, discs, 
                        badTicks, prepAfterShut, staleStop, stack, ps, pprev, 
-                       tun, as, ab, ss, shI, shM, shEp, shSG, bx, perm, psnap, 
-                       pg, nsnap, nok, ng, it, mi >>
+                       tun, as, ab, ss, shI, shM, shEp, shSG, shJ, bx, perm, 
+                       psnap, pg, nsnap, nok, ng, it, mi, mep >>
 
 MEnd == /\ pc[3000] = "MEnd"
         /\ it' = ""
         /\ mi' = 0
+        /\ mep' = 0
         /\ pc' = [pc EXCEPT ![3000] = "ML"]
         /\ UNCHANGED << eSt, eCur, stopping, hAge, disco, nSess, sCanc, 
                         sClient, sBr, sProven, sOwner, gcPend, nBr, bSt, bCb, 
@@ -3858,7 +3905,8 @@ MEnd == /\ pc[3000] = "MEnd"
                         rcT, rcE, netRestore, netGen, intents, net, gw, faults, 
                         starts, discs, badTicks, prepAfterShut, staleStop, 
                         boundHit, stack, ps, pprev, tun, as, ab, ss, shI, shM, 
-                        shEp, shSG, bx, perm, psnap, pg, nsnap, nok, ng, mgo >>
+                        shEp, shSG, shJ, bx, perm, psnap, pg, nsnap, nok, ng, 
+                        mgo >>
 
 main == ML \/ MG \/ MR \/ MS \/ MS2 \/ MEnd
 
@@ -3875,8 +3923,8 @@ TL == /\ pc[2000] = "TL"
                       pollStale, pollGen, rcH, rcT, rcE, netRestore, netGen, 
                       intents, net, gw, faults, starts, discs, badTicks, 
                       prepAfterShut, staleStop, boundHit, stack, ps, pprev, 
-                      tun, as, ab, ss, shI, shM, shEp, shSG, bx, perm, psnap, 
-                      pg, nsnap, nok, ng, it, mi, mgo >>
+                      tun, as, ab, ss, shI, shM, shEp, shSG, shJ, bx, perm, 
+                      psnap, pg, nsnap, nok, ng, it, mi, mgo, mep >>
 
 Tk == /\ pc[2000] = "Tk"
       /\ Timed /\ ~(pollDue /\ pollOn) /\ (UiRaces \/ pc[1000] # "PA")
@@ -3896,8 +3944,8 @@ Tk == /\ pc[2000] = "Tk"
                       vpnWanted, pollOn, pollStale, pollGen, rcH, rcT, rcE, 
                       netRestore, netGen, intents, net, gw, faults, starts, 
                       discs, prepAfterShut, staleStop, boundHit, stack, ps, 
-                      pprev, tun, as, ab, ss, shI, shM, shEp, shSG, bx, perm, 
-                      psnap, pg, nsnap, nok, ng, it, mi, mgo >>
+                      pprev, tun, as, ab, ss, shI, shM, shEp, shSG, shJ, bx, 
+                      perm, psnap, pg, nsnap, nok, ng, it, mi, mgo, mep >>
 
 clk == TL \/ Tk
 
@@ -3914,8 +3962,8 @@ EL == /\ pc[4000] = "EL"
                       pollStale, pollGen, rcH, rcT, rcE, netRestore, netGen, 
                       intents, net, gw, faults, starts, discs, badTicks, 
                       prepAfterShut, staleStop, boundHit, stack, ps, pprev, 
-                      tun, as, ab, ss, shI, shM, shEp, shSG, bx, perm, psnap, 
-                      pg, nsnap, nok, ng, it, mi, mgo >>
+                      tun, as, ab, ss, shI, shM, shEp, shSG, shJ, bx, perm, 
+                      psnap, pg, nsnap, nok, ng, it, mi, mgo, mep >>
 
 EE == /\ pc[4000] = "EE"
       /\ \/ /\ EnNet /\ net = "up" /\ faults < MaxFaults
@@ -3956,8 +4004,8 @@ EE == /\ pc[4000] = "EE"
                       sessLive, gen, handler, vpnWanted, pollOn, pollDue, 
                       pollStale, pollGen, rcH, rcT, rcE, starts, discs, 
                       badTicks, prepAfterShut, staleStop, boundHit, stack, ps, 
-                      pprev, tun, as, ab, ss, shI, shM, shEp, shSG, bx, perm, 
-                      psnap, pg, nsnap, nok, ng, it, mi, mgo >>
+                      pprev, tun, as, ab, ss, shI, shM, shEp, shSG, shJ, bx, 
+                      perm, psnap, pg, nsnap, nok, ng, it, mi, mgo, mep >>
 
 env == EL \/ EE
 
@@ -3974,8 +4022,8 @@ UL == /\ pc[5000] = "UL"
                       pollStale, pollGen, rcH, rcT, rcE, netRestore, netGen, 
                       intents, net, gw, faults, starts, discs, badTicks, 
                       prepAfterShut, staleStop, boundHit, stack, ps, pprev, 
-                      tun, as, ab, ss, shI, shM, shEp, shSG, bx, perm, psnap, 
-                      pg, nsnap, nok, ng, it, mi, mgo >>
+                      tun, as, ab, ss, shI, shM, shEp, shSG, shJ, bx, perm, 
+                      psnap, pg, nsnap, nok, ng, it, mi, mgo, mep >>
 
 UE == /\ pc[5000] = "UE"
       /\ \/ /\ ui = "DISCONNECTED" /\ starts < MaxStarts
@@ -4016,8 +4064,8 @@ UE == /\ pc[5000] = "UE"
                       gen, handler, pollDue, pollStale, pollGen, rcH, rcT, rcE, 
                       netRestore, netGen, net, gw, faults, badTicks, 
                       prepAfterShut, staleStop, boundHit, stack, ps, pprev, 
-                      tun, as, ab, ss, shI, shM, shEp, shSG, bx, perm, psnap, 
-                      pg, nsnap, nok, ng, it, mi, mgo >>
+                      tun, as, ab, ss, shI, shM, shEp, shSG, shJ, bx, perm, 
+                      psnap, pg, nsnap, nok, ng, it, mi, mgo, mep >>
 
 user == UL \/ UE
 

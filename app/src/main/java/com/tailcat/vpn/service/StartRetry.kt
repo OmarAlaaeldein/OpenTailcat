@@ -1,5 +1,10 @@
 package com.tailcat.vpn.service
 
+import com.tailcat.vpn.core.NetworkType
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
+
 /**
  * Retry policy for VPN starts that were not requested from the UI
  * (Always-on, sticky restarts, and process-restart restores). Those starts
@@ -19,6 +24,22 @@ object StartRetry {
             delay *= 2
         }
         return delay.coerceAtMost(MAX_DELAY_MS)
+    }
+
+    /**
+     * Waits [waitMs] before the next attempt, or less when a validated network
+     * returns: there is no TUN between attempts, so apps use the bare network
+     * until a retry connects. [onlineAtAttempt] is whether there was a network
+     * when the failed attempt began.
+     */
+    suspend fun backoff(waitMs: Long, network: Flow<NetworkType>, onlineAtAttempt: Boolean) {
+        var wasOffline = !onlineAtAttempt
+        withTimeoutOrNull(waitMs) {
+            network.first { type ->
+                if (type == NetworkType.NONE) wasOffline = true
+                wasOffline && type != NetworkType.NONE
+            }
+        }
     }
 
     /**

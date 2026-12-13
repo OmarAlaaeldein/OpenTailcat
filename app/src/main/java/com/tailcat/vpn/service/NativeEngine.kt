@@ -20,7 +20,6 @@ interface NativeEngine {
      * resolver the tunnel will advertise.
      */
     fun setCountryBlocklist(prefixes: String, resolverIp: String)
-    fun ensureTransportProtect()
     fun measureTunnelPingMs(): Long
     /** [onProgress] receives the running Mbps and the elapsed share (0..1) of the test window. */
     fun measureTunnelDownloadMbps(onProgress: (mbps: Double, fraction: Float) -> Unit): Double

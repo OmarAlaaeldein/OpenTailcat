@@ -26,7 +26,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -92,6 +91,10 @@ class TailcatVpnService : VpnService() {
             app.preferencesStore.vpnWanted = true
         }
 
+        // The epoch of this start, read in the same locked step that accepts it,
+        // so a shutdown that lands before the job is launched makes it stale
+        // for good.
+        var epoch = 0L
         val rejection = synchronized(app.tunnelController.roleInterlock) {
             // Always-on starts at boot or behind a captive portal before any network
             // is validated; the start loop below retries the handshake instead.
@@ -106,6 +109,7 @@ class TailcatVpnService : VpnService() {
                 synchronized(interfaceLock) {
                     startGeneration++
                     shuttingDown.set(false)
+                    epoch = shutdownEpoch.get()
                 }
                 app.tunnelController.setTunnelState(TunnelState.CONNECTING)
                 null
@@ -132,7 +136,6 @@ class TailcatVpnService : VpnService() {
             }
 
             synchronized(startLock) {
-                val epoch = shutdownEpoch.get()
                 startJob = launchSerializedStart { startWithRetry(profile, retryOnFailure, epoch) }
             }
             return START_STICKY
@@ -172,7 +175,10 @@ class TailcatVpnService : VpnService() {
 
     private fun rejectStart(message: String) {
         val app = TailcatApplication.instance
-        app.tunnelController.onVpnStartFailed(message)
+        // Clear vpnWanted and record the error before any shutdown publishes
+        // DISCONNECTED, while leaving the state unchanged until finish() runs
+        // (TLA+ finding N1).
+        app.tunnelController.onVpnStartFailed(message, serviceStopping = true)
         // Android can crash the process even when stopSelf is called immediately
         // after a rejected startForegroundService request. Satisfy that request
         // with a short-lived notification, which needs no VPN consent, then stop.
@@ -199,6 +205,11 @@ class TailcatVpnService : VpnService() {
             // returned early; end the shortService we just promoted for cleanup.
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf(lastStartId)
+            // If that earlier shutdown's finish() already ran, nothing else
+            // will publish DISCONNECTED; do it now.
+            if (startGeneration == finishedGeneration) {
+                app.tunnelController.onVpnStopped()
+            }
         }
     }
 
@@ -227,6 +238,7 @@ class TailcatVpnService : VpnService() {
         pendingNativeStop?.await()
         var attempt = 0
         while (true) {
+            val onlineAtAttempt = app.networkMonitor.isOnline
             try {
                 establishAndStartEngine(profile, epoch)
                 return
@@ -234,6 +246,10 @@ class TailcatVpnService : VpnService() {
                 abandonStaleStart(epoch)
                 throw error
             } catch (error: Exception) {
+                // The TUN and its routes go first (invariant 6); the checks
+                // below include an IPC. Start jobs are serialized, so the
+                // adopted TUN is this attempt's.
+                closeAdoptedTun()
                 if (!currentCoroutineContext().isActive || isStale(epoch)) {
                     // A JNI call cancelled by shutdown() returns a plain error
                     // ("context canceled"). This job is stale: the user already
@@ -259,7 +275,7 @@ class TailcatVpnService : VpnService() {
                 app.tunnelController.onStartRetrying(message, waitMs)
                 showStateNotification(profile, TunnelState.RECONNECTING, epoch)
                 // Cancelled by shutdown() when the user disconnects.
-                delay(waitMs)
+                StartRetry.backoff(waitMs, app.networkMonitor.activeNetworkType, onlineAtAttempt)
             }
         }
     }
@@ -321,13 +337,18 @@ class TailcatVpnService : VpnService() {
 
     /** Drops any TUN adopted by the failed attempt and the native session. */
     private fun resetForRetry() {
+        closeAdoptedTun()
+        runCatching { TailcatApplication.instance.tunnelEngine.stop() }
+    }
+
+    private fun closeAdoptedTun() {
+        // Taken under interfaceLock so a concurrent establish cannot be lost.
         val tun = synchronized(interfaceLock) {
             val current = vpnInterface
             vpnInterface = null
             current
         }
         runCatching { tun?.close() }
-        runCatching { TailcatApplication.instance.tunnelEngine.stop() }
     }
 
     private fun showStateNotification(profile: GatewayProfile, state: TunnelState, epoch: Long) {
@@ -399,7 +420,7 @@ class TailcatVpnService : VpnService() {
         }
 
         // Provide current validated Android LinkProperties, interface state, and DNS policy to native engine
-        app.tunnelEngine.updateNetworkState(buildNetworkStateJson(app, profile, dnsValidation.ip))
+        deliverSessionNetworkState(app, profile, dnsValidation.ip)
         app.tunnelEngine.setSocketProtector { fd -> protect(fd) }
 
         // The user's blocked countries are installed before prepare, so no
@@ -452,9 +473,7 @@ class TailcatVpnService : VpnService() {
             vpnBuilder(profile, dnsValidation.ip, defaultRoutes = true, excludedApps),
             epoch
         )
-        if (routed.fd != warm.fd) {
-            runCatching { warm.close() }
-        }
+        runCatching { warm.close() }
         val metrics = attachLive(app, routed, profile, dnsValidation.ip, epoch)
         // Publish CONNECTED atomically with respect to shutdown(), whose
         // check-and-set of shuttingDown also takes interfaceLock: either
@@ -471,19 +490,23 @@ class TailcatVpnService : VpnService() {
         }
     }
 
-    private fun buildNetworkStateJson(
+    private fun deliverSessionNetworkState(
         app: TailcatApplication,
         profile: GatewayProfile,
         dnsIp: String
-    ): String = JSONObject(app.networkMonitor.getNetworkStateJSON()).apply {
-        put("dnsPolicy", profile.dnsPolicy.name)
-        put("tunnelMtu", profile.mtu)
-        // Upstream engine logs name public/local IPs and peer endpoints.
-        put("verboseLogs", app.preferencesStore.debugMode)
-        if (profile.dnsPolicy == DnsPolicy.FORCED_RESOLVER) {
-            put("forcedDns", dnsIp)
+    ) {
+        app.tunnelController.networkState.deliverNow { networkState ->
+            JSONObject(networkState).apply {
+                put("dnsPolicy", profile.dnsPolicy.name)
+                put("tunnelMtu", profile.mtu)
+                // Upstream engine logs name public/local IPs and peer endpoints.
+                put("verboseLogs", app.preferencesStore.debugMode)
+                if (profile.dnsPolicy == DnsPolicy.FORCED_RESOLVER) {
+                    put("forcedDns", dnsIp)
+                }
+            }.toString()
         }
-    }.toString()
+    }
 
     private fun checkNotShuttingDown(epoch: Long) {
         if (isStale(epoch)) {
@@ -516,7 +539,7 @@ class TailcatVpnService : VpnService() {
         currentCoroutineContext().ensureActive()
         checkNotShuttingDown(epoch)
         app.tunnelEngine.attachTun(established.fd)
-        app.tunnelEngine.updateNetworkState(buildNetworkStateJson(app, profile, dnsIp))
+        deliverSessionNetworkState(app, profile, dnsIp)
         val metrics = app.tunnelEngine.getStats()
         check(EngineHealth.shouldConnect(metrics, TunnelController.unixNow())) {
             "The VPN engine did not become live after attaching the interface."
@@ -611,26 +634,34 @@ class TailcatVpnService : VpnService() {
      */
     private fun shutdown(epoch: Long? = null, startGen: Long? = null): Boolean {
         // Under interfaceLock so establishAndAdopt and the CONNECTED publish
-        // in establishAndStartEngine are atomic with respect to it.
-        val casGeneration = synchronized(interfaceLock) {
-            val proceed = (epoch == null || shutdownEpoch.get() == epoch) &&
-                (startGen == null || startGeneration == startGen) &&
-                shuttingDown.compareAndSet(false, true)
-            if (proceed) {
-                shutdownEpoch.incrementAndGet()
-                startGeneration
-            } else {
-                -1L
+        // in establishAndStartEngine are atomic with respect to it. Under
+        // startLock so the job cancelled below is the one current at the CAS:
+        // a START accepted afterwards launches its own, which must not be
+        // cancelled while it waits for this shutdown's native stop.
+        var startAtShutdown: Job? = null
+        var stopSignal: CompletableDeferred<Unit>? = null
+        val casGeneration = synchronized(startLock) {
+            synchronized(interfaceLock) {
+                val proceed = (epoch == null || shutdownEpoch.get() == epoch) &&
+                    (startGen == null || startGeneration == startGen) &&
+                    shuttingDown.compareAndSet(false, true)
+                if (proceed) {
+                    shutdownEpoch.incrementAndGet()
+                    startAtShutdown = startJob
+                    stopSignal = CompletableDeferred<Unit>().also { pendingNativeStop = it }
+                    startGeneration
+                } else {
+                    -1L
+                }
             }
         }
         if (casGeneration < 0) return false
-        val stopSignal = CompletableDeferred<Unit>()
-        pendingNativeStop = stopSignal
+        val nativeStopSignal = stopSignal!!
         TailcatApplication.instance.tunnelController.sessionFailureHandler = null
         TailcatApplication.instance.tunnelController.setAlwaysOnStatus(null)
         TailcatApplication.instance.tunnelController.setAppliedExclusions(null)
         TailcatApplication.instance.tunnelController.setAppliedBlockedCountries(null)
-        synchronized(startLock) { startJob?.cancel() }
+        startAtShutdown?.cancel()
         metricsCollectorJob?.cancel()
         TailcatApplication.instance.tunnelController.stopPolling()
 
@@ -666,7 +697,7 @@ class TailcatVpnService : VpnService() {
                         TailcatApplication.instance.tunnelEngine.setSocketProtector(null)
                     }
                 } finally {
-                    stopSignal.complete(Unit)
+                    nativeStopSignal.complete(Unit)
                 }
             }
             finish()
@@ -677,7 +708,7 @@ class TailcatVpnService : VpnService() {
                     TailcatApplication.instance.tunnelEngine.setSocketProtector(null)
                 }
             } finally {
-                stopSignal.complete(Unit)
+                nativeStopSignal.complete(Unit)
             }
             Handler(Looper.getMainLooper()).post(finish)
         }
