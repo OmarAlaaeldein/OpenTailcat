@@ -63,13 +63,15 @@ Kotlin owns the UI, encrypted profile storage, `VpnService` and `ExitNodeService
 | `app/src/main/java/com/tailcat/vpn/core/` | `token/TokenParser.kt`, `dns/DnsValidator.kt`, `ip/IpAuditor.kt`, `geo/CountryRanges.kt`, `speedtest/`, `update/`, `tls/` (SPKI pins), `net/AppHttp.kt`, `qr/`, `metrics/`, `exitnode/ExitNodeStats.kt`, `NetworkMonitor.kt` |
 | `app/src/main/java/com/tailcat/vpn/data/` | `SealedPreferences.kt` (AES-256-GCM via Android Keystore), `PreferencesStore.kt`, `ProfileRepository.kt` |
 | `core-engine/` | Go client engine: `main.go` (init, network state, capabilities), `lifecycle.go` (state machine and lifecycle exports), `bridge.go` (`TunBridge` pumps, ICMP errors, RTT/stats), `netstack_proxy.go` (gVisor TCP/UDP proxy), `tunnel_dns.go`, `token.go`, `cbor_strict.go`, `derp_filter.go`, `egress.go`, `ipv6_egress.go`, `udp_probe.go`, `speedtest.go`, `protect*.go`, `exitnode_bridge.go` |
+| `core-engine/cmd/` | Host CLI utilities: `generate-fixtures` (token fixture generator), `phase8-analyze` (pcap leak analyzer), `tailcat-cli` (in-process handshake probe CLI) |
+| `core-engine/phase8/` | Go library and tests for the Phase 8 dual-capture pcap analyzer |
 | `core-engine/exitnode/` | Exit-node package (`node.go`, `policy.go`, `dial.go`, `stats.go`) |
 | `core-engine/testdata/` | Shared fixtures (`token_fixtures.json`, `token_differential.json`, `capabilities.json`, `exitnode_stats.json`, fuzz seeds) read by both Go and Kotlin tests |
 | `core-engine/build-aar.sh` | Reproducible AAR builder; updates `app/libs/libtailcat.aar`, `.sha256`, and `.sourcehash` |
 | `third_party/tailcat` | Unmodified pinned upstream Tailcat submodule |
 | `core-engine/integration/`, `core-engine/tailcat-integration/` | Android integration patch (`tailcat.patch`), sync script (`sync_tailcat.py`), and generated local replacement module |
 | `app/src/test/`, `app/src/androidTest/` | JVM unit tests and Android instrumented tests |
-| `scripts/emulator/`, `scripts/phase8/`, `scripts/geoip/` | adb emulator test scripts, host dual-capture leak analyzer, and the country-range asset generator |
+| `scripts/emulator/`, `scripts/phase8/`, `scripts/geoip/`, `scripts/tls/`, `scripts/licenses/` | adb emulator test scripts, host dual-capture leak analyzer, country-range asset generator, TLS SPKI pin checker, and third-party license tooling |
 | `formal/` | TLA+ lifecycle/shutdown/network-callback models, counterexample replays, and `check.sh` runner |
 | `.github/workflows/` | `ci.yml`, `emulator.yml`, `formal.yml` |
 | `docs/` | Docs index, release notes, signing notes, screenshots |
@@ -206,34 +208,34 @@ The `github` flavor enables the self-updater (`UPDATER_ENABLED = true`) and adds
 
 | Traffic | Handling | Egress |
 | --- | --- | --- |
-| IPv4 TCP | Terminated by gVisor, proxied via `Client.DialTCP`, half-close forwarded, max 512 active connections | Gateway |
-| UDP/53 & TCP/53 | Forwarded to TUN destination (`PROFILE_RESOLVER`) or `ForcedDNS` (`FORCED_RESOLVER`). When `tcpOnly` is set, UDP/53 switches to pipelined DNS-over-TCP with EDNS-aware TC truncation (512 B classic fallback) | Gateway |
-| Other IPv4 UDP | `Client.DialUDP`, device-wide 1024-flow LRU table; idle timeouts: 2 s answered DNS / 20 s unanswered DNS / 30 s unreplied UDP / 2 min replied UDP | Gateway |
+| IPv4 / IPv6 TCP | Terminated by gVisor, proxied via `Client.DialTCP`, half-close forwarded, max 512 active proxied connections (DNS-over-TCP sessions in `tcpOnly` mode are not counted in this cap) | Gateway |
+| UDP/53 & TCP/53 | Forwarded to TUN destination (`PROFILE_RESOLVER`) or `ForcedDNS` (`FORCED_RESOLVER`). When `tcpOnly` is set, UDP/53 switches to pipelined DNS-over-TCP with EDNS-aware TC truncation (512 B classic fallback); those DNS-over-TCP sessions are separate from the 512 TCP cap | Gateway |
+| Other IPv4 & IPv6 UDP | `Client.DialUDP`, device-wide 1024-flow LRU table covering both IPv4 and IPv6; idle timeouts: 2 s answered DNS / 20 s unanswered DNS / 30 s unreplied UDP / 2 min replied UDP | Gateway |
 | UDP payload > 1232 B | Dropped (`mtuExceeded`); unfragmented packets get local ICMP Frag-Needed (1260) or Packet Too Big (1280), rate-limited to 100/s | None |
-| IPv6 TCP/UDP | Same 15 s TCP / 10 s UDP dial timeouts; public IPv6 rejected pre-dial when `ipv6Egress` is false (NAT64 `64:ff9b::/96` exempt) | Gateway if IPv6 WAN works, else RST/drop |
-| Destination in a user-blocked country | Refused in `resolveFlowDestination` after the DNS redirect and IPv6 gate (TCP RST, UDP drop), counted in `policyRejections`; well-known NAT64 is judged by its embedded IPv4. The engine's own speed-test and exit-IP flows bypass the gate by design | None |
-| ICMPv4 / ICMPv6 echo | Dropped (`policyRejections`) | None |
+| IPv6 TCP/UDP | Same 15 s TCP / 10 s UDP dial timeouts; public IPv6 rejected pre-dial when `ipv6Egress` is false (NAT64 `64:ff9b::/96` exempt; TCP gets RST, UDP gets gVisor ICMPv6 port-unreachable) | Gateway if IPv6 WAN works, else RST / ICMP port-unreachable |
+| Destination in a user-blocked country | Refused in `resolveFlowDestination` after the DNS redirect and IPv6 gate (TCP RST, UDP gVisor ICMP port-unreachable), counted in `policyRejections`; well-known NAT64 is judged by its embedded IPv4. The engine's own speed-test and exit-IP flows bypass the gate by design | None |
+| ICMPv4 / ICMPv6 (all types) | Dropped (`policyRejections`) | None |
 | Over-MTU packets | ICMPv6 Packet Too Big; IPv4 Frag-Needed if DF is set, otherwise dropped | None |
-| Speed test | `Client.DialTCP` when `CONNECTED`; normal app HTTP sockets otherwise (follow device routes, which enter the TUN if up) | Gateway when `CONNECTED` |
+| Speed test | `Client.DialTCP` when `CONNECTED` or `DEGRADED`; normal app HTTP sockets otherwise (follow device routes, which enter the TUN if up). Latency measures full HTTPS requests | Gateway when `CONNECTED` or `DEGRADED` |
 
 Other details:
 
-- Local gVisor TCP buffers: 128 KiB default, 1 MiB max. `GATEWAY_RESOLVER` migrates to `PROFILE_RESOLVER`.
+- Local gVisor TCP buffers: 128 KiB default, 1 MiB max. The legacy `GATEWAY_RESOLVER` enum value migrates to `PROFILE_RESOLVER` (forwarding to the profile's DNS resolver IP).
 - In-tunnel exit-IP audit runs in Go via `Client.DialTCP` (pinned TLS to `1.1.1.1/cdn-cgi/trace`). `IpAuditor` on the home card uses normal unprotected app HTTP sockets (pinned TLS to `1.1.1.1/cdn-cgi/trace`), so it queries the physical network while disconnected and is hidden while the tunnel is live.
-- `UpdateNetworkState` feeds Android `LinkProperties` into `Client.NetworkMonitor()` to trigger Magicsock rebinds. Missing monitor support fails `Prepare`.
-- Telemetry is schema v2: RTT comes from `DiscoPing` (~5 s interval), jitter is null until 3 samples exist, and DERP region comes from `Client.DERPRegion()` (falling back to the token's embedded map until sampled).
+- `UpdateNetworkState` feeds Android `LinkProperties` into `Client.NetworkMonitor()` (or the exit node's `Server.NetworkMonitor()` while sharing) to trigger Magicsock rebinds. Missing monitor support fails `Prepare`.
+- Telemetry is schema v2: RTT comes from `DiscoPing` (~5 s interval), jitter is null until 3 samples exist, and DERP region comes from `Client.DERPRegion()` (the start-time region selected by upstream, falling back to the token's embedded map until sampled).
 - `tunTxBytes` and `tunRxBytes` count all IP bytes read from / written to the TUN, headers included (matching `/proc/net/dev`), including refused packets and local TCP ACKs / ICMP errors. Rates (`txRateKbps`/`rxRateKbps`) use decimal kilobits/sec, and UI totals/rates use decimal units (`kB`/`MB`/`GB`, `kb/s`/`Mb/s`/`Gb/s`) so rates and totals match (`counters_exact_test.go`).
 
 ## Lifecycle
 
 Native engine states: `STOPPED` -> `PREPARING` -> `PREPARED` -> `ATTACHING` -> `RUNNING`, plus `STOPPING` and `FAILED`. UI states: `DISCONNECTED`, `CONNECTING`, `CONNECTED`, `RECONNECTING`, `DEGRADED`.
 
-- `Prepare` validates the token, runs `Ping`/`DiscoPing`, probes gateway UDP via STUN (latching `tcpOnly` on failure, with 30 s re-probe and auto-relatch after 8 unanswered flows), and probes IPv6 WAN egress. Session context lets `Stop` cancel an in-flight `Prepare`. Keep `globalCore.mu` short-lived (no network I/O or pump waits under it).
+- `Prepare` validates the token, runs `Ping`/`DiscoPing`, probes gateway UDP via STUN (latching `tcpOnly` on failure, with 30 s re-probe and auto-relatch after 8 unanswered flows), and probes IPv6 WAN egress (2 attempts with a 5 s timeout, plus a 30 s re-probe while running and false). Session context lets `Stop` cancel an in-flight `Prepare`. Keep `globalCore.mu` short-lived (no network I/O or pump waits under it).
 - Two-phase TUN attach: Android establishes a host-only TUN (no VPN DNS), calls `AttachTun` to prove live pumps, calls `DisarmPumps` + `DetachTun`, then establishes the routed TUN (`0.0.0.0/0` + `::/0` + DNS) and attaches again. `AttachTun` returns only after the TUN reader, gVisor writer, UDP GC, and health/rate loops are running.
 - Unexpected pump exit moves native state to `FAILED` and zeros `healthUnixSec`. Kotlin requires native `RUNNING` plus fresh health before showing `CONNECTED`.
-- Health-triggered reconnects log only a fixed reason category and heartbeat/silence age (`PUMP_FAILED`, `HEALTH_STALE`, `GATEWAY_LOST`, `STATS_UNAVAILABLE`), never raw stats, addresses, or tokens.
-- `Stop` is idempotent and bounded (`stopWaitTimeout` = 3 s). Android closes the TUN before calling native `stop()`.
-- On mid-session failure while `vpnWanted` is true, `TailcatVpnService` drops the TUN, stops the engine, and reconnects with `StartRetry` backoff (2 s to 30 s). There is no TUN between attempts; Always-on VPN with lockdown closes that gap.
+- Health-triggered reconnects log only a fixed reason category and heartbeat/silence age (`PUMP_FAILED`, `HEALTH_STALE`, `GATEWAY_LOST`, `STATS_UNAVAILABLE`), never raw stats, addresses, or tokens. `GATEWAY_LOST` is suppressed while the device has no validated network so the TUN keeps blackholing offline traffic instead of tearing down.
+- `Stop` is idempotent and bounded (`stopWaitTimeout` = 3 s shared across prepare-wait and teardown). Android closes the TUN before calling native `stop()`.
+- On mid-session failure while `vpnWanted` is true, `TailcatVpnService` drops the TUN, stops the engine, and reconnects with `StartRetry` backoff (2 s to 30 s, waking early when a validated network returns). There is no TUN between attempts; Always-on VPN with lockdown closes that gap.
 
 Concurrency rules (checked by the TLA+ models in `formal/`; preserve these when touching `TailcatVpnService`, `TunnelController`, or `lifecycle.go`):
 
@@ -242,7 +244,7 @@ Concurrency rules (checked by the TLA+ models in `formal/`; preserve these when 
 - Failed starts only tear down through `failStart` / `abandonStaleStart`. The staleness check and `onVpnStartFailed` share one `interfaceLock` block, and `shutdown(epoch)` checks the epoch in the CAS step. `onVpnStartFailed(serviceStopping = true)` leaves transitioning to `DISCONNECTED` to `onVpnStopped` so Connect cannot race an active shutdown.
 - `ACTION_STOP_VPN` only stops starts accepted by that instance before it (`startGeneration`, verified in `shutdown`'s CAS), is ignored if `vpnWanted` is true again, and calls `stopSelf(startId)` only when idle. `finish()` skips if a newer `START` arrived after the CAS and calls `stopSelf(lastStartId)`, never plain `stopSelf()`.
 - `markFailed` acts only for the session's current `TunBridge` so a warm-bridge pump callback cannot fail the routed attach. `DetachTun` returns an error if no session exists.
-- `TunnelController` publishes poll and network-restore results only when `sessionGeneration` still matches under `stateLock`. The `NetworkType.NONE` transition uses `StateFlow.compareAndSet(CONNECTED, RECONNECTING)`.
+- `TunnelController` publishes poll and network-restore results only when `sessionGeneration` still matches under `stateLock`. The `NetworkType.NONE` transition uses `StateFlow.compareAndSet(CONNECTED, RECONNECTING)` and `compareAndSet(DEGRADED, RECONNECTING)`.
 
 ## Token contract
 
@@ -252,8 +254,8 @@ Both Go (`core-engine/token.go`, `cbor_strict.go`) and Kotlin (`core/token/Token
 
 Shared corpora in `core-engine/testdata/`:
 
-- `token_fixtures.json` (90 cases, generated by `go run ./cmd/generate-fixtures`)
-- `token_differential.json` (2,654 deterministic mutations; `TokenDifferentialTest` checks Go/Kotlin agreement on classification, error code, keys, and region)
+- `token_fixtures.json` (93 cases, generated by `go run ./cmd/generate-fixtures`)
+- `token_differential.json` (2,741 deterministic mutations; `TokenDifferentialTest` checks Go/Kotlin agreement on classification, error code, keys, and region)
 
 After an intentional parser change, regenerate with:
 
@@ -265,13 +267,13 @@ Then run both Go and Kotlin test suites.
 
 ## Capabilities
 
-API v2, pinned by `core-engine/testdata/capabilities.json` (parsed by both Go and Kotlin tests). `dataPlane` is computed by `routeReady()` as the AND of `ipv4`, `ipv6`, `tcp`, `udp`, `dns`, `wireGuard`, `magicsock`, `twoPhaseStart`, `liveStats`, and `cancelSafeLifecycle`. `testRouting` is display-only. Kotlin (`EngineCapabilities.fromJson`) fails closed on unknown fields, `apiVersion < 2`, or any false required flag.
+API v2, pinned by `core-engine/testdata/capabilities.json` (parsed by both Go and Kotlin tests). `dataPlane` is computed by `routeReady()` as the AND of `ipv4`, `ipv6`, `tcp`, `udp`, `dns`, `wireGuard`, `magicsock`, `twoPhaseStart`, `liveStats`, and `cancelSafeLifecycle`. `testRouting` is display-only. In Kotlin, `EngineCapabilities.fromJson` fails closed on unknown fields, while `apiVersion < 2` and required-flag checks happen in `satisfiesRouteRequirements` / `inspectAvailability`.
 
 ## Native API
 
-gomobile exports on `com.tailcat.golib.engine.Engine` (spread across `main.go`, `lifecycle.go`, `token.go`, `speedtest.go`, `protect.go`, and `exitnode_bridge.go`):
+gomobile exports on `com.tailcat.golib.engine.Engine` (spread across `main.go`, `lifecycle.go`, `token.go`, `country_block.go`, `speedtest.go`, `protect.go`, and `exitnode_bridge.go`):
 
-- Client tunnel: `getCapabilitiesJSON()`, `prepare(token)`, `attachTun(tunFd)`, `detachTun()`, `disarmPumps()`, `getStatsJSON()`, `stop()`, `updateNetworkState(json)`, `parseToken(token)`, `measureTunnelPingMS()`, `measureTunnelDownloadMbps(SpeedProgress)`, `measureTunnelUploadMbps(SpeedProgress)`, `setSocketProtector(SocketProtector)`, `ensureTransportProtect()`.
+- Client tunnel: `getCapabilitiesJSON()`, `prepare(token)`, `attachTun(tunFd)`, `detachTun()`, `disarmPumps()`, `getStatsJSON()`, `stop()`, `updateNetworkState(json)`, `parseToken(token)`, `setCountryBlocklist(prefixes, resolverIp)`, `measureTunnelPingMS()`, `measureTunnelDownloadMbps(SpeedProgress)`, `measureTunnelUploadMbps(SpeedProgress)`, `setSocketProtector(SocketProtector)`, and `ensureTransportProtect()` (retained in Go for bridge compatibility only; not wrapped on Kotlin's `NativeEngine`).
 - Exit node: `startExitNode(configJSON)`, `exitNodeStatsJSON()`, `exitNodeApprove(key)`, `exitNodeDeny(key)`, `exitNodeRevoke(key)`, `stopExitNode()`.
 
 Go duplicates the TUN fd and sets it non-blocking; Android keeps ownership of the original fd. Kotlin accesses the engine via `NativeEngine` (`TunnelEngine`) and `NativeExitNode` (`TunnelExitNode`) interfaces so unit tests can use fakes.
@@ -311,13 +313,13 @@ Rules and behavior for "Share this phone":
 
 - **Package boundary**: `core-engine/exitnode/` is separate from `package engine` so `package engine` keeps its no-OS-socket rule (invariant 2). All OS dials in `exitnode` stay in `exitnode/dial.go`, enforced by `TestOSSocketsConfinedToDial`.
 - **Mutual exclusion with client VPN**: a running client VPN would capture the exit node's outbound dials and loop them. Blocked in three places: natively under `globalCore.mu` (`Prepare` refuses while `exitNodeClaim` is set; `StartExitNode` refuses unless client state is `STOPPED`/`FAILED` and not stopping), in Android (`TunnelController.startBlocker` blocks every VPN start including Always-on), and as a poll backstop in `ExitNodeController.refresh`.
-- **Admission and session lifetime**: default mode is host approval (`AdmitApproval`), parking unknown device keys as pending until approved. Open mode (`AdmitOpen`) always requires a TTL (max 24 h). `NoExpiry` ("No time limit") is only allowed with `AdmitApproval`, checked in both Kotlin and Go. Every session generates fresh node and preshared keys in memory, discarded on stop or process death, and the node enforces expiry itself.
+- **Admission and session lifetime**: default mode is host approval (`AdmitApproval`), parking unknown device keys as pending until approved. Open mode (`AdmitOpen`) always requires a TTL (max 24 h). `NoExpiry` ("No time limit") is only allowed with `AdmitApproval`, checked in both Kotlin and Go. Every session generates fresh node and preshared keys in memory, discarded on stop or process death (after shutdown, `exitHost` keeps only a final stats snapshot and clears server/key references). `Revoke` withdraws admission, closes that guest's open TCP/UDP flows immediately, and removes it from the active device list. Expiry checks both monotonic and wall-clock time (`Round(0)` in Go, `SystemClock.elapsedRealtime()` in Kotlin) so suspend/Doze cannot extend timed shares.
 - **Custom relay**: defaults to the nearest public DERP region. Users can optionally enter a self-hosted relay hostname plus DERP/STUN ports (defaults 443 / 3478); the bridge builds a private region (ID 900) so no public DERP map is fetched and embeds it in the minted token. IP literals, URLs, and loopback/metadata names are rejected, and `InsecureForTests` is never enabled. Not persisted across sessions.
-- **Destination filtering**: `exitnode/policy.go` blocks loopback, RFC 1918, CGNAT, link-local, multicast, unspecified, documentation, and reserved ranges, unmapping 4-in-6 and decoding well-known (`64:ff9b::/96`) and RFC 8215 (`64:ff9b:1::/48`) NAT64 addresses. Carrier-specific NAT64 prefixes are not yet read from `LinkProperties`. `AllowLocalDestinations` is test-only and unreachable via bridge JSON (`TestBridgeConfigCannotAllowLocalDestinations`).
-- **Socket protector swap**: while the exit node runs (no VPN active), `exitnode_bridge.go` installs `allowAllProtector` so `netns` socket creation succeeds, and restores the previous protector on exit.
+- **Destination filtering**: `exitnode/policy.go` blocks loopback, RFC 1918, CGNAT, link-local, multicast, unspecified, documentation (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`, `2001:db8::/32`, `3fff::/20`), reserved/benchmarking/discard/SRv6 ranges, deprecated IPv4-compatible `::/96`, SIIT (`::ffff:0:0:0/96`), Teredo (`2001::/32`), 6to4 (`2002::/16`), zoned addresses, and the host's own interface addresses and on-link LAN prefixes (refreshed every 5 s; fails open when the interface list is empty or unavailable, while the fixed ranges above still apply). It unmaps 4-in-6 and decodes well-known (`64:ff9b::/96`) and RFC 8215 (`64:ff9b:1::/48`) NAT64 addresses. Carrier-specific NAT64 prefixes are not yet read from `LinkProperties`. `AllowLocalDestinations` is test-only and unreachable via bridge JSON (`TestBridgeConfigCannotAllowLocalDestinations`).
+- **Socket protector swap and roaming**: while the exit node runs (no VPN active), `exitnode_bridge.go` installs `allowAllProtector` so `netns` socket creation succeeds, wires `UpdateNetworkState` to `Server.NetworkMonitor()` so network changes trigger Magicsock rebinds, and restores the previous protector and clears `activeMonitor` on exit.
 - **Stats contract and privacy**: never log keys, codes, or guest destinations. Stats JSON schema v1 is pinned by `core-engine/testdata/exitnode_stats.json` (`TestStatsContract`, `ExitNodeStatsTest`); regenerate with `OTC_UPDATE_FIXTURES=1 go test -run TestStatsContract ./exitnode`.
 - **Approval UX**: product code never auto-approves guests. Because guests don't show a device ID, the host cannot independently verify who is asking; the UI warns if more than one pending device appears at once.
-- **Android service and UI**: `ExitNodeService` is `START_NOT_STICKY` with `foregroundServiceType="specialUse"` (`PROPERTY_SPECIAL_USE_FGS_SUBTYPE`), `stopWithTask="false"`, and a `PARTIAL_WAKE_LOCK` (TTL + 60 s for timed shares, or 1 h chunks renewed by the poll loop for no-limit shares). `ShareScreen` sets `FLAG_SECURE` while showing the code, Copy marks clipboard data `EXTRA_IS_SENSITIVE` on API 33+, and notifications show only counts, bytes, and time left.
+- **Android service and UI**: `ExitNodeService` is `START_NOT_STICKY` with `foregroundServiceType="specialUse"` (`PROPERTY_SPECIAL_USE_FGS_SUBTYPE`), `stopWithTask="false"`, and a `PARTIAL_WAKE_LOCK` (TTL + 60 s for timed shares, or 1 h chunks renewed by the poll loop for no-limit shares, released on stop). `ShareScreen` sets `FLAG_SECURE` while showing the code, Copy marks clipboard data `EXTRA_IS_SENSITIVE` on API 33+, ongoing notifications show only counts, bytes, and time left, and ended notifications map errors to fixed user-facing categories without echoing raw engine text. `TunnelController.startBlocker` stays active until native `stopExitNode()` returns.
 - **Engine DNS failover**: `net.DefaultResolver` in `core-engine/main.go` rotates past timed-out Android DNS servers so fetching the public DERP map still works when the first configured resolver is dead. One timeout from a flaky server can still bump preference back onto a dead one; hedged queries remain on the backlog.
 
 Current verification state: emulator start/stop, foreground service, notification, and VPN interlock are verified; a physical guest phone connected through an emulator host over mobile data with approval and forwarded real traffic (~170 flows, ~11 MB). Physical phone hosting, long-session battery/doze behavior, and TLA+ modeling of the interlock are still open.

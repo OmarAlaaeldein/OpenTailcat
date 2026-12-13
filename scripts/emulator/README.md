@@ -11,7 +11,7 @@ Contributor scripts for testing OpenTailcat on an Android emulator or connected 
 | `background-test.sh` | Backgrounds the app and then turns the screen off, probing real TCP forwarding over the TUN every 15 s and checking that the screen stays asleep. |
 | `gateway-loss-test.sh` | Blocks the app UID with `iptables`, then unblocks it; checks `DEGRADED`, reconnect backoff, and recovery. Requires `adb root`. |
 | `lockscreen-disconnect-test.sh` | Verifies that tapping Disconnect from the lock-screen notification prompts to unlock first. |
-| `log-privacy-check.sh` | Reconnects with Debug failure reports off and fails if engine logcat lines leak unexpected IP addresses. |
+| `log-privacy-check.sh` | Reconnects with Detailed failure reports off and fails if engine logcat lines leak unexpected IP addresses. |
 | `probe.sh ARGS` | Cross-compiles `probe/` for the device and runs it from the shell UID (`burst N`, `stun SIZE...`, `halfclose HOST`, `http HOST`). |
 | `pair.sh` | Pairs a gateway from `OTC_LIVE_TOKEN` via `PairGatewayInstrumentedTest` and grants VPN consent. |
 | `ci-smoke.sh` | No-secret CI suite: VPN startup, `stopSelf(startId)` ordering, QR image import, Keystore preference migration, and home-screen render check. |
@@ -20,6 +20,6 @@ Contributor scripts for testing OpenTailcat on an Android emulator or connected 
 
 ## CI
 
-`.github/workflows/emulator.yml` runs `ci-smoke.sh` and `native-protect-test.sh` on every push and PR. The `live` job runs `ci-live.sh` on `main`, nightly, and manual dispatch when the `OTC_LIVE_TOKEN` repository secret is set (`gh secret set OTC_LIVE_TOKEN < <token-file>`).
+`.github/workflows/emulator.yml` runs `ci-smoke.sh` and `native-protect-test.sh` on pull requests and pushes to `main` (as well as nightly and manual dispatch). The `live` job runs `ci-live.sh` on `main`, nightly, and manual dispatch when the `OTC_LIVE_TOKEN` repository secret is set (`gh secret set OTC_LIVE_TOKEN < <token-file>`).
 
 `roam-test.sh` exits 77 if mobile data is unavailable; `ci-live.sh` provisions the emulator's cellular network first and fails if it cannot come up so roaming is never silently skipped. Because the emulator's exit IP may match the CI runner's IP, checks verify routes, logs, and counters. These runs validate emulator behavior only and do not replace physical-device leak testing (see [AGENTS.md](../../AGENTS.md)).

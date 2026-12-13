@@ -20,12 +20,12 @@ Paste a `tc…` token or import a QR image to pair a gateway. OpenTailcat establ
 
 What's included:
 
-- Multiple saved gateway profiles, each with its own DNS resolver, DNS policy (profile resolver or forced resolver), and MTU (1280–1500).
+- Multiple saved gateway profiles, each with its own DNS resolver and DNS policy (profile resolver or forced resolver), plus a configurable default MTU (1280–1500) applied to new profiles.
 - Token pairing via paste or on-device QR image import (uses Android's image picker and ZXing in memory, no camera permission), plus QR display for saved profiles.
 - Per-app split tunneling (excluded apps bypass the VPN).
 - Optional country filter: refuse tunnel connections to IP ranges allocated to countries you select, using a bundled offline snapshot of the regional internet registries' delegation data. It is best effort: CDN, anycast, and cloud ranges follow their operator's registered country, not where a server physically runs.
 - Live stats: RTT, jitter, direct vs. DERP relay region, traffic counters, and tunnel exit IP.
-- Built-in speed test (runs through `Client.DialTCP` when connected, or over normal device routes when disconnected, with the path labelled on screen).
+- Built-in speed test (runs through `Client.DialTCP` when connected or degraded with a live engine, or over normal device routes when disconnected, measuring HTTPS request latency and throughput with the path labelled on screen).
 - Android **Always-on VPN** and **Block connections without VPN** support. Disconnecting from the notification requires unlocking the phone first.
 - Optional self-updater in the `github` flavor that verifies APK SHA-256 and signing certificate pins. The `fdroid` flavor removes the updater completely.
 
