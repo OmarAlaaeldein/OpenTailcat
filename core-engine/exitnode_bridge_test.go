@@ -289,6 +289,7 @@ func TestStartExitNodeValidatesBeforeTouchingTheEngine(t *testing.T) {
 func TestExitNodeStatsBeforeStartIsAnError(t *testing.T) {
 	exitHost.mu.Lock()
 	exitHost.node = nil
+	exitHost.finalStatsJSON = ""
 	exitHost.mu.Unlock()
 	if _, err := ExitNodeStatsJSON(); err == nil {
 		t.Fatal("stats succeeded with no node")
@@ -382,10 +383,20 @@ func TestExitNodeLifecycleThroughTheBridge(t *testing.T) {
 		t.Fatal("the previous socket protector was not restored")
 	}
 
-	// After stopping, stats report the final state and actions are refused.
+	// After stopping, stats report the final state from a snapshot without
+	// retaining the Node/server/key references, and actions are refused.
+	exitHost.mu.Lock()
+	retainedNode := exitHost.node
+	exitHost.mu.Unlock()
+	if retainedNode != nil {
+		t.Fatal("exitHost.node remained reachable after StopExitNode")
+	}
 	raw, err = ExitNodeStatsJSON()
 	if err != nil || !strings.Contains(raw, `"state":"STOPPED"`) {
 		t.Fatalf("stats after stop = %q, %v", raw, err)
+	}
+	if strings.Contains(raw, good) {
+		t.Fatalf("final stats snapshot after stop retained guest key: %s", raw)
 	}
 	if err := ExitNodeApprove(good); err == nil {
 		t.Fatal("approved a device on a stopped node")
@@ -506,5 +517,32 @@ func TestStartExitNodeRefusesWhileClientSessionActive(t *testing.T) {
 	_, err := StartExitNode(approvalConfig)
 	if err == nil || !strings.Contains(strings.ToLower(err.Error()), "vpn engine is active") {
 		t.Fatalf("expected active client tunnel refusal, got %v", err)
+	}
+}
+
+func TestExitNodeWiresNetworkMonitorForRoaming(t *testing.T) {
+	useLocalDERP(t)
+	if _, err := StartExitNode(approvalConfig); err != nil {
+		t.Fatalf("StartExitNode: %v", err)
+	}
+
+	netStateMu.RLock()
+	mon := activeMonitor
+	netStateMu.RUnlock()
+	if mon == nil {
+		t.Fatal("expected activeMonitor to be wired to exit node server while running")
+	}
+	if err := UpdateNetworkState(`{"isOnline":true,"networkType":"CELLULAR","interfaces":[],"dnsServers":["1.1.1.1"]}`); err != nil {
+		t.Fatalf("UpdateNetworkState while sharing: %v", err)
+	}
+
+	if err := StopExitNode(); err != nil {
+		t.Fatalf("StopExitNode: %v", err)
+	}
+	netStateMu.RLock()
+	after := activeMonitor
+	netStateMu.RUnlock()
+	if after != nil {
+		t.Fatal("expected activeMonitor to be cleared after StopExitNode")
 	}
 }

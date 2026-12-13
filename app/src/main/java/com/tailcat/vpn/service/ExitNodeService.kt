@@ -269,7 +269,7 @@ class ExitNodeService : Service() {
 
     private fun releaseWakeLock(generation: Long? = null) {
         synchronized(wakeLockLock) {
-            if (generation != null && generation != wakeLockGeneration) return
+            if (!shouldReleaseWakeLock(generation, wakeLockGeneration)) return
             wakeLock?.takeIf { it.isHeld }?.release()
             wakeLock = null
             renewWakeLockAtMs = Long.MAX_VALUE
@@ -308,6 +308,14 @@ class ExitNodeService : Service() {
         /** Pending native stop across service instances; a new start joins it first. */
         @Volatile
         private var pendingStopJob: Job? = null
+
+        /**
+         * A stop bumps startGeneration past wakeLockGeneration, so any finish at
+         * or after wakeLockGeneration may release the lock; only an older
+         * generation (superseded by a newer start) must leave it alone.
+         */
+        internal fun shouldReleaseWakeLock(releaseGeneration: Long?, acquiredGeneration: Long): Boolean =
+            releaseGeneration == null || releaseGeneration >= acquiredGeneration
 
         fun start(context: Context, config: ExitNodeConfig) {
             val intent = Intent(context, ExitNodeService::class.java)

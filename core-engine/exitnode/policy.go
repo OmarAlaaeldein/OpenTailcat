@@ -212,7 +212,11 @@ func (h *hostLocal) contains(ip netip.Addr) bool {
 // (see core-engine/main.go); when no list is available nothing extra is
 // blocked and the fixed ranges above still apply.
 func interfacePrefixes() []netip.Prefix {
-	ifs, err := netmon.GetInterfaceList()
+	return interfacePrefixesFrom(netmon.GetInterfaceList)
+}
+
+func interfacePrefixesFrom(getList func() (netmon.InterfaceList, error)) []netip.Prefix {
+	ifs, err := getList()
 	if err != nil {
 		return nil
 	}

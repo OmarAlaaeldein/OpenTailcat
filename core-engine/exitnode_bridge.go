@@ -64,9 +64,14 @@ var exitNodeControlSeq atomic.Uint64
 
 var exitHost struct {
 	mu sync.Mutex
-	// node is kept after it ends, so stats can still report EXPIRED or STOPPED
-	// instead of an error. The next start replaces it.
-	node *exitnode.Node
+	// node is the running exit node. Once it ends, finalStatsJSON holds its
+	// final stats snapshot and node is cleared so its server and keys can be
+	// garbage-collected immediately.
+	node           *exitnode.Node
+	finalStatsJSON string
+	// monitor is the linkChangeNotifier published into activeMonitor for the
+	// running exit node, so link-change updates rebind Magicsock on roaming.
+	monitor linkChangeNotifier
 	// starting is true while one StartExitNode is building a node. The network
 	// work happens without mu held, so stats and approvals never wait for it.
 	starting    bool
@@ -276,7 +281,7 @@ func StartExitNode(configJSON string) (token string, err error) {
 		default:
 		}
 		if doneAlready {
-			releaseExitNodeLocked()
+			retireExitNodeLocked(node)
 			break
 		}
 		if node.State() == exitnode.StateRunning && exitHost.nodeSeq > exitHost.stopSeq {
@@ -296,7 +301,7 @@ func StartExitNode(configJSON string) (token string, err error) {
 		// The node is gone; free the claim now rather than racing the stop's
 		// own release, which is idempotent.
 		if exitHost.node == node {
-			releaseExitNodeLocked()
+			retireExitNodeLocked(node)
 		}
 	}
 
@@ -370,19 +375,27 @@ func StartExitNode(configJSON string) (token string, err error) {
 		return "", startErr
 	}
 	exitHost.node = node
+	exitHost.finalStatsJSON = ""
 	exitHost.nodeSeq = seq
 	exitHost.starting = false
 	exitHost.startCancel = nil
 	exitHost.startDone = nil
+	if mon := node.NetworkMonitor(); mon != nil {
+		exitHost.monitor = mon
+		netStateMu.Lock()
+		activeMonitor = mon
+		netStateMu.Unlock()
+	}
 	close(done)
 
-	// The node can end by itself (expiry). Free the engine when it does.
+	// The node can end by itself (expiry). Snapshot its final stats, drop the
+	// node/key references, and free the engine when it does.
 	go func() {
 		<-node.Done()
 		exitHost.mu.Lock()
 		defer exitHost.mu.Unlock()
 		if exitHost.node == node {
-			releaseExitNodeLocked()
+			retireExitNodeLocked(node)
 		}
 	}()
 	exitHost.mu.Unlock()
@@ -401,9 +414,36 @@ func installExitNodeProtectorLocked() {
 	hookAndroidProtect()
 }
 
+// detachExitNodeMonitorLocked clears activeMonitor if it still points to the
+// exit node's monitor. exitHost.mu must be held.
+func detachExitNodeMonitorLocked() {
+	if exitHost.monitor != nil {
+		netStateMu.Lock()
+		if activeMonitor == exitHost.monitor {
+			activeMonitor = nil
+		}
+		netStateMu.Unlock()
+		exitHost.monitor = nil
+	}
+}
+
+// retireExitNodeLocked records the ended node's final stats snapshot, drops
+// the node reference (releasing keys and server state), and frees the engine.
+// exitHost.mu must be held.
+func retireExitNodeLocked(node *exitnode.Node) {
+	if node != nil && exitHost.node == node {
+		if raw, err := node.StatsJSON(); err == nil {
+			exitHost.finalStatsJSON = raw
+		}
+		exitHost.node = nil
+	}
+	releaseExitNodeLocked()
+}
+
 // releaseExitNodeLocked gives the engine back. It is idempotent and must be
 // called with exitHost.mu held.
 func releaseExitNodeLocked() {
+	detachExitNodeMonitorLocked()
 	if exitHost.swapped {
 		protectorMu.Lock()
 		// Restore only if nothing else replaced ours in the meantime.
@@ -448,24 +488,33 @@ func StopExitNode() (err error) {
 		exitHost.mu.Unlock()
 		return nil
 	}
-	if exitHost.node != nil {
-		err = exitHost.node.Close()
+	detachExitNodeMonitorLocked()
+	node := exitHost.node
+	if node != nil {
+		err = node.Close()
 	}
-	releaseExitNodeLocked()
+	retireExitNodeLocked(node)
 	exitHost.mu.Unlock()
 	return err
 }
 
 // ExitNodeStatsJSON returns the node's current view (schema in
-// testdata/exitnode_stats.json). After the node ends it keeps reporting its
-// final state. Exported as Engine.exitNodeStatsJSON().
+// testdata/exitnode_stats.json). After the node ends it returns the final
+// stats snapshot captured on shutdown without retaining server or key state.
+// Exported as Engine.exitNodeStatsJSON().
 func ExitNodeStatsJSON() (out string, err error) {
 	defer recoverExported("ExitNodeStatsJSON", &err)
-	node, err := currentExitNode()
-	if err != nil {
-		return "", err
+	exitHost.mu.Lock()
+	node := exitHost.node
+	finalStats := exitHost.finalStatsJSON
+	exitHost.mu.Unlock()
+	if node != nil {
+		return node.StatsJSON()
 	}
-	return node.StatsJSON()
+	if finalStats != "" {
+		return finalStats, nil
+	}
+	return "", errors.New("exit node was never started")
 }
 
 // ExitNodeApprove admits a pending device. Exported as Engine.exitNodeApprove(String).

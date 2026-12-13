@@ -1,8 +1,13 @@
 package exitnode
 
 import (
+	"errors"
+	"net"
 	"net/netip"
 	"testing"
+	"time"
+
+	"tailscale.com/net/netmon"
 )
 
 func TestCheckDestination(t *testing.T) {
@@ -140,5 +145,171 @@ func TestEmbeddedIPv4RFC6052(t *testing.T) {
 		netip.MustParseAddr("64:ff9b:1::808:808"),
 	); ok {
 		t.Error("an address outside the prefix must not decode")
+	}
+}
+
+func TestHostLocalContainsRefreshAndFailOpen(t *testing.T) {
+	// Nil receiver, nil source, and invalid IP fail open without panicking.
+	var nilHL *hostLocal
+	if nilHL.contains(netip.MustParseAddr("198.51.100.1")) {
+		t.Fatal("nil hostLocal matched an address")
+	}
+	if (&hostLocal{}).contains(netip.MustParseAddr("198.51.100.1")) {
+		t.Fatal("hostLocal with nil source matched an address")
+	}
+
+	now := time.Unix(1_800_000_000, 0)
+	var calls int
+	current := []netip.Prefix{
+		netip.MustParsePrefix("203.0.113.0/24"),
+		netip.MustParsePrefix("2001:db8:abcd::1/128"),
+	}
+	hl := &hostLocal{
+		source: func() []netip.Prefix {
+			calls++
+			return current
+		},
+		now: func() time.Time { return now },
+	}
+
+	if hl.contains(netip.Addr{}) {
+		t.Fatal("invalid IP must not match")
+	}
+	if !hl.contains(netip.MustParseAddr("203.0.113.42")) {
+		t.Fatal("expected LAN IPv4 address to match")
+	}
+	if !hl.contains(netip.MustParseAddr("::ffff:203.0.113.42")) {
+		t.Fatal("expected 4-in-6 LAN address to match")
+	}
+	if !hl.contains(netip.MustParseAddr("64:ff9b::203.0.113.42")) {
+		t.Fatal("expected well-known NAT64 LAN address to match")
+	}
+	if !hl.contains(netip.MustParseAddr("2001:db8:abcd::1%wlan0")) {
+		t.Fatal("expected zoned host IPv6 address to match")
+	}
+	if hl.contains(netip.MustParseAddr("1.1.1.1")) {
+		t.Fatal("unrelated public address matched")
+	}
+	// All lookups within hostLocalRefresh share the single cached fetch.
+	if calls != 1 {
+		t.Fatalf("expected 1 cached source call within refresh window, got %d", calls)
+	}
+
+	// Advancing just under hostLocalRefresh still uses cache.
+	now = now.Add(hostLocalRefresh - time.Second)
+	current = []netip.Prefix{netip.MustParsePrefix("198.51.100.0/24")}
+	if hl.contains(netip.MustParseAddr("198.51.100.5")) {
+		t.Fatal("refreshed prematurely before hostLocalRefresh")
+	}
+	if calls != 1 {
+		t.Fatalf("expected 1 call before refresh boundary, got %d", calls)
+	}
+
+	// At hostLocalRefresh the list reloads.
+	now = now.Add(time.Second)
+	if !hl.contains(netip.MustParseAddr("198.51.100.5")) {
+		t.Fatal("expected refreshed prefix to match after hostLocalRefresh")
+	}
+	if hl.contains(netip.MustParseAddr("203.0.113.42")) {
+		t.Fatal("old prefix still matched after refresh")
+	}
+	if calls != 2 {
+		t.Fatalf("expected 2 calls after refresh, got %d", calls)
+	}
+
+	// Backward clock jump triggers refresh too; empty/nil list fails open.
+	now = now.Add(-10 * time.Second)
+	current = nil
+	if hl.contains(netip.MustParseAddr("198.51.100.5")) {
+		t.Fatal("empty refreshed list should fail open")
+	}
+	if calls != 3 {
+		t.Fatalf("expected refresh on backward clock jump, got %d calls", calls)
+	}
+}
+
+func TestInterfacePrefixesFrom(t *testing.T) {
+	// Failed list getter returns nil (fail-open; fixed ranges still apply).
+	if got := interfacePrefixesFrom(func() (netmon.InterfaceList, error) {
+		return nil, errors.New("netlink denied")
+	}); got != nil {
+		t.Fatalf("error path returned %v, want nil", got)
+	}
+
+	// Empty list returns nil.
+	if got := interfacePrefixesFrom(func() (netmon.InterfaceList, error) {
+		return netmon.InterfaceList{}, nil
+	}); len(got) != 0 {
+		t.Fatalf("empty list returned %v, want empty", got)
+	}
+
+	cidr := func(s string) net.Addr {
+		ip, ipNet, err := net.ParseCIDR(s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return &net.IPNet{IP: ip, Mask: ipNet.Mask}
+	}
+
+	list := netmon.InterfaceList{
+		// Down interface: skipped entirely.
+		{
+			Interface: &net.Interface{Index: 1, Name: "eth0", Flags: net.FlagBroadcast},
+			AltAddrs:  []net.Addr{cidr("198.51.100.9/24")},
+		},
+		// Broadcast Wi-Fi: host /32 + /128 AND on-link /24 + /64.
+		{
+			Interface: &net.Interface{Index: 2, Name: "wlan0", Flags: net.FlagUp | net.FlagBroadcast},
+			AltAddrs:  []net.Addr{cidr("203.0.113.5/24"), cidr("2001:db8:1::5/64")},
+		},
+		// Point-to-point cellular: host address ONLY, no subnet widening.
+		{
+			Interface: &net.Interface{Index: 3, Name: "rmnet0", Flags: net.FlagUp | net.FlagPointToPoint},
+			AltAddrs:  []net.Addr{cidr("198.51.100.20/24")},
+		},
+		// Loopback: host address ONLY, no subnet widening.
+		{
+			Interface: &net.Interface{Index: 4, Name: "lo", Flags: net.FlagUp | net.FlagLoopback},
+			AltAddrs:  []net.Addr{cidr("127.0.0.1/8")},
+		},
+		// Overly short prefix (/8 IPv4, /32 IPv6): host address kept, short subnet NOT widened.
+		{
+			Interface: &net.Interface{Index: 5, Name: "wide0", Flags: net.FlagUp | net.FlagBroadcast},
+			AltAddrs:  []net.Addr{cidr("192.0.2.7/8"), cidr("2001:db8::7/32")},
+		},
+	}
+
+	pfxs := interfacePrefixesFrom(func() (netmon.InterfaceList, error) {
+		return list, nil
+	})
+	has := func(want string) bool {
+		p := netip.MustParsePrefix(want)
+		for _, got := range pfxs {
+			if got == p {
+				return true
+			}
+		}
+		return false
+	}
+
+	for _, want := range []string{
+		"203.0.113.5/32", "203.0.113.0/24",
+		"2001:db8:1::5/128", "2001:db8:1::/64",
+		"198.51.100.20/32",
+		"127.0.0.1/32",
+		"192.0.2.7/32", "2001:db8::7/128",
+	} {
+		if !has(want) {
+			t.Errorf("missing expected prefix %s in %v", want, pfxs)
+		}
+	}
+	for _, unwanted := range []string{
+		"198.51.100.9/32", "198.51.100.0/24", // down + p2p subnet
+		"127.0.0.0/8",                  // loopback subnet
+		"192.0.0.0/8", "2001:db8::/32", // overly short subnets
+	} {
+		if has(unwanted) {
+			t.Errorf("unexpected prefix %s in %v", unwanted, pfxs)
+		}
 	}
 }

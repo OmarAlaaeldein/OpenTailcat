@@ -87,7 +87,7 @@ class ExitNodeNotifications(private val context: Context) {
             NotificationCompat.Builder(context, STATUS_CHANNEL)
                 .setSmallIcon(R.drawable.ic_vpn_status)
                 .setContentTitle(ExitNodeNotificationText.endedTitle(reason))
-                .setContentText(message)
+                .setContentText(ExitNodeNotificationText.endedText(reason, message))
                 .setContentIntent(openShare())
                 .setAutoCancel(true)
                 .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)

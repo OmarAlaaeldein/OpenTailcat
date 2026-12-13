@@ -61,9 +61,14 @@ type GuestStat struct {
 // pruned first.
 func (n *Node) Stats() Stats {
 	n.mu.Lock()
-	defer n.mu.Unlock()
 	now := n.now()
 	n.prunePendingLocked(now)
+	state := n.state
+	triggerExpire := false
+	if state == StateRunning && n.expired() {
+		state = StateExpired
+		triggerExpire = true
+	}
 
 	adm := "approval"
 	if n.cfg.Admission == AdmitOpen {
@@ -71,7 +76,7 @@ func (n *Node) Stats() Stats {
 	}
 	s := Stats{
 		Schema:           StatsSchema,
-		State:            n.state,
+		State:            state,
 		Admission:        adm,
 		StartedUnixSec:   n.started.Unix(),
 		ExpiresUnixSec:   unixOrZero(n.expires),
@@ -111,6 +116,10 @@ func (n *Node) Stats() Stats {
 		}
 	}
 	sort.Slice(s.Guests, func(i, j int) bool { return s.Guests[i].Key < s.Guests[j].Key })
+	n.mu.Unlock()
+	if triggerExpire {
+		go n.shutdown(StateExpired)
+	}
 	return s
 }
 
@@ -145,12 +154,17 @@ func unixOrZero(t time.Time) int64 {
 }
 
 // TimeRemaining is how long until expiry, never negative. ok is false when
-// the session has no time limit.
+// the session has no time limit. Uses the earlier of monotonic and wall-clock
+// remaining time so device suspend cannot extend a timed share.
 func (n *Node) TimeRemaining() (d time.Duration, ok bool) {
 	if n.expires.IsZero() {
 		return 0, false
 	}
-	d = n.expires.Sub(n.now())
+	now := n.now()
+	d = n.expires.Sub(now)
+	if wall := n.expires.Round(0).Sub(now.Round(0)); wall < d {
+		d = wall
+	}
 	if d < 0 {
 		return 0, true
 	}

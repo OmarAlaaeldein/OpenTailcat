@@ -19,7 +19,7 @@ object ExitNodeNotificationText {
     fun sharingText(stats: ExitNodeStats, nowSec: Long): String {
         val expires = stats.expiresUnixSec
         val left = if (expires == null) NO_LIMIT else formatLeft(expires - nowSec) + " left"
-        val devices = stats.guests.count { it.activeFlows > 0 }
+        val devices = stats.guests.count { it.approved && it.activeFlows > 0 }
         val who = when {
             stats.pending.isNotEmpty() -> "${stats.pending.size} waiting for approval"
             devices == 1 -> "1 device"
@@ -29,11 +29,35 @@ object ExitNodeNotificationText {
         return "$who · ${TrafficFormat.formatBytes(stats.totalBytes)} · $left"
     }
 
-    /** Body of the notification left behind when a session ends. */
+    /** Title of the notification left behind when a session ends. */
     fun endedTitle(reason: ExitNodeEnd): String = when (reason) {
         ExitNodeEnd.EXPIRED -> "Sharing finished"
         ExitNodeEnd.STOPPED -> "Sharing stopped"
         ExitNodeEnd.FAILED -> "Sharing could not continue"
+    }
+
+    /**
+     * Body of the ended notification. Always maps to a fixed user-facing
+     * category so raw engine errors (such as a custom relay hostname or IP
+     * address) never appear on the lock screen.
+     */
+    fun endedText(reason: ExitNodeEnd, detail: String? = null): String = when (reason) {
+        ExitNodeEnd.EXPIRED -> "The sharing period ended. The code is no longer valid."
+        ExitNodeEnd.STOPPED -> "Sharing stopped. The code is no longer valid."
+        ExitNodeEnd.FAILED -> {
+            val lower = detail.orEmpty().lowercase()
+            when {
+                "vpn" in lower || "disconnect" in lower ->
+                    "Disconnect the VPN before sharing."
+                "lost contact" in lower ->
+                    "Lost contact with the sharing engine. Open OpenTailcat for details."
+                "relay" in lower || "derp" in lower || "network" in lower ||
+                    "dns" in lower || "lookup" in lower || "timeout" in lower || "dial" in lower ->
+                    "Could not reach a relay. Open OpenTailcat for details."
+                else ->
+                    "Sharing stopped due to an error. Open OpenTailcat for details."
+            }
+        }
     }
 
     fun formatLeft(seconds: Long): String {

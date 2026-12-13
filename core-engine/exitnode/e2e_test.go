@@ -244,3 +244,58 @@ func TestEndToEndStopRevokesTheToken(t *testing.T) {
 		t.Fatal("a stopped node still forwarded a flow")
 	}
 }
+
+// TestEndToEndRevokeClosesOpenFlowAndRemovesGuest verifies that revoking an
+// active guest over the real WireGuard/DERP data plane tears down its open TCP
+// flow, frees its slot, removes it from Stats().Guests, and blocks reconnects.
+func TestEndToEndRevokeClosesOpenFlowAndRemovesGuest(t *testing.T) {
+	region := devDERP(t)
+	devKey := key.NewNode()
+	n := startE2ENode(t, region, func(c *Config) {
+		c.Approved = []key.NodePublic{devKey.Public()}
+	})
+	token, err := n.Token()
+	if err != nil {
+		t.Fatal(err)
+	}
+	client := &tailcat.Client{Server: tailcat.Addr(token), Key: devKey}
+	t.Cleanup(func() { client.Close() })
+
+	dst := echoTCP(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	conn, err := client.DialTCP(ctx, dst)
+	if err != nil {
+		t.Fatalf("DialTCP: %v", err)
+	}
+	defer conn.Close()
+
+	if _, err := conn.Write([]byte("live")); err != nil {
+		t.Fatal(err)
+	}
+	got := make([]byte, 4)
+	conn.SetReadDeadline(time.Now().Add(10 * time.Second))
+	if _, err := io.ReadFull(conn, got); err != nil {
+		t.Fatalf("read echo: %v", err)
+	}
+	waitFor(t, func() bool { return n.Stats().ActiveTCP == 1 })
+
+	if !n.Revoke(devKey.Public()) {
+		t.Fatal("Revoke returned false for active guest")
+	}
+
+	// Open flow and its slot must unwind promptly, and the guest must disappear
+	// from Stats().Guests immediately.
+	waitFor(t, func() bool {
+		s := n.Stats()
+		return s.ActiveTCP == 0 && len(s.Guests) == 0
+	})
+
+	// A new connection from the revoked device must be refused.
+	short, shortCancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer shortCancel()
+	if conn2, err := client.DialTCP(short, dst); err == nil {
+		conn2.Close()
+		t.Fatal("revoked guest opened a new TCP flow")
+	}
+}

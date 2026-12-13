@@ -1,5 +1,6 @@
 package com.tailcat.vpn.service
 
+import android.os.SystemClock
 import com.tailcat.vpn.core.exitnode.ExitNodeStats
 import com.tailcat.vpn.core.model.TunnelState
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,7 +16,9 @@ sealed interface ExitNodeUiState {
     data object Starting : ExitNodeUiState
 
     /** [token] is a credential held in memory only; it is never persisted or logged. */
-    data class Sharing(val token: String, val stats: ExitNodeStats) : ExitNodeUiState
+    data class Sharing(val token: String, val stats: ExitNodeStats) : ExitNodeUiState {
+        override fun toString(): String = "Sharing(token=<redacted>, stats=$stats)"
+    }
 
     data class Ended(val reason: ExitNodeEnd, val message: String) : ExitNodeUiState
 }
@@ -38,7 +41,7 @@ class ExitNodeController(
     private val engine: NativeExitNode,
     private val tunnelState: () -> TunnelState,
     private val nowSec: () -> Long = { System.currentTimeMillis() / 1000 },
-    private val monoSec: () -> Long = { System.nanoTime() / 1_000_000_000L },
+    private val monoSec: () -> Long = { SystemClock.elapsedRealtime() / 1_000L },
     private val interlockLock: Any = Any()
 ) {
     private val lock = Any()
@@ -46,6 +49,10 @@ class ExitNodeController(
     private var statsFailures = 0
     private var activeTtlSeconds: Long? = null
     private var startedMonoSec: Long = 0L
+    // Number of native engine.stop() calls currently in flight. Kept > 0 until
+    // stop returns so startBlockReason() keeps blocking VPN starts while the
+    // native exitNodeClaim is still held.
+    private var nativeStopsInFlight = 0
 
     private val _state = MutableStateFlow<ExitNodeUiState>(ExitNodeUiState.Idle)
     val state: StateFlow<ExitNodeUiState> = _state.asStateFlow()
@@ -57,8 +64,13 @@ class ExitNodeController(
         get() = _state.value.let { it is ExitNodeUiState.Starting || it is ExitNodeUiState.Sharing }
 
     /** For the client side of the interlock: why the VPN must not start now, or null. */
-    fun startBlockReason(): String? =
-        if (isActive) "Stop sharing before connecting. Sharing and the VPN cannot run simultaneously." else null
+    fun startBlockReason(): String? = synchronized(lock) {
+        when {
+            isActive -> "Stop sharing before connecting. Sharing and the VPN cannot run simultaneously."
+            nativeStopsInFlight > 0 -> "Sharing is still stopping. Wait a moment before connecting."
+            else -> null
+        }
+    }
 
     /**
      * Starts a session. Returns a user-facing refusal, or null once sharing is
@@ -93,22 +105,29 @@ class ExitNodeController(
             val shouldStop = synchronized(lock) {
                 if (generation == gen) {
                     _state.value = ExitNodeUiState.Ended(ExitNodeEnd.FAILED, message)
+                    nativeStopsInFlight++
                     true
                 } else {
                     false
                 }
             }
-            if (shouldStop) runCatching { engine.stop() }
+            if (shouldStop) runTrackedNativeStop()
             return message
         }
 
-        synchronized(lock) {
+        val cancelled = synchronized(lock) {
             if (generation != gen) {
                 // Stopped while starting: discard the session we just built.
-                runCatching { engine.stop() }
-                return "Sharing was cancelled."
+                nativeStopsInFlight++
+                true
+            } else {
+                _state.value = ExitNodeUiState.Sharing(token, stats)
+                false
             }
-            _state.value = ExitNodeUiState.Sharing(token, stats)
+        }
+        if (cancelled) {
+            runTrackedNativeStop()
+            return "Sharing was cancelled."
         }
         return null
     }
@@ -146,15 +165,15 @@ class ExitNodeController(
 
     /** Ends the session and discards its keys. Safe to call in any state. */
     fun stop() {
-        val wasActive: Boolean
         synchronized(lock) {
-            wasActive = isActive
+            val wasActive = isActive
             generation++
+            nativeStopsInFlight++
             if (wasActive) _state.value = ExitNodeUiState.Ended(ExitNodeEnd.STOPPED, "Sharing stopped.")
         }
         // Outside the lock: native Close is bounded but not instant, and a
         // concurrent start() must be able to observe the new generation.
-        runCatching { engine.stop() }
+        runTrackedNativeStop()
     }
 
     internal fun currentGeneration(): Long = synchronized(lock) { generation }
@@ -165,9 +184,10 @@ class ExitNodeController(
             if (generation != expectedGen) return
             val wasActive = isActive
             generation++
+            nativeStopsInFlight++
             if (wasActive) _state.value = ExitNodeUiState.Ended(ExitNodeEnd.STOPPED, "Sharing stopped.")
         }
-        runCatching { engine.stop() }
+        runTrackedNativeStop()
     }
 
     /**
@@ -211,11 +231,20 @@ class ExitNodeController(
                 false
             } else {
                 generation++
+                nativeStopsInFlight++
                 _state.value = ExitNodeUiState.Ended(reason, message)
                 true
             }
         }
-        if (ended) runCatching { engine.stop() }
+        if (ended) runTrackedNativeStop()
+    }
+
+    private fun runTrackedNativeStop() {
+        try {
+            runCatching { engine.stop() }
+        } finally {
+            synchronized(lock) { nativeStopsInFlight-- }
+        }
     }
 
     private companion object {

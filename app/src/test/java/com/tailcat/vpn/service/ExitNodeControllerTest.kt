@@ -2,6 +2,8 @@ package com.tailcat.vpn.service
 
 import com.tailcat.vpn.core.exitnode.ExitNodeStats
 import com.tailcat.vpn.core.model.TunnelState
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -245,9 +247,58 @@ class ExitNodeControllerTest {
         val failing = object : NativeExitNode by engine {
             override fun approve(deviceKey: String) = throw IllegalStateException("session is over")
         }
-        val c = ExitNodeController(failing, { tunnel }, { now })
+        val c = ExitNodeController(failing, { tunnel }, { now }, { mono })
         assertNull(c.start(config))
         assertEquals("session is over", c.approve("nodekey:aa"))
+    }
+
+    @Test
+    fun sharingToStringRedactsToken() {
+        assertNull(controller.start(config))
+        val text = sharing().toString()
+        assertFalse("Sharing.toString leaked the token: $text", text.contains("tcFAKE"))
+        assertTrue(text.contains("<redacted>"))
+    }
+
+    @Test
+    fun startBlockReasonStaysActiveUntilNativeStopReturns() {
+        val stopEntered = CountDownLatch(1)
+        val allowStopFinish = CountDownLatch(1)
+        val blocking = object : NativeExitNode by engine {
+            override fun stop() {
+                stopEntered.countDown()
+                allowStopFinish.await(5, TimeUnit.SECONDS)
+                engine.stop()
+            }
+        }
+        val c = ExitNodeController(blocking, { tunnel }, { now }, { mono })
+        assertNull(c.start(config))
+        assertNotNull(c.startBlockReason())
+
+        val t = Thread { c.stop() }
+        t.start()
+        assertTrue(stopEntered.await(5, TimeUnit.SECONDS))
+        assertTrue("UI already moved to Ended while native stop runs", c.state.value is ExitNodeUiState.Ended)
+        assertNotNull(
+            "VPN start blocker must stay active until native stop returns",
+            c.startBlockReason()
+        )
+
+        allowStopFinish.countDown()
+        t.join(5_000)
+        assertNull("VPN start blocker must lift once native stop returns", c.startBlockReason())
+    }
+
+    @Test
+    fun wakeLockReleaseAllowsStopGenerationAndBlocksSupersededGeneration() {
+        // start acquired at gen 1, stopSharing bumped startGeneration to 2 -> must release.
+        assertTrue(ExitNodeService.shouldReleaseWakeLock(releaseGeneration = 2L, acquiredGeneration = 1L))
+        // Normal expiry/failure finishes at gen 1 -> must release.
+        assertTrue(ExitNodeService.shouldReleaseWakeLock(releaseGeneration = 1L, acquiredGeneration = 1L))
+        // Unconditional release (onDestroy) -> must release.
+        assertTrue(ExitNodeService.shouldReleaseWakeLock(releaseGeneration = null, acquiredGeneration = 5L))
+        // A newer start acquired gen 3 while an old stop at gen 2 finishes -> must NOT release.
+        assertFalse(ExitNodeService.shouldReleaseWakeLock(releaseGeneration = 2L, acquiredGeneration = 3L))
     }
 
     @Test

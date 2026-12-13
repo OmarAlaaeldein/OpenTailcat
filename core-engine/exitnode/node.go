@@ -40,6 +40,7 @@ import (
 	"time"
 
 	"github.com/tailscale/tailcat"
+	"tailscale.com/net/netmon"
 	"tailscale.com/tailcfg"
 	"tailscale.com/types/key"
 )
@@ -174,7 +175,11 @@ type Node struct {
 	revoked map[key.NodePublic]struct{}
 	pending map[key.NodePublic]*pendingPeer
 	peers   map[key.NodePublic]*peerStats
-	timer   *time.Timer
+	// peerFlows holds the cancel func of each open TCP/UDP flow for a peer so
+	// Revoke immediately closes that guest's flows and releases its slots.
+	peerFlows  map[key.NodePublic]map[uint64]context.CancelFunc
+	nextFlowID uint64
+	timer      *time.Timer
 
 	tcpSlots, udpSlots chan struct{}
 
@@ -234,8 +239,10 @@ func Start(ctx context.Context, cfg Config) (*Node, error) {
 		_ = srv.Close()
 		return nil, fmt.Errorf("exitnode: start: %w", err)
 	}
+	n.mu.Lock()
 	n.srv = srv
 	n.peerKey = srv.PeerKey
+	n.mu.Unlock()
 	n.arm()
 	return n, nil
 }
@@ -293,6 +300,7 @@ func newNode(cfg Config) *Node {
 		revoked:      map[key.NodePublic]struct{}{},
 		pending:      map[key.NodePublic]*pendingPeer{},
 		peers:        map[key.NodePublic]*peerStats{},
+		peerFlows:    map[key.NodePublic]map[uint64]context.CancelFunc{},
 		tcpSlots:     make(chan struct{}, cfg.MaxTCP),
 		udpSlots:     make(chan struct{}, cfg.MaxUDP),
 		done:         make(chan struct{}),
@@ -333,13 +341,30 @@ func (n *Node) logf(format string, args ...any) {
 // Token returns the shareable "tc..." string for this session. It carries the
 // node's keys, so it is a credential: show it, never log it.
 func (n *Node) Token() (string, error) {
-	if n.srv == nil {
+	n.mu.Lock()
+	srv := n.srv
+	state := n.state
+	exp := n.expired()
+	n.mu.Unlock()
+	if srv == nil {
 		return "", errors.New("exitnode: not started")
 	}
-	if n.State() != StateRunning {
+	if state != StateRunning || exp {
 		return "", errors.New("exitnode: session is over")
 	}
-	return string(n.srv.TailcatAddr()), nil
+	return string(srv.TailcatAddr()), nil
+}
+
+// NetworkMonitor returns the started server's network monitor, or nil once stopped.
+func (n *Node) NetworkMonitor() *netmon.Monitor {
+	n.mu.Lock()
+	srv := n.srv
+	state := n.state
+	n.mu.Unlock()
+	if srv == nil || state != StateRunning {
+		return nil
+	}
+	return srv.NetworkMonitor()
 }
 
 // State reports the lifecycle state.
@@ -371,14 +396,15 @@ func (n *Node) shutdown(final State) {
 		if n.timer != nil {
 			n.timer.Stop()
 		}
+		srv := n.srv
 		n.mu.Unlock()
 
 		// Cancelling first makes in-flight dials and proxies unwind while the
 		// server is torn down.
 		n.cancel()
-		if n.srv != nil {
+		if srv != nil {
 			errc := make(chan error, 1)
-			go func() { errc <- n.srv.Close() }()
+			go func() { errc <- srv.Close() }()
 			select {
 			case err := <-errc:
 				n.closeErr = err
@@ -386,18 +412,48 @@ func (n *Node) shutdown(final State) {
 				n.closeErr = errors.New("exitnode: server close timed out")
 			}
 		}
+		// Drop server and key references so private, preshared, and guest keys
+		// are no longer reachable after shutdown. Aggregate counters stay readable.
+		n.mu.Lock()
+		n.srv = nil
+		n.peerKey = nil
+		n.cfg.Approved = nil
+		n.allowed = nil
+		n.openAdmitted = nil
+		n.denied = nil
+		n.revoked = nil
+		n.pending = nil
+		n.peers = nil
+		n.peerFlows = nil
+		n.mu.Unlock()
 		close(n.done)
 	})
 }
 
+// expired checks both the monotonic reading and the wall clock (Round(0)).
+// Monotonic clocks pause during Android deep sleep / Doze, so checking the wall
+// clock as well ensures a timed share cannot outlive its displayed end time.
 func (n *Node) expired() bool {
-	return !n.expires.IsZero() && !n.now().Before(n.expires)
+	if n.expires.IsZero() {
+		return false
+	}
+	now := n.now()
+	return !now.Before(n.expires) || !now.Round(0).Before(n.expires.Round(0))
 }
 
 func (n *Node) running() bool {
 	n.mu.Lock()
-	defer n.mu.Unlock()
-	return n.state == StateRunning && !n.expired()
+	if n.state != StateRunning {
+		n.mu.Unlock()
+		return false
+	}
+	exp := n.expired()
+	n.mu.Unlock()
+	if exp {
+		go n.shutdown(StateExpired)
+		return false
+	}
+	return true
 }
 
 // ---- admission --------------------------------------------------------------
@@ -409,17 +465,22 @@ func (n *Node) admit(k key.NodePublic) bool {
 		return false
 	}
 	var evicted key.NodePublic
+	var srv *tailcat.Server
 	defer func() {
 		// A forgotten open key may still be configured as a WireGuard peer.
 		// Drop it so no live peer is left that admission no longer tracks.
 		// Async and outside n.mu: this runs inside the server's AllowClient
 		// hook, and DisconnectClient takes the server's own lock.
-		if !evicted.IsZero() && n.srv != nil {
-			go n.srv.DisconnectClient(evicted)
+		if !evicted.IsZero() && srv != nil {
+			go srv.DisconnectClient(evicted)
 		}
 	}()
 	n.mu.Lock()
 	defer n.mu.Unlock()
+	if n.state != StateRunning || n.expired() {
+		return false
+	}
+	srv = n.srv
 	if _, ok := n.allowed[k]; ok {
 		if _, open := n.openAdmitted[k]; open {
 			n.openAdmitted[k] = n.now()
@@ -543,6 +604,9 @@ func (n *Node) Approve(k key.NodePublic) error {
 func (n *Node) Deny(k key.NodePublic) {
 	n.mu.Lock()
 	defer n.mu.Unlock()
+	if n.state != StateRunning {
+		return
+	}
 	delete(n.pending, k)
 	n.denyLocked(k)
 }
@@ -564,23 +628,42 @@ func (n *Node) denyLocked(k key.NodePublic) {
 	n.denied[k] = n.now()
 }
 
-// Revoke removes a device and drops its connection. Admission is withdrawn
-// before the disconnect, as the library requires, so it cannot reconnect.
-// Established flows stall until their own timeouts; Close is the hard stop.
+// Revoke removes a device, cancels all of its active TCP/UDP flows so its
+// slots are freed immediately, and drops its WireGuard connection. Admission is
+// withdrawn before the disconnect, as the library requires, so it cannot
+// reconnect.
 func (n *Node) Revoke(k key.NodePublic) bool {
 	n.mu.Lock()
+	if n.state != StateRunning {
+		n.mu.Unlock()
+		return false
+	}
 	_, was := n.allowed[k]
 	delete(n.allowed, k)
 	delete(n.openAdmitted, k)
 	delete(n.pending, k)
 	delete(n.denied, k)
+	delete(n.peers, k)
 	n.revoked[k] = struct{}{}
-	n.mu.Unlock()
-	dropped := false
-	if n.srv != nil {
-		dropped = n.srv.DisconnectClient(k)
+	var cancels []context.CancelFunc
+	if flows := n.peerFlows[k]; len(flows) > 0 {
+		cancels = make([]context.CancelFunc, 0, len(flows))
+		for _, cancel := range flows {
+			cancels = append(cancels, cancel)
+		}
+		delete(n.peerFlows, k)
 	}
-	return was || dropped
+	srv := n.srv
+	n.mu.Unlock()
+
+	for _, cancel := range cancels {
+		cancel()
+	}
+	dropped := false
+	if srv != nil {
+		dropped = srv.DisconnectClient(k)
+	}
+	return was || dropped || len(cancels) > 0
 }
 
 // ParseDeviceKey accepts "nodekey:<64 hex>" or bare 64 hex.
@@ -638,9 +721,22 @@ func (n *Node) destinationAllowed(dst netip.AddrPort) bool {
 // peer returns the counters for the device behind remote, creating them on
 // first use. An unresolvable device is accounted under the zero key.
 func (n *Node) peer(remote net.Addr) *peerStats {
-	k, _ := n.peerKey(remote)
+	n.mu.Lock()
+	pk := n.peerKey
+	n.mu.Unlock()
+	var k key.NodePublic
+	if pk != nil {
+		k, _ = pk(remote)
+	}
 	n.mu.Lock()
 	defer n.mu.Unlock()
+	if n.peers == nil {
+		return &peerStats{firstSeen: n.now()}
+	}
+	return n.peerLocked(k)
+}
+
+func (n *Node) peerLocked(k key.NodePublic) *peerStats {
 	p, ok := n.peers[k]
 	if !ok {
 		if len(n.peers) >= maxPeerRecords {
@@ -651,6 +747,53 @@ func (n *Node) peer(remote net.Addr) *peerStats {
 	}
 	p.lastActive.Store(n.now().Unix())
 	return p
+}
+
+// beginPeerFlow resolves the peer behind remote, rejects revoked peers, and
+// registers a per-flow context that Revoke cancels immediately.
+func (n *Node) beginPeerFlow(remote net.Addr) (*peerStats, context.Context, func(), bool) {
+	n.mu.Lock()
+	pk := n.peerKey
+	n.mu.Unlock()
+	var k key.NodePublic
+	if pk != nil {
+		k, _ = pk(remote)
+	}
+	n.mu.Lock()
+	if n.state != StateRunning || n.expired() || n.peers == nil {
+		n.mu.Unlock()
+		return nil, nil, nil, false
+	}
+	if !k.IsZero() {
+		if _, revoked := n.revoked[k]; revoked {
+			n.mu.Unlock()
+			return nil, nil, nil, false
+		}
+	}
+	p := n.peerLocked(k)
+	flowCtx, flowCancel := context.WithCancel(n.ctx)
+	n.nextFlowID++
+	id := n.nextFlowID
+	flows := n.peerFlows[k]
+	if flows == nil {
+		flows = make(map[uint64]context.CancelFunc)
+		n.peerFlows[k] = flows
+	}
+	flows[id] = flowCancel
+	n.mu.Unlock()
+
+	cleanup := func() {
+		flowCancel()
+		n.mu.Lock()
+		if flows := n.peerFlows[k]; flows != nil {
+			delete(flows, id)
+			if len(flows) == 0 {
+				delete(n.peerFlows, k)
+			}
+		}
+		n.mu.Unlock()
+	}
+	return p, flowCtx, cleanup, true
 }
 
 // evictIdlePeerLocked drops the oldest display record that is neither
@@ -694,14 +837,20 @@ func (n *Node) serveTCP(c net.Conn, dst netip.AddrPort) {
 	}
 	defer release(n.tcpSlots)
 
-	p := n.peer(c.RemoteAddr())
+	p, flowCtx, finishFlow, ok := n.beginPeerFlow(c.RemoteAddr())
+	if !ok {
+		c.Close()
+		return
+	}
+	defer finishFlow()
+
 	n.activeTCP.Add(1)
 	p.activeTCP.Add(1)
 	n.totalTCP.Add(1)
 	p.flows.Add(1)
 	defer func() { n.activeTCP.Add(-1); p.activeTCP.Add(-1) }()
 
-	ctx, cancel := context.WithTimeout(n.ctx, tcpDialTimeout)
+	ctx, cancel := context.WithTimeout(flowCtx, tcpDialTimeout)
 	remote, err := n.dialer.DialContext(ctx, "tcp", dst.String())
 	cancel()
 	if err != nil {
@@ -710,13 +859,13 @@ func (n *Node) serveTCP(c net.Conn, dst netip.AddrPort) {
 		c.Close()
 		return
 	}
-	n.proxyTCP(c, remote, p)
+	n.proxyTCP(flowCtx, c, remote, p)
 }
 
 // proxyTCP copies both directions, forwards half-close, and tears the pair
-// down when the node stops.
-func (n *Node) proxyTCP(peer, remote net.Conn, p *peerStats) {
-	stop := context.AfterFunc(n.ctx, func() { peer.Close(); remote.Close() })
+// down when the node stops or the peer is revoked.
+func (n *Node) proxyTCP(flowCtx context.Context, peer, remote net.Conn, p *peerStats) {
+	stop := context.AfterFunc(flowCtx, func() { peer.Close(); remote.Close() })
 	defer stop()
 
 	var wg sync.WaitGroup
@@ -773,14 +922,20 @@ func (n *Node) serveUDP(c tailcat.ConnPacketConn, dst netip.AddrPort) {
 	}
 	defer release(n.udpSlots)
 
-	p := n.peer(c.RemoteAddr())
+	p, flowCtx, finishFlow, ok := n.beginPeerFlow(c.RemoteAddr())
+	if !ok {
+		c.Close()
+		return
+	}
+	defer finishFlow()
+
 	n.activeUDP.Add(1)
 	p.activeUDP.Add(1)
 	n.totalUDP.Add(1)
 	p.flows.Add(1)
 	defer func() { n.activeUDP.Add(-1); p.activeUDP.Add(-1) }()
 
-	ctx, cancel := context.WithTimeout(n.ctx, udpDialTimeout)
+	ctx, cancel := context.WithTimeout(flowCtx, udpDialTimeout)
 	remote, err := n.dialer.DialContext(ctx, "udp", dst.String())
 	cancel()
 	if err != nil {
@@ -788,7 +943,7 @@ func (n *Node) serveUDP(c tailcat.ConnPacketConn, dst netip.AddrPort) {
 		c.Close()
 		return
 	}
-	stop := context.AfterFunc(n.ctx, func() { c.Close(); remote.Close() })
+	stop := context.AfterFunc(flowCtx, func() { c.Close(); remote.Close() })
 	defer stop()
 
 	done := make(chan struct{}, 2)

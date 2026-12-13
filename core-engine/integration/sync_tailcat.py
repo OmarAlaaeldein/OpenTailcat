@@ -97,6 +97,22 @@ var DERPMapFilter func(*tailcfg.DERPMap) error''')
 	}
 	sys.Set(netMon)
 ''')
+            text = replace_once(text, "// Addr returns the server's IPv6 address", '''// NetworkMonitor returns the monitor owned by this started server, or nil
+// if the server is not started or has none.
+func (s *Server) NetworkMonitor() *netmon.Monitor {
+	if s == nil {
+		return nil
+	}
+	s.startMu.Lock()
+	defer s.startMu.Unlock()
+	if s.lb == nil {
+		return nil
+	}
+	mon, _ := s.lb.sys.NetMon.GetOK()
+	return mon
+}
+
+// Addr returns the server's IPv6 address''')
             text = replace_once(text, "// nodeKeyLocked returns", '''// NetworkMonitor returns the monitor owned by this initialized client.
 // This application-owned integration API deliberately uses ordinary typed
 // access. Call after Ping initialized the client; absence is an explicit error.

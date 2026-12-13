@@ -469,9 +469,10 @@ private fun SharingContent(
         }
     }
 
+    val activeGuests = stats.guests.filter { it.approved }
     Card {
         Eyebrow("DEVICES")
-        if (stats.guests.isEmpty()) {
+        if (activeGuests.isEmpty()) {
             Spacer(Modifier.height(6.dp))
             Text(
                 if (stats.openAdmission) "No devices connected."
@@ -479,7 +480,7 @@ private fun SharingContent(
                 style = MaterialTheme.typography.bodyMedium.copy(color = TextSecondary)
             )
         }
-        stats.guests.forEach { GuestRow(it, onRevoke) }
+        activeGuests.forEach { GuestRow(it, onRevoke) }
     }
 
     Card {

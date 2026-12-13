@@ -16,7 +16,29 @@
  	nm           *netmap.NetworkMap
  	eps          []netip.AddrPort // our current local UDP endpoints, sorted
  	closeOnce    sync.Once
-@@ -1412,8 +1412,18 @@
+@@ -915,6 +915,21 @@
+ 	// set for it to be logged, so it spans the whole ULA range that
+ 	// tcAddrForKey assigns from, not just our own address.
+ 	return filter.New(matches, nil, local, tailcatULASet(), nil, lb.logf)
++}
++
++// NetworkMonitor returns the monitor owned by this started server, or nil
++// if the server is not started or has none.
++func (s *Server) NetworkMonitor() *netmon.Monitor {
++	if s == nil {
++		return nil
++	}
++	s.startMu.Lock()
++	defer s.startMu.Unlock()
++	if s.lb == nil {
++		return nil
++	}
++	mon, _ := s.lb.sys.NetMon.GetOK()
++	return mon
+ }
+ 
+ // Addr returns the server's IPv6 address derived from its public key.
+@@ -1412,8 +1427,18 @@
  	if err := json.Unmarshal(data, dm); err != nil {
  		return nil
  	}
@@ -35,7 +57,7 @@
  
  // Expand populates ci.Region from a DERP map if only ci.RegionID was set.
  // If ci.Region is already populated, Expand is a no-op. When RegionID is -1,
-@@ -1835,6 +1845,12 @@
+@@ -1835,6 +1860,12 @@
  		allowed := b.allowClient(src)
  		b.mu.Lock()
  		delete(b.pendingAllow, src)
@@ -48,7 +70,7 @@
  		if !allowed {
  			b.logf("ignoring meow from %v: rejected by AllowClient", src.String())
  			return false
-@@ -1907,6 +1923,9 @@
+@@ -1907,6 +1938,9 @@
  // it from the network map so magicsock and netstack no longer know
  // it. It reports whether k was connected. b.mu must be held.
  func (b *locoBackend) removeClientLocked(k key.NodePublic) bool {
@@ -58,7 +80,7 @@
  	if _, ok := b.clients[k]; !ok {
  		return false
  	}
-@@ -2025,7 +2044,7 @@
+@@ -2025,7 +2059,7 @@
  	// call-me-maybe messages that advertise our UDP endpoints (see
  	// locoBackend.advertiseEndpoints).
  	conf.ForceDiscoKey = discoPrivateForNode(lb.priv)
@@ -67,7 +89,7 @@
  	e, err := wgengine.NewUserspaceEngine(logf, conf)
  	if err != nil {
  		logf("wgengine.NewUserspaceEngine(tun %q) error: %v", "userspace-networking", err)
-@@ -2081,6 +2100,25 @@
+@@ -2081,6 +2115,25 @@
  	upDone atomic.Bool // whether the server has meowed us at least once
  }
  
@@ -93,7 +115,7 @@
  // nodeKeyLocked returns the client's effective node private key,
  // resolving it from the Key field (or generating a fresh one) on
  // first use. c.startMu must be held.
-@@ -2134,7 +2172,12 @@
+@@ -2134,7 +2187,12 @@
  	sys.Set(bus)
  	sys.Set(health.NewTracker(bus))
  

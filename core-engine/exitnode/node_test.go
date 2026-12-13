@@ -729,3 +729,181 @@ func TestRevokedOpenGuestStaysDeniedAfterOtherDenies(t *testing.T) {
 		t.Fatal("revoked guest was re-admitted after denied-map eviction")
 	}
 }
+
+func TestRevokeClosesEstablishedTCPAndUDPFlowsAndHidesGuest(t *testing.T) {
+	n, _ := testNode(t, func(c *Config) {
+		c.MaxTCP = 2
+		c.MaxUDP = 1
+	})
+	guestA := k()
+	guestB := k()
+	if err := n.Approve(guestA); err != nil {
+		t.Fatal(err)
+	}
+	if err := n.Approve(guestB); err != nil {
+		t.Fatal(err)
+	}
+
+	// Open two TCP flows (guestA and guestB) and one UDP flow (guestA).
+	dstTCP := echoServer(t)
+	gA, nA := tcpPair(t)
+	gB, nB := tcpPair(t)
+
+	udpEcho, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { udpEcho.Close() })
+	go func() {
+		buf := make([]byte, 2048)
+		for {
+			nr, from, err := udpEcho.ReadFromUDP(buf)
+			if err != nil {
+				return
+			}
+			_, _ = udpEcho.WriteToUDP(buf[:nr], from)
+		}
+	}()
+	uGuest, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { uGuest.Close() })
+	uNode, err := net.DialUDP("udp4", nil, uGuest.LocalAddr().(*net.UDPAddr))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { uNode.Close() })
+
+	// Map each flow's RemoteAddr to its guest key.
+	addrA := nA.RemoteAddr().String()
+	addrB := nB.RemoteAddr().String()
+	addrUA := uNode.RemoteAddr().String()
+	n.mu.Lock()
+	n.peerKey = func(a net.Addr) (key.NodePublic, bool) {
+		switch a.String() {
+		case addrA, addrUA:
+			return guestA, true
+		case addrB:
+			return guestB, true
+		default:
+			return key.NodePublic{}, false
+		}
+	}
+	n.mu.Unlock()
+
+	go n.onTCPForward(dstTCP)(nA)
+	go n.onTCPForward(dstTCP)(nB)
+	go n.onUDPForward(udpEcho.LocalAddr().(*net.UDPAddr).AddrPort())(uNode)
+
+	// Prove both TCP flows are live.
+	for _, pair := range []struct {
+		name string
+		c    net.Conn
+	}{{"guestA", gA}, {"guestB", gB}} {
+		if _, err := pair.c.Write([]byte("hi")); err != nil {
+			t.Fatalf("%s write: %v", pair.name, err)
+		}
+		buf := make([]byte, 2)
+		pair.c.SetReadDeadline(time.Now().Add(3 * time.Second))
+		if _, err := io.ReadFull(pair.c, buf); err != nil {
+			t.Fatalf("%s read: %v", pair.name, err)
+		}
+	}
+	waitFor(t, func() bool {
+		s := n.Stats()
+		return s.ActiveTCP == 2 && s.ActiveUDP == 1
+	})
+
+	// Revoking guestA must close its open TCP and UDP flows, free its slots,
+	// and remove guestA from Stats().Guests, while leaving guestB untouched.
+	if !n.Revoke(guestA) {
+		t.Fatal("Revoke(guestA) returned false")
+	}
+
+	gA.SetReadDeadline(time.Now().Add(3 * time.Second))
+	if _, err := gA.Read(make([]byte, 1)); err == nil {
+		t.Fatal("guestA TCP flow stayed open after Revoke")
+	}
+	waitFor(t, func() bool {
+		s := n.Stats()
+		return s.ActiveTCP == 1 && s.ActiveUDP == 0
+	})
+
+	// guestA must not appear in Stats().Guests; guestB must still be listed.
+	s := n.Stats()
+	for _, g := range s.Guests {
+		if g.Key == guestA.String() {
+			t.Fatalf("revoked guestA still listed in Stats().Guests: %+v", g)
+		}
+	}
+	// guestB's open flow must still forward traffic.
+	if _, err := gB.Write([]byte("ok")); err != nil {
+		t.Fatalf("guestB write after revoking guestA: %v", err)
+	}
+	buf := make([]byte, 2)
+	gB.SetReadDeadline(time.Now().Add(3 * time.Second))
+	if _, err := io.ReadFull(gB, buf); err != nil || string(buf) != "ok" {
+		t.Fatalf("guestB read = %q, %v; want ok", buf, err)
+	}
+}
+
+func TestWallClockExpiryEnforcedWithoutMonotonicTimer(t *testing.T) {
+	var mu sync.Mutex
+	cur := time.Now()
+	n := newNode(Config{
+		TTL: time.Hour,
+		now: func() time.Time {
+			mu.Lock()
+			defer mu.Unlock()
+			return cur
+		},
+	})
+	// Deliberately do NOT arm the monotonic timer: simulate a device that
+	// suspended past the wall-clock deadline so the timer never fired.
+	dev := k()
+	if err := n.Approve(dev); err != nil {
+		t.Fatal(err)
+	}
+	mu.Lock()
+	cur = cur.Round(0).Add(time.Hour + time.Second)
+	mu.Unlock()
+
+	if !n.expired() {
+		t.Fatal("expired() returned false after wall-clock passed expires")
+	}
+	if rem, ok := n.TimeRemaining(); !ok || rem != 0 {
+		t.Fatalf("TimeRemaining = (%v, %v), want (0, true)", rem, ok)
+	}
+	if st := n.Stats(); st.State != StateExpired {
+		t.Fatalf("Stats().State = %s, want EXPIRED", st.State)
+	}
+	select {
+	case <-n.Done():
+	case <-time.After(3 * time.Second):
+		t.Fatal("Stats() on a wall-clock-expired node did not trigger shutdown")
+	}
+	if n.admit(dev) {
+		t.Fatal("admitted guest after wall-clock expiry")
+	}
+}
+
+func TestShutdownClearsServerAndKeyReferences(t *testing.T) {
+	dev := k()
+	n, _ := testNode(t, func(c *Config) { c.Approved = []key.NodePublic{dev} })
+	n.admit(k()) // pending entry
+	if err := n.Close(); err != nil {
+		t.Fatal(err)
+	}
+	n.mu.Lock()
+	srvNil := n.srv == nil
+	keysCleared := n.allowed == nil && n.peers == nil && n.pending == nil && n.revoked == nil && n.denied == nil && n.peerFlows == nil && n.cfg.Approved == nil
+	n.mu.Unlock()
+	if !srvNil || !keysCleared {
+		t.Fatalf("shutdown retained references: srvNil=%v keysCleared=%v", srvNil, keysCleared)
+	}
+	s := n.Stats()
+	if s.State != StateStopped || len(s.Guests) != 0 || len(s.Pending) != 0 {
+		t.Fatalf("stats after shutdown = %+v", s)
+	}
+}

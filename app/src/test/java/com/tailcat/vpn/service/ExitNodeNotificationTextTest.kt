@@ -86,4 +86,53 @@ class ExitNodeNotificationTextTest {
     fun endedTitlesAreDistinct() {
         assertEquals(3, ExitNodeEnd.entries.map(ExitNodeNotificationText::endedTitle).toSet().size)
     }
+
+    @Test
+    fun endedTextMapsErrorsToSafeCategoriesWithoutLeakingRawText() {
+        val rawErrors = listOf(
+            "exitnode: start: lookup private-relay.internal.example: no such host",
+            "relay hostname \"secret.example.com\" is not a usable DNS name",
+            "dial tcp 203.0.113.55:443: i/o timeout",
+            "Disconnect the VPN first.",
+            "Lost contact with the sharing engine.",
+            "unexpected failure with tcSECRETTOKEN12345 and $secretKey"
+        )
+        for (raw in rawErrors) {
+            for (reason in ExitNodeEnd.entries) {
+                val text = ExitNodeNotificationText.endedText(reason, raw)
+                assertFalse("leaked relay hostname in $text", text.contains("private-relay"))
+                assertFalse("leaked secret host in $text", text.contains("secret.example"))
+                assertFalse("leaked IP in $text", text.contains("203.0.113.55"))
+                assertFalse("leaked token in $text", text.contains("tcSECRETTOKEN"))
+                assertFalse("leaked key in $text", text.contains("nodekey:"))
+            }
+        }
+        assertEquals(
+            "Could not reach a relay. Open OpenTailcat for details.",
+            ExitNodeNotificationText.endedText(ExitNodeEnd.FAILED, "lookup private-relay.example: no such host")
+        )
+        assertEquals(
+            "Disconnect the VPN before sharing.",
+            ExitNodeNotificationText.endedText(ExitNodeEnd.FAILED, "Disconnect the VPN first.")
+        )
+    }
+
+    @Test
+    fun sharingTextIgnoresUnapprovedGuests() {
+        val guests = JSONArray().put(
+            JSONObject().put("key", secretKey).put("approved", false)
+                .put("firstSeenUnixSec", now).put("lastActiveUnixSec", now)
+                .put("activeTcp", 3).put("activeUdp", 1).put("flows", 4)
+                .put("bytesFrom", 100).put("bytesTo", 200)
+        )
+        val unapproved = ExitNodeStats.parse(
+            JSONObject().put("schema", 1).put("state", "RUNNING").put("admission", "approval")
+                .put("startedUnixSec", now).put("expiresUnixSec", now + 3600)
+                .put("activeTcp", 3).put("activeUdp", 1).put("totalTcp", 3).put("totalUdp", 1)
+                .put("bytesFromGuests", 100).put("bytesToGuests", 200)
+                .put("policyRejections", 0).put("capRejections", 0).put("dialFailures", 0)
+                .put("pending", JSONArray()).put("guests", guests).toString()
+        )
+        assertEquals("no devices · 300 B · 1 h 0 min left", ExitNodeNotificationText.sharingText(unapproved, now))
+    }
 }

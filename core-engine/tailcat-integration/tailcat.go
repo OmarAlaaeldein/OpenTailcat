@@ -917,6 +917,21 @@ func (s *Server) buildFilterLocked() *filter.Filter {
 	return filter.New(matches, nil, local, tailcatULASet(), nil, lb.logf)
 }
 
+// NetworkMonitor returns the monitor owned by this started server, or nil
+// if the server is not started or has none.
+func (s *Server) NetworkMonitor() *netmon.Monitor {
+	if s == nil {
+		return nil
+	}
+	s.startMu.Lock()
+	defer s.startMu.Unlock()
+	if s.lb == nil {
+		return nil
+	}
+	mon, _ := s.lb.sys.NetMon.GetOK()
+	return mon
+}
+
 // Addr returns the server's IPv6 address derived from its public key.
 // It must only be called after the server has started, via
 // [Server.Start] or [Server.Listen].
