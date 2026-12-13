@@ -7,8 +7,8 @@ OpenTailcat is an Android app for self-hosted Tailcat exit gateways. It runs in 
 
 Project metadata:
 
-- Android: `com.tailcat.vpn`, min API 26, target API 35, compile API 37
-- Toolchain: Kotlin 2.4.21, Gradle 9.9.1, JDK 21, Go 1.27.4, NDK `29.0.14206865`
+- Android: `com.tailcat.vpn`, min API 26, target API 35, compile API 37.2
+- Toolchain: Kotlin 2.5.0, Gradle 9.9.4, JDK 21, Go 1.27.5, NDK `29.0.14206865`
 - Dependency versions: `gradle/libs.versions.toml`, `core-engine/go.mod`
 - Current version: 1.8.6 (`docs/releases/`)
 
@@ -108,7 +108,7 @@ Kotlin owns the UI, encrypted profile storage, `VpnService` and `ExitNodeService
 
 ## Build and verify
 
-Prerequisites: JDK 21 and Android SDK (platform 37, matching build-tools, NDK `29.0.14206865`). Go 1.27.4 is only needed for `core-engine/`. On a fresh clone run `git submodule update --init` and point Gradle at the SDK via `local.properties` (`sdk.dir=...`) or `ANDROID_HOME`. Kotlin-only changes build against the checked-in AAR.
+Prerequisites: JDK 21 and Android SDK (platform 37.2, matching build-tools, NDK `29.0.14206865`). Go 1.27.5 is only needed for `core-engine/`. On a fresh clone run `git submodule update --init` and point Gradle at the SDK via `local.properties` (`sdk.dir=...`) or `ANDROID_HOME`. Kotlin-only changes build against the checked-in AAR.
 
 Quick loop (one flavor, no device):
 
@@ -123,7 +123,7 @@ Full gate (matches CI + release builds):
 ```bash
 cd core-engine && go test -race ./... && go vet ./... \
   && go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./... \
-  && go run golang.org/x/vuln/cmd/govulncheck@v1.8.0 ./... && gofmt -l .
+  && go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./... && gofmt -l .
 cd .. && ./gradlew testGithubDebugUnitTest testFdroidDebugUnitTest \
   lintGithubDebug lintFdroidDebug
 ./gradlew assembleGithubDebug assembleGithubDevelopment
@@ -143,10 +143,10 @@ Build gotchas:
 Rebuilding the AAR:
 
 ```bash
-env GOTOOLCHAIN=go1.27.4 core-engine/build-aar.sh && unzip -l app/libs/libtailcat.aar
+env GOTOOLCHAIN=go1.27.5 core-engine/build-aar.sh && unzip -l app/libs/libtailcat.aar
 ```
 
-`build-aar.sh` requires Go 1.27.4 or a newer 1.27 patch (F-Droid takes Go from Debian `trixie-backports`; the checked-in AAR is built with 1.27.4), NDK `29.0.14206865`, 16 KB ELF LOAD alignment, `-javapkg=com.tailcat.golib`, `-androidapi=26`, `arm64` + `amd64` targets, expected Java API methods, and consumer ProGuard rules. Cross-host CI compares module lists, Java API, and source hash.
+`build-aar.sh` requires Go 1.27.5 or a newer 1.27 patch (F-Droid takes Go from Debian `trixie-backports`; the checked-in AAR is built with 1.27.5), NDK `29.0.14206865`, 16 KB ELF LOAD alignment, `-javapkg=com.tailcat.golib`, `-androidapi=26`, `arm64` + `amd64` targets, expected Java API methods, and consumer ProGuard rules. Cross-host CI compares module lists, Java API, and source hash.
 
 ## Release process
 
@@ -200,7 +200,7 @@ The `github` flavor enables the self-updater (`UPDATER_ENABLED = true`) and adds
 - Never fake counters or freshness. WireGuard peer counters (`txBytes`/`rxBytes`) stay 0 until upstream exposes a status API.
 - Token or capability schema changes must update `core-engine/testdata/*.json`, both Go and Kotlin parsers, and both test suites.
 - Do not edit `third_party/tailcat` directly; update the submodule pin and regenerate `tailcat-integration` with `core-engine/integration/sync_tailcat.py`.
-- Dependency updates are manual (Dependabot is off). Any Go/native bump requires rebuilding the AAR.
+- GitHub Dependabot is off (the bot cannot rebuild the checked-in AAR). Instead, agents must automatically bump vulnerable or outdated components (Go toolchain/modules, `govulncheck`/`staticcheck`, Gradle wrapper, `gradle/libs.versions.toml`, GitHub Actions SHA pins) without asking first, rebuild `app/libs/libtailcat.aar` and regenerate `app/src/main/assets/THIRD_PARTY_NOTICES.txt` whenever Go/Android dependencies change, and verify the full gate.
 - Country data is a committed asset (`app/src/main/assets/country_ranges.txt`), never fetched at runtime. Regenerate it with `python3 scripts/geoip/generate_country_ranges.py` (or `--from-dir` to reuse downloads), review the new serials and diff, and run both `core-engine` and Kotlin asset tests. Registry data records where a range was first allocated, not where it is used, so the UI and docs call the filter best effort. Do not add a country code or prefix by hand.
 - Screenshots in `docs/screenshots/` must not contain live tokens or codes. Because the share screen sets `FLAG_SECURE`, `adb screencap` returns a blank frame; use `adb emu screenrecord screenshot <dir>`, blur the QR completely, remove any emulator cutout, and stop the share afterward to discard its keys.
 

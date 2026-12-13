@@ -45,6 +45,7 @@ if (repoSlug == defaultPlaceholderRepoSlug && isGithubPublishBuild) {
 android {
     namespace = "com.tailcat.vpn"
     compileSdk = 37
+    compileSdkMinor = 2
     ndkVersion = "29.0.14206865"
 
     defaultConfig {
