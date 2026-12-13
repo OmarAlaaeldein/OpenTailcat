@@ -76,6 +76,7 @@ import com.tailcat.vpn.ui.theme.BorderSubtle
 import com.tailcat.vpn.ui.theme.SurfaceBar
 import com.tailcat.vpn.ui.theme.TailcatTheme
 import com.tailcat.vpn.ui.theme.TextMuted
+import com.tailcat.vpn.ui.theme.TextPrimary
 import com.tailcat.vpn.ui.theme.rememberReducedMotion
 
 /** Reference-counted coordinator so overlapping screens never clear each other's FLAG_SECURE. */
@@ -267,22 +268,23 @@ private fun TailcatBottomBar(
             .background(SurfaceBar)
             .windowInsetsPadding(WindowInsets.navigationBars)
     ) {
-        HorizontalDivider(color = BorderSubtle, thickness = 1.dp)
+        HorizontalDivider(color = BorderSubtle, thickness = 0.5.dp)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(60.dp),
+                .height(54.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             TopTab.entries.forEach { tab ->
                 val isSelected = currentRoute == tab.route
-                val tint = if (isSelected) AccentMint else TextMuted
+                val iconTint = if (isSelected) AccentMint else TextMuted
+                val labelTint = if (isSelected) TextPrimary else TextMuted
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                     modifier = Modifier
                         .weight(1f)
-                        .height(60.dp)
+                        .height(54.dp)
                         .semantics { selected = isSelected }
                         .clickable(role = Role.Tab) { onSelect(tab.route) }
                         .padding(horizontal = 4.dp)
@@ -291,8 +293,8 @@ private fun TailcatBottomBar(
                         Icon(
                             imageVector = tab.icon,
                             contentDescription = null,
-                            tint = tint,
-                            modifier = Modifier.size(20.dp)
+                            tint = iconTint,
+                            modifier = Modifier.size(19.dp)
                         )
                         if (tab == TopTab.SHARE && isSharing) {
                             Box(
@@ -303,10 +305,10 @@ private fun TailcatBottomBar(
                             )
                         }
                     }
-                    Spacer(Modifier.height(3.dp))
+                    Spacer(Modifier.height(2.dp))
                     Text(
                         text = tab.label,
-                        color = tint,
+                        color = labelTint,
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
                         ),

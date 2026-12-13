@@ -13,10 +13,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,6 +37,7 @@ import com.tailcat.vpn.BuildConfig
 import com.tailcat.vpn.core.update.LatestRelease
 import com.tailcat.vpn.ui.theme.AccentMint
 import com.tailcat.vpn.ui.theme.BorderSubtle
+import com.tailcat.vpn.ui.theme.SurfaceElevated
 import com.tailcat.vpn.ui.theme.TailcatButtons
 import com.tailcat.vpn.ui.theme.TailcatShapes
 import com.tailcat.vpn.ui.theme.TextMuted
@@ -41,6 +45,8 @@ import com.tailcat.vpn.ui.theme.TextPrimary
 import com.tailcat.vpn.ui.theme.TextSecondary
 import com.tailcat.vpn.ui.theme.YellowWarning
 
+/** Single compact Settings row opening a bottom sheet for checking/installing GitHub updates. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SettingsUpdatesCard(
     viewModel: SettingsViewModel
@@ -53,10 +59,35 @@ internal fun SettingsUpdatesCard(
         is UpdateState.Ready -> current.release
         else -> null
     }
+    var showSheet by rememberSaveable { mutableStateOf(false) }
     var showNotes by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(release) {
         if (release == null) showNotes = false
     }
+
+    val rowValue = when (val s = state) {
+        is UpdateState.Idle -> "Check"
+        is UpdateState.Checking -> "Checking…"
+        is UpdateState.UpToDate -> "Up to date"
+        is UpdateState.Available -> s.release.normalizedVersion()
+        is UpdateState.Downloading -> "${(s.fraction * 100).toInt()}%"
+        is UpdateState.Ready -> "Install"
+        is UpdateState.Error -> "Retry"
+    }
+    val rowValueColor = when (state) {
+        is UpdateState.Available, is UpdateState.Ready, is UpdateState.UpToDate -> AccentMint
+        is UpdateState.Error -> YellowWarning
+        else -> TextSecondary
+    }
+
+    SettingsNavRow(
+        title = "App updates",
+        subtitle = "GitHub Releases · v${BuildConfig.VERSION_NAME}",
+        value = rowValue,
+        valueColor = rowValueColor,
+        onClick = { showSheet = true }
+    )
+
     if (showNotes && release != null) {
         ReleaseNotesDialog(
             version = release.normalizedVersion(),
@@ -65,183 +96,199 @@ internal fun SettingsUpdatesCard(
         )
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 14.dp, vertical = 12.dp)
-    ) {
-        Text(
-            text = "Updates",
-            style = MaterialTheme.typography.bodyMedium.copy(
-                color = TextPrimary,
-                fontWeight = FontWeight.Medium
-            )
-        )
-        Spacer(Modifier.height(4.dp))
-
-        when (val s = state) {
-            is UpdateState.Idle -> {
+    if (showSheet) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(
+            onDismissRequest = { showSheet = false },
+            sheetState = sheetState,
+            containerColor = SurfaceElevated,
+            contentColor = TextPrimary
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 28.dp)
+            ) {
                 Text(
-                    text = "Installed v${BuildConfig.VERSION_NAME} · GitHub Releases",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextMuted
-                )
-                Spacer(Modifier.height(10.dp))
-                ActionRow {
-                    Button(
-                        onClick = { viewModel.checkForUpdate() },
-                        colors = TailcatButtons.filled(),
-                        shape = TailcatShapes.Control,
-                        contentPadding = ActionButtonPadding,
-                        modifier = Modifier.weight(1.35f).height(40.dp)
-                    ) { ActionLabel("Check for update") }
-                    OutlinedButton(
-                        onClick = { viewModel.openReleasePage(context) },
-                        colors = TailcatButtons.outlined(),
-                        border = TailcatButtons.outlinedBorder(),
-                        shape = TailcatShapes.Control,
-                        contentPadding = ActionButtonPadding,
-                        modifier = Modifier.weight(0.9f).height(40.dp)
-                    ) { ActionLabel("Releases") }
-                }
-            }
-            is UpdateState.Checking -> {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(16.dp),
-                        strokeWidth = 2.dp,
-                        color = AccentMint
-                    )
-                    Spacer(Modifier.width(10.dp))
-                    Text("Checking GitHub releases…", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-                }
-            }
-            is UpdateState.UpToDate -> {
-                Text(
-                    text = "Up to date (v${s.current}).",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = AccentMint
-                )
-                Spacer(Modifier.height(10.dp))
-                ActionRow {
-                    OutlinedButton(
-                        onClick = { viewModel.resetUpdate() },
-                        colors = TailcatButtons.outlined(),
-                        border = TailcatButtons.outlinedBorder(),
-                        shape = TailcatShapes.Control,
-                        contentPadding = ActionButtonPadding,
-                        modifier = Modifier.weight(1.25f).height(40.dp)
-                    ) { ActionLabel("Check again") }
-                    OutlinedButton(
-                        onClick = { viewModel.openReleasePage(context) },
-                        colors = TailcatButtons.outlined(),
-                        border = TailcatButtons.outlinedBorder(),
-                        shape = TailcatShapes.Control,
-                        contentPadding = ActionButtonPadding,
-                        modifier = Modifier.weight(0.95f).height(40.dp)
-                    ) { ActionLabel("Releases") }
-                }
-            }
-            is UpdateState.Available -> {
-                Text(
-                    text = "Update available: ${s.release.normalizedVersion()} (installed v${BuildConfig.VERSION_NAME})",
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        color = AccentMint,
-                        fontWeight = FontWeight.Medium
-                    )
-                )
-                ReleaseNotesAction(s.release) { showNotes = true }
-                Spacer(Modifier.height(8.dp))
-                ActionRow {
-                    Button(
-                        onClick = { viewModel.downloadUpdate(context) },
-                        colors = TailcatButtons.filled(),
-                        shape = TailcatShapes.Control,
-                        modifier = Modifier.weight(1f).height(40.dp)
-                    ) { ActionLabel("Download") }
-                    OutlinedButton(
-                        onClick = { viewModel.openReleasePage(context) },
-                        colors = TailcatButtons.outlined(),
-                        border = TailcatButtons.outlinedBorder(),
-                        shape = TailcatShapes.Control,
-                        modifier = Modifier.weight(1f).height(40.dp)
-                    ) { ActionLabel("GitHub") }
-                    OutlinedButton(
-                        onClick = { viewModel.resetUpdate() },
-                        colors = TailcatButtons.outlined(),
-                        border = TailcatButtons.outlinedBorder(),
-                        shape = TailcatShapes.Control,
-                        modifier = Modifier.weight(1f).height(40.dp)
-                    ) { ActionLabel("Dismiss") }
-                }
-            }
-            is UpdateState.Downloading -> {
-                LinearProgressIndicator(
-                    progress = { s.fraction },
-                    modifier = Modifier.fillMaxWidth(),
-                    color = AccentMint,
-                    trackColor = BorderSubtle
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = "Downloading ${s.release.normalizedVersion()}… ${(s.fraction * 100).toInt()}%",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary
-                )
-                ReleaseNotesAction(s.release) { showNotes = true }
-            }
-            is UpdateState.Ready -> {
-                Text(
-                    text = "Update downloaded. Install ${s.release.normalizedVersion()}?",
-                    style = MaterialTheme.typography.bodySmall,
+                    text = "App updates",
+                    style = MaterialTheme.typography.titleMedium,
                     color = TextPrimary
                 )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = "Android will request permission to install from this source if needed.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextMuted
-                )
-                ReleaseNotesAction(s.release) { showNotes = true }
-                Spacer(Modifier.height(8.dp))
-                ActionRow {
-                    Button(
-                        onClick = { viewModel.openInstall(context) },
-                        colors = TailcatButtons.filled(),
-                        shape = TailcatShapes.Control,
-                        modifier = Modifier.weight(1f).height(40.dp)
-                    ) { ActionLabel("Install") }
-                    OutlinedButton(
-                        onClick = { viewModel.resetUpdate() },
-                        colors = TailcatButtons.outlined(),
-                        border = TailcatButtons.outlinedBorder(),
-                        shape = TailcatShapes.Control,
-                        modifier = Modifier.weight(1f).height(40.dp)
-                    ) { ActionLabel("Cancel") }
-                }
-            }
-            is UpdateState.Error -> {
-                Text(
-                    text = s.message,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = YellowWarning
-                )
-                Spacer(Modifier.height(10.dp))
-                ActionRow {
-                    OutlinedButton(
-                        onClick = { viewModel.checkForUpdate() },
-                        colors = TailcatButtons.outlined(),
-                        border = TailcatButtons.outlinedBorder(),
-                        shape = TailcatShapes.Control,
-                        modifier = Modifier.weight(1f).height(40.dp)
-                    ) { ActionLabel("Retry") }
-                    OutlinedButton(
-                        onClick = { viewModel.openReleasePage(context) },
-                        colors = TailcatButtons.outlined(),
-                        border = TailcatButtons.outlinedBorder(),
-                        shape = TailcatShapes.Control,
-                        modifier = Modifier.weight(1f).height(40.dp)
-                    ) { ActionLabel("Releases") }
+                Spacer(Modifier.height(6.dp))
+
+                when (val s = state) {
+                    is UpdateState.Idle -> {
+                        Text(
+                            text = "Installed v${BuildConfig.VERSION_NAME} · GitHub Releases",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextSecondary
+                        )
+                        Spacer(Modifier.height(14.dp))
+                        ActionRow {
+                            Button(
+                                onClick = { viewModel.checkForUpdate() },
+                                colors = TailcatButtons.filled(),
+                                shape = TailcatShapes.Control,
+                                contentPadding = ActionButtonPadding,
+                                modifier = Modifier.weight(1.35f).height(44.dp)
+                            ) { ActionLabel("Check for update") }
+                            OutlinedButton(
+                                onClick = { viewModel.openReleasePage(context) },
+                                colors = TailcatButtons.outlined(),
+                                border = TailcatButtons.outlinedBorder(),
+                                shape = TailcatShapes.Control,
+                                contentPadding = ActionButtonPadding,
+                                modifier = Modifier.weight(0.9f).height(44.dp)
+                            ) { ActionLabel("Releases") }
+                        }
+                    }
+                    is UpdateState.Checking -> {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp,
+                                color = AccentMint
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Text("Checking GitHub releases…", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                        }
+                    }
+                    is UpdateState.UpToDate -> {
+                        Text(
+                            text = "Up to date (v${s.current}).",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = AccentMint
+                        )
+                        Spacer(Modifier.height(14.dp))
+                        ActionRow {
+                            OutlinedButton(
+                                onClick = { viewModel.resetUpdate() },
+                                colors = TailcatButtons.outlined(),
+                                border = TailcatButtons.outlinedBorder(),
+                                shape = TailcatShapes.Control,
+                                contentPadding = ActionButtonPadding,
+                                modifier = Modifier.weight(1.25f).height(44.dp)
+                            ) { ActionLabel("Check again") }
+                            OutlinedButton(
+                                onClick = { viewModel.openReleasePage(context) },
+                                colors = TailcatButtons.outlined(),
+                                border = TailcatButtons.outlinedBorder(),
+                                shape = TailcatShapes.Control,
+                                contentPadding = ActionButtonPadding,
+                                modifier = Modifier.weight(0.95f).height(44.dp)
+                            ) { ActionLabel("Releases") }
+                        }
+                    }
+                    is UpdateState.Available -> {
+                        Text(
+                            text = "Update available: ${s.release.normalizedVersion()} (installed v${BuildConfig.VERSION_NAME})",
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                color = AccentMint,
+                                fontWeight = FontWeight.Medium
+                            )
+                        )
+                        ReleaseNotesAction(s.release) { showNotes = true }
+                        Spacer(Modifier.height(12.dp))
+                        ActionRow {
+                            Button(
+                                onClick = { viewModel.downloadUpdate(context) },
+                                colors = TailcatButtons.filled(),
+                                shape = TailcatShapes.Control,
+                                contentPadding = ActionButtonPadding,
+                                modifier = Modifier.weight(1f).height(44.dp)
+                            ) { ActionLabel("Download") }
+                            OutlinedButton(
+                                onClick = { viewModel.openReleasePage(context) },
+                                colors = TailcatButtons.outlined(),
+                                border = TailcatButtons.outlinedBorder(),
+                                shape = TailcatShapes.Control,
+                                contentPadding = ActionButtonPadding,
+                                modifier = Modifier.weight(1f).height(44.dp)
+                            ) { ActionLabel("GitHub") }
+                            OutlinedButton(
+                                onClick = { viewModel.resetUpdate() },
+                                colors = TailcatButtons.outlined(),
+                                border = TailcatButtons.outlinedBorder(),
+                                shape = TailcatShapes.Control,
+                                contentPadding = ActionButtonPadding,
+                                modifier = Modifier.weight(1f).height(44.dp)
+                            ) { ActionLabel("Dismiss") }
+                        }
+                    }
+                    is UpdateState.Downloading -> {
+                        LinearProgressIndicator(
+                            progress = { s.fraction },
+                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                            color = AccentMint,
+                            trackColor = BorderSubtle
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = "Downloading ${s.release.normalizedVersion()}… ${(s.fraction * 100).toInt()}%",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextSecondary
+                        )
+                        ReleaseNotesAction(s.release) { showNotes = true }
+                    }
+                    is UpdateState.Ready -> {
+                        Text(
+                            text = "Update downloaded. Install ${s.release.normalizedVersion()}?",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextPrimary
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = "Android will request permission to install from this source if needed.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextMuted
+                        )
+                        ReleaseNotesAction(s.release) { showNotes = true }
+                        Spacer(Modifier.height(12.dp))
+                        ActionRow {
+                            Button(
+                                onClick = { viewModel.openInstall(context) },
+                                colors = TailcatButtons.filled(),
+                                shape = TailcatShapes.Control,
+                                contentPadding = ActionButtonPadding,
+                                modifier = Modifier.weight(1f).height(44.dp)
+                            ) { ActionLabel("Install") }
+                            OutlinedButton(
+                                onClick = { viewModel.resetUpdate() },
+                                colors = TailcatButtons.outlined(),
+                                border = TailcatButtons.outlinedBorder(),
+                                shape = TailcatShapes.Control,
+                                contentPadding = ActionButtonPadding,
+                                modifier = Modifier.weight(1f).height(44.dp)
+                            ) { ActionLabel("Cancel") }
+                        }
+                    }
+                    is UpdateState.Error -> {
+                        Text(
+                            text = s.message,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = YellowWarning
+                        )
+                        Spacer(Modifier.height(14.dp))
+                        ActionRow {
+                            OutlinedButton(
+                                onClick = { viewModel.checkForUpdate() },
+                                colors = TailcatButtons.outlined(),
+                                border = TailcatButtons.outlinedBorder(),
+                                shape = TailcatShapes.Control,
+                                contentPadding = ActionButtonPadding,
+                                modifier = Modifier.weight(1f).height(44.dp)
+                            ) { ActionLabel("Retry") }
+                            OutlinedButton(
+                                onClick = { viewModel.openReleasePage(context) },
+                                colors = TailcatButtons.outlined(),
+                                border = TailcatButtons.outlinedBorder(),
+                                shape = TailcatShapes.Control,
+                                contentPadding = ActionButtonPadding,
+                                modifier = Modifier.weight(1f).height(44.dp)
+                            ) { ActionLabel("Releases") }
+                        }
+                    }
                 }
             }
         }
@@ -251,13 +298,13 @@ internal fun SettingsUpdatesCard(
 @Composable
 private fun ReleaseNotesAction(release: LatestRelease, onRead: () -> Unit) {
     if (release.notes.isBlank()) return
-    Spacer(Modifier.height(8.dp))
+    Spacer(Modifier.height(10.dp))
     OutlinedButton(
         onClick = onRead,
         colors = TailcatButtons.outlined(),
         border = TailcatButtons.outlinedBorder(),
         shape = TailcatShapes.Control,
-        modifier = Modifier.fillMaxWidth().height(40.dp)
+        modifier = Modifier.fillMaxWidth().height(42.dp)
     ) {
         ActionLabel("Release notes")
     }

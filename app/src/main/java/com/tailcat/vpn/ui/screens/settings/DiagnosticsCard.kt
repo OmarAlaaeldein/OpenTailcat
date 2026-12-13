@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tailcat.vpn.ui.theme.TailcatButtons
 import com.tailcat.vpn.ui.theme.TextMuted
@@ -35,7 +36,7 @@ internal fun DiagnosticsCard(debugMode: Boolean, onDebugModeChange: (Boolean) ->
                 role = Role.Switch,
                 onValueChange = onDebugModeChange
             )
-            .padding(horizontal = 14.dp, vertical = 12.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -43,13 +44,17 @@ internal fun DiagnosticsCard(debugMode: Boolean, onDebugModeChange: (Boolean) ->
                 style = MaterialTheme.typography.bodyMedium.copy(
                     color = TextPrimary,
                     fontWeight = FontWeight.Medium
-                )
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(1.dp))
             Text(
-                text = "Logs IPs, relays, and telemetry snapshots locally from the next connection.",
+                text = "Log IPs and relays locally from next connect",
                 style = MaterialTheme.typography.bodySmall,
-                color = if (debugMode) TextSecondary else TextMuted
+                color = if (debugMode) TextSecondary else TextMuted,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
         Spacer(Modifier.width(12.dp))

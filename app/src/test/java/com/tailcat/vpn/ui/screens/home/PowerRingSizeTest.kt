@@ -8,13 +8,15 @@ import org.junit.Test
 class PowerRingSizeTest {
 
     @Test
-    fun theRingScalesBetweenCompactAndTallBounds() {
-        // Tall 20:9 viewport (~718 dp) -> ~179.5 dp
-        assertEquals(180.dp, powerRingSize(720.dp, 380.dp))
-        // Compact 16:9 viewport (~452 dp) -> clamped to 144 dp floor
-        assertEquals(144.dp, powerRingSize(452.dp, 328.dp))
-        // Extra-tall tablet viewport -> capped at 188 dp ceiling
-        assertEquals(188.dp, powerRingSize(1000.dp, 600.dp))
+    fun theRingFillsTheHeroSpaceAcrossPhoneAspectRatios() {
+        // 20:9 tall phone (~760 dp height, 380 dp width) -> capped at 280 dp
+        assertEquals(280.dp, powerRingSize(760.dp, 380.dp))
+        // S24 19.5:9 (~640 dp height, 328 dp width) -> width-capped cleanly at ~255.84 dp
+        assertEquals(328.dp * 0.78f, powerRingSize(640.dp, 328.dp))
+        // Compact 16:9 (~500 dp height, 328 dp width) -> 200 dp
+        assertEquals(200.dp, powerRingSize(500.dp, 328.dp))
+        // Short viewport -> clamped to 180 dp floor
+        assertEquals(180.dp, powerRingSize(320.dp, 328.dp))
     }
 
     @Test

@@ -1,10 +1,5 @@
 package com.tailcat.vpn.ui.screens.home.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,19 +15,21 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,6 +60,7 @@ import com.tailcat.vpn.ui.theme.MintBorder
 import com.tailcat.vpn.ui.theme.MintSurface
 import com.tailcat.vpn.ui.theme.RedDegraded
 import com.tailcat.vpn.ui.theme.SurfaceDark
+import com.tailcat.vpn.ui.theme.SurfaceElevated
 import com.tailcat.vpn.ui.theme.TailcatShapes
 import com.tailcat.vpn.ui.theme.TailcatText
 import com.tailcat.vpn.ui.theme.TextMuted
@@ -74,11 +72,12 @@ import com.tailcat.vpn.ui.theme.YellowWarning
 import com.tailcat.vpn.ui.theme.panel
 
 /**
- * Primary Connect surface: centered circular connect ring + status header,
- * proven 3-hop route card, active policy disclosure pills, compact live
- * traffic with expandable full telemetry, and diagnostics link.
+ * Full-viewport Connect layout with zero scroll on standard phone aspect ratios
+ * (19.5:9 S24, 20:9, 16:9): centered circular connect ring in the upper flex
+ * canvas, and a single flat hairline-divided route, traffic, and policy console
+ * docked cleanly above the bottom bar. Technical details open in a bottom sheet.
  */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun ConnectionOverview(
     tunnelState: TunnelState,
@@ -92,12 +91,12 @@ fun ConnectionOverview(
     excludedAppsCount: Int,
     blockedCountriesCount: Int,
     ringSize: Dp,
+    fillViewport: Boolean,
     onToggleVpn: () -> Unit,
     onRefreshIp: () -> Unit,
     onOpenDnsSettings: () -> Unit,
     onOpenApps: () -> Unit,
     onOpenCountries: () -> Unit,
-    onOpenSpeedTest: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val nowSec = System.currentTimeMillis() / 1000L
@@ -123,25 +122,31 @@ fun ConnectionOverview(
         else -> TextMuted
     }
 
-    var detailsExpanded by rememberSaveable { mutableStateOf(false) }
+    var showDetailsSheet by rememberSaveable { mutableStateOf(false) }
 
-    Column(
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = modifier.fillMaxWidth()
-    ) {
-        // 1. Centered circular Connect / Disconnect ring + status header
+    Column(modifier = modifier.fillMaxWidth()) {
+        // 1. Centered Connect ring + status occupying the upper canvas naturally.
+        val heroModifier = if (fillViewport) {
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp)
+        } else {
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 16.dp)
+        }
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 4.dp, bottom = 2.dp)
+            verticalArrangement = Arrangement.Center,
+            modifier = heroModifier
         ) {
             PowerToggleRing(
                 state = tunnelState,
                 onClick = onToggleVpn,
                 modifier = Modifier.size(ringSize)
             )
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(14.dp))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -151,7 +156,7 @@ fun ConnectionOverview(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
-                            .size(9.dp)
+                            .size(8.dp)
                             .background(statusDotColor, CircleShape)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -165,7 +170,7 @@ fun ConnectionOverview(
                 }
                 if (rttBadge != null) {
                     val stale = metrics.discoStale
-                    StatusPill(
+                    StatusBadge(
                         text = rttBadge,
                         textColor = if (stale) YellowWarning else AccentMint,
                         fill = if (stale) WarningSurface else MintSurface,
@@ -174,7 +179,7 @@ fun ConnectionOverview(
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(3.dp))
             Text(
                 text = statusSubtitle,
                 style = MaterialTheme.typography.bodySmall,
@@ -185,309 +190,267 @@ fun ConnectionOverview(
             )
         }
 
-        // 2. Proven route card: hops light up mint only once verified by the engine.
+        // 2. Docked flat console: verified route, live traffic, and active policies.
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .panel(TailcatShapes.Card, fill = SurfaceDark)
-                .padding(horizontal = 16.dp, vertical = 14.dp)
+                .background(SurfaceDark)
         ) {
-            val deviceLocation = listOfNotNull(egressInfo.city, egressInfo.country).joinToString(", ")
-            val deviceSubtitle = when {
-                tunnelActive && metrics.ipv6Egress -> "TUN active · IPv4 + IPv6"
-                tunnelActive -> "TUN active · IPv4 egress"
-                tunnelState == TunnelState.CONNECTING || tunnelState == TunnelState.RECONNECTING -> "Establishing VPN interface"
-                deviceLocation.isNotBlank() -> "${egress.label}: ${egress.value} · $deviceLocation"
-                else -> "${egress.label}: ${egress.value}"
-            }
-            RouteHopRow(
-                title = "This device",
-                subtitle = deviceSubtitle,
-                state = hops.device,
-                showLine = true,
-                monoSubtitle = deviceLookup,
-                trailing = if (deviceLookup) {
-                    {
-                        if (egressInfo.isChecking) {
-                            CircularProgressIndicator(
-                                strokeWidth = 2.dp,
-                                color = AccentMint,
-                                modifier = Modifier
-                                    .padding(end = 10.dp)
-                                    .size(16.dp)
-                            )
-                        } else {
-                            IconButton(
-                                onClick = onRefreshIp,
-                                modifier = Modifier.size(34.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Refresh,
-                                    contentDescription = "Refresh IP",
-                                    tint = TextSecondary,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                        }
-                    }
-                } else {
-                    null
-                }
-            )
+            HorizontalDivider(color = BorderSubtle, thickness = 0.5.dp)
 
-            val gatewayTitle = activeProfile?.name ?: "No gateway paired"
-            val gatewaySubtitle = when {
-                activeProfile == null -> "Pair a tc… token to connect"
-                tunnelState == TunnelState.DISCONNECTED -> {
-                    val region = activeProfile.derpRegionId?.let { "Region $it" } ?: "Default relay"
-                    val keyTag = TelemetryDisplay.shortKey(activeProfile.serverPublicKey)
-                    if (keyTag.isNotEmpty()) "$region · key $keyTag" else region
-                }
-                tunnelState == TunnelState.CONNECTING || tunnelState == TunnelState.RECONNECTING -> "Verifying WireGuard handshake"
-                else -> TelemetryDisplay.transport(metrics).text
-            }
-            val showExitHop = tunnelState != TunnelState.DISCONNECTED
-            RouteHopRow(
-                title = gatewayTitle,
-                subtitle = gatewaySubtitle,
-                state = hops.gateway,
-                showLine = showExitHop,
-                monoSubtitle = false
-            )
-
-            if (showExitHop) {
-                val exitTitle = if (tunnelActive && metrics.tunnelEgressIp != null) {
-                    metrics.tunnelEgressIp
-                } else {
-                    "${egress.label}: ${egress.value}"
-                }
-                val exitSubtitle = when {
-                    tunnelActive && metrics.tunnelEgressIp != null -> "Confirmed exit address"
-                    tunnelActive && !metrics.egressAuditError.isNullOrBlank() -> "Exit audit failed"
-                    tunnelActive -> "Verifying exit address"
-                    else -> "Pending tunnel handshake"
-                }
-                RouteHopRow(
-                    title = exitTitle,
-                    subtitle = exitSubtitle,
-                    state = hops.exit,
-                    showLine = false,
-                    monoTitle = tunnelActive && metrics.tunnelEgressIp != null
-                )
-            }
-        }
-
-        // 2. Active policy disclosures (always transparent, wraps gracefully on 320-360dp widths)
-        val hasDisclosures = activeProfile != null ||
-            excludedAppsCount > 0 ||
-            blockedCountriesCount > 0 ||
-            (tunnelActive && metrics.tcpOnly) ||
-            (tunnelActive && !metrics.ipv6Egress) ||
-            LockdownProbe.isProtected(alwaysOnStatus)
-
-        if (hasDisclosures) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                if (activeProfile != null) {
-                    val policyTag = if (activeProfile.dnsPolicy == DnsPolicy.FORCED_RESOLVER) "Forced" else "Profile"
-                    StatusPill(
-                        text = "DNS ${activeProfile.customDns} · $policyTag",
-                        textColor = TextSecondary,
-                        fill = SurfaceDark,
-                        border = BorderSubtle,
-                        mono = false,
-                        onClick = onOpenDnsSettings
-                    )
-                }
-                if (excludedAppsCount > 0) {
-                    val noun = if (excludedAppsCount == 1) "app bypasses" else "apps bypass"
-                    StatusPill(
-                        text = "$excludedAppsCount $noun VPN",
-                        textColor = YellowWarning,
-                        fill = WarningSurface,
-                        border = WarningBorder,
-                        mono = false,
-                        onClick = onOpenApps
-                    )
-                }
-                if (blockedCountriesCount > 0) {
-                    val noun = if (blockedCountriesCount == 1) "country" else "countries"
-                    StatusPill(
-                        text = "$blockedCountriesCount $noun blocked",
-                        textColor = TextSecondary,
-                        fill = SurfaceDark,
-                        border = BorderSubtle,
-                        mono = false,
-                        onClick = onOpenCountries
-                    )
-                }
-                if (tunnelActive && metrics.tcpOnly) {
-                    StatusPill(
-                        text = "TCP-only fallback",
-                        textColor = YellowWarning,
-                        fill = WarningSurface,
-                        border = WarningBorder,
-                        mono = false
-                    )
-                }
-                if (tunnelActive && !metrics.ipv6Egress) {
-                    StatusPill(
-                        text = "IPv4 egress only",
-                        textColor = TextSecondary,
-                        fill = SurfaceDark,
-                        border = BorderSubtle,
-                        mono = false
-                    )
-                }
-                if (LockdownProbe.isProtected(alwaysOnStatus)) {
-                    StatusPill(
-                        text = "Always-on active",
-                        textColor = AccentMint,
-                        fill = MintSurface,
-                        border = MintBorder,
-                        mono = false,
-                        onClick = onOpenDnsSettings
-                    )
-                }
-            }
-        }
-
-        // 3. Compact live traffic card with expandable full engine details
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .panel(TailcatShapes.Card, fill = SurfaceDark)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+            // Proven route lines — compact single-row hops that light up only when verified.
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(TailcatShapes.Card)
-                    .clickable(role = Role.Button) { detailsExpanded = !detailsExpanded }
-                    .padding(horizontal = 16.dp, vertical = 14.dp)
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            text = "Live traffic",
-                            style = MaterialTheme.typography.bodySmall.copy(
-                                color = TextSecondary,
-                                fontWeight = FontWeight.Medium
-                            )
-                        )
-                        Text(
-                            text = "MTU $mtu",
-                            style = TailcatText.MonoSmall.copy(color = TextMuted)
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        TrafficMetric(
-                            prefix = "↓",
-                            bytes = TrafficFormat.formatBytes(metrics.tunRxBytes),
-                            rate = TrafficFormat.formatRate(metrics.rxRateKbps),
-                            modifier = Modifier.weight(1f)
-                        )
-                        TrafficMetric(
-                            prefix = "↑",
-                            bytes = TrafficFormat.formatBytes(metrics.tunTxBytes),
-                            rate = TrafficFormat.formatRate(metrics.txRateKbps),
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
+                val deviceLocation = listOfNotNull(egressInfo.city, egressInfo.country).joinToString(", ")
+                val deviceValue = when {
+                    tunnelActive && metrics.ipv6Egress -> "TUN · IPv4 + IPv6"
+                    tunnelActive -> "TUN · IPv4"
+                    tunnelState == TunnelState.CONNECTING || tunnelState == TunnelState.RECONNECTING -> "Starting TUN"
+                    deviceLocation.isNotBlank() -> "${egress.value} · $deviceLocation"
+                    else -> egress.value
                 }
+                RouteHopLine(
+                    label = "This device",
+                    value = deviceValue,
+                    state = hops.device,
+                    showConnector = true,
+                    monoValue = deviceLookup,
+                    trailing = if (deviceLookup) {
+                        {
+                            if (egressInfo.isChecking) {
+                                CircularProgressIndicator(
+                                    strokeWidth = 1.75.dp,
+                                    color = AccentMint,
+                                    modifier = Modifier
+                                        .padding(start = 6.dp)
+                                        .size(14.dp)
+                                )
+                            } else {
+                                IconButton(
+                                    onClick = onRefreshIp,
+                                    modifier = Modifier.size(28.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Refresh,
+                                        contentDescription = "Refresh IP",
+                                        tint = TextMuted,
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        null
+                    }
+                )
+
+                val gatewayLabel = activeProfile?.name ?: "No gateway"
+                val gatewayValue = when {
+                    activeProfile == null -> "Pair a tc… token"
+                    tunnelState == TunnelState.DISCONNECTED -> {
+                        val region = activeProfile.derpRegionId?.let { "Region $it" } ?: "Default"
+                        val keyTag = TelemetryDisplay.shortKey(activeProfile.serverPublicKey)
+                        if (keyTag.isNotEmpty()) "$region · $keyTag" else region
+                    }
+                    tunnelState == TunnelState.CONNECTING || tunnelState == TunnelState.RECONNECTING -> "Handshaking…"
+                    else -> TelemetryDisplay.transport(metrics).text
+                }
+                val showExitHop = tunnelState != TunnelState.DISCONNECTED
+                RouteHopLine(
+                    label = gatewayLabel,
+                    value = gatewayValue,
+                    state = hops.gateway,
+                    showConnector = showExitHop,
+                    monoValue = false
+                )
+
+                if (showExitHop) {
+                    val exitValue = when {
+                        tunnelActive && metrics.tunnelEgressIp != null -> metrics.tunnelEgressIp
+                        tunnelActive && !metrics.egressAuditError.isNullOrBlank() -> "Audit failed"
+                        tunnelActive -> "Checking…"
+                        else -> "Pending"
+                    }
+                    RouteHopLine(
+                        label = "Exit IP",
+                        value = exitValue,
+                        state = hops.exit,
+                        showConnector = false,
+                        monoValue = tunnelActive && metrics.tunnelEgressIp != null,
+                        emphasizeValue = tunnelActive && metrics.tunnelEgressIp != null
+                    )
+                }
+            }
+
+            HorizontalDivider(color = BorderSubtle, thickness = 0.5.dp)
+
+            // Live traffic bar — taps open full engine telemetry sheet without scrolling Home.
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(role = Role.Button) { showDetailsSheet = true }
+                    .padding(horizontal = 16.dp, vertical = 11.dp)
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    CompactTrafficPair(
+                        prefix = "↓",
+                        bytes = TrafficFormat.formatBytes(metrics.tunRxBytes),
+                        rate = if (tunnelActive) TrafficFormat.formatRate(metrics.rxRateKbps) else null
+                    )
+                    CompactTrafficPair(
+                        prefix = "↑",
+                        bytes = TrafficFormat.formatBytes(metrics.tunTxBytes),
+                        rate = if (tunnelActive) TrafficFormat.formatRate(metrics.txRateKbps) else null
+                    )
+                }
+                Text(
+                    text = "Details",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextMuted,
+                    maxLines = 1,
+                    softWrap = false
+                )
+                Spacer(modifier = Modifier.width(2.dp))
                 Icon(
-                    imageVector = if (detailsExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    contentDescription = if (detailsExpanded) "Hide connection details" else "Show connection details",
-                    tint = TextSecondary,
-                    modifier = Modifier.size(20.dp)
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = "Show connection details",
+                    tint = TextMuted,
+                    modifier = Modifier.size(16.dp)
                 )
             }
 
-            AnimatedVisibility(
-                visible = detailsExpanded,
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut()
-            ) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+            // Active policy strip — transparent inline disclosures, tappable to adjust.
+            val hasDisclosures = activeProfile != null ||
+                excludedAppsCount > 0 ||
+                blockedCountriesCount > 0 ||
+                (tunnelActive && metrics.tcpOnly) ||
+                (tunnelActive && !metrics.ipv6Egress) ||
+                LockdownProbe.isProtected(alwaysOnStatus)
+
+            if (hasDisclosures) {
+                HorizontalDivider(color = BorderSubtle, thickness = 0.5.dp)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 16.dp, end = 16.dp, bottom = 14.dp)
+                        .padding(horizontal = 16.dp, vertical = 9.dp)
                 ) {
-                    HorizontalDivider(color = BorderSubtle, thickness = 1.dp)
-                    Spacer(modifier = Modifier.height(2.dp))
-                    DetailRow("Transport", TelemetryDisplay.transport(metrics).text)
-                    DetailRow("Latency (Disco)", TelemetryDisplay.rtt(metrics, nowSec), mono = true)
-                    DetailRow("MTU", "$mtu bytes", mono = true)
-                    if (tunnelActive) {
-                        DetailRow("Tunnel IPv4", VpnInterfaceSpec.IPV4_ADDRESS, mono = true)
-                        DetailRow("Tunnel IPv6", VpnInterfaceSpec.IPV6_ADDRESS, mono = true)
+                    if (activeProfile != null) {
+                        val policyTag = if (activeProfile.dnsPolicy == DnsPolicy.FORCED_RESOLVER) "Forced" else "Profile"
+                        InlinePolicyTag(
+                            text = "DNS ${activeProfile.customDns} · $policyTag",
+                            color = TextSecondary,
+                            fill = SurfaceElevated,
+                            onClick = onOpenDnsSettings
+                        )
                     }
-                    DetailRow("Unencrypted DNS queries", metrics.dnsQueries.toString(), mono = true)
-                    DetailRow("Policy rejections", metrics.dropCounters.policyRejections.toString(), mono = true)
+                    if (excludedAppsCount > 0) {
+                        val noun = if (excludedAppsCount == 1) "app bypasses" else "apps bypass"
+                        InlinePolicyTag(
+                            text = "$excludedAppsCount $noun VPN",
+                            color = YellowWarning,
+                            fill = WarningSurface,
+                            onClick = onOpenApps
+                        )
+                    }
+                    if (blockedCountriesCount > 0) {
+                        val noun = if (blockedCountriesCount == 1) "country" else "countries"
+                        InlinePolicyTag(
+                            text = "$blockedCountriesCount $noun blocked",
+                            color = TextSecondary,
+                            fill = SurfaceElevated,
+                            onClick = onOpenCountries
+                        )
+                    }
+                    if (tunnelActive && metrics.tcpOnly) {
+                        InlinePolicyTag(
+                            text = "TCP-only",
+                            color = YellowWarning,
+                            fill = WarningSurface
+                        )
+                    }
+                    if (tunnelActive && !metrics.ipv6Egress) {
+                        InlinePolicyTag(
+                            text = "IPv4 only",
+                            color = TextSecondary,
+                            fill = SurfaceElevated
+                        )
+                    }
+                    if (LockdownProbe.isProtected(alwaysOnStatus)) {
+                        InlinePolicyTag(
+                            text = "Always-on",
+                            color = AccentMint,
+                            fill = MintSurface,
+                            onClick = onOpenDnsSettings
+                        )
+                    }
                 }
             }
         }
+    }
 
-        // 4. Diagnostics & speed test row
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .panel(TailcatShapes.Tile, fill = SurfaceDark)
-                .clip(TailcatShapes.Tile)
-                .clickable(role = Role.Button, onClick = onOpenSpeedTest)
-                .padding(horizontal = 16.dp, vertical = 14.dp)
+    if (showDetailsSheet) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(
+            onDismissRequest = { showDetailsSheet = false },
+            sheetState = sheetState,
+            containerColor = SurfaceElevated,
+            contentColor = TextPrimary
         ) {
-            Icon(
-                imageVector = Icons.Default.Speed,
-                contentDescription = null,
-                tint = TextSecondary,
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                text = "Diagnostics & speed test",
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    color = TextPrimary,
-                    fontWeight = FontWeight.Medium
-                ),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = TextMuted,
-                modifier = Modifier.size(18.dp)
-            )
+            Column(
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 28.dp)
+            ) {
+                Text(
+                    text = "Connection details",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = TextPrimary
+                )
+                HorizontalDivider(color = BorderSubtle, thickness = 0.5.dp)
+                DetailRow("Status", statusText)
+                DetailRow("Transport", TelemetryDisplay.transport(metrics).text)
+                DetailRow("Latency (Disco)", TelemetryDisplay.rtt(metrics, nowSec), mono = true)
+                DetailRow("Downloaded", "${TrafficFormat.formatBytes(metrics.tunRxBytes)} (${TrafficFormat.formatRate(metrics.rxRateKbps)})", mono = true)
+                DetailRow("Uploaded", "${TrafficFormat.formatBytes(metrics.tunTxBytes)} (${TrafficFormat.formatRate(metrics.txRateKbps)})", mono = true)
+                DetailRow("MTU", "$mtu bytes", mono = true)
+                if (tunnelActive) {
+                    DetailRow("Tunnel IPv4", VpnInterfaceSpec.IPV4_ADDRESS, mono = true)
+                    DetailRow("Tunnel IPv6", VpnInterfaceSpec.IPV6_ADDRESS, mono = true)
+                    if (metrics.tunnelEgressIp != null) {
+                        DetailRow("Confirmed exit IP", metrics.tunnelEgressIp, mono = true)
+                    }
+                }
+                DetailRow("Unencrypted DNS queries", metrics.dnsQueries.toString(), mono = true)
+                DetailRow("Policy rejections", metrics.dropCounters.policyRejections.toString(), mono = true)
+            }
         }
     }
 }
 
 @Composable
-private fun RouteHopRow(
-    title: String,
-    subtitle: String,
+private fun RouteHopLine(
+    label: String,
+    value: String,
     state: TelemetryDisplay.HopState,
-    showLine: Boolean,
-    monoTitle: Boolean = false,
-    monoSubtitle: Boolean = false,
+    showConnector: Boolean,
+    monoValue: Boolean = false,
+    emphasizeValue: Boolean = false,
     trailing: (@Composable () -> Unit)? = null
 ) {
-    val nodeColor = when (state) {
+    val dotColor = when (state) {
         TelemetryDisplay.HopState.CONFIRMED -> AccentMint
         TelemetryDisplay.HopState.WARNING -> YellowWarning
         TelemetryDisplay.HopState.INACTIVE -> BorderSubtle
@@ -505,87 +468,136 @@ private fun RouteHopRow(
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
-                .width(14.dp)
-                .padding(top = 5.dp)
+                .width(12.dp)
+                .padding(top = 6.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(8.dp)
+                    .size(7.dp)
                     .background(
-                        color = if (state == TelemetryDisplay.HopState.INACTIVE) Color.Transparent else nodeColor,
+                        color = if (state == TelemetryDisplay.HopState.INACTIVE) Color.Transparent else dotColor,
                         shape = CircleShape
                     )
-                    .border(width = 1.5.dp, color = nodeColor, shape = CircleShape)
+                    .border(width = 1.5.dp, color = dotColor, shape = CircleShape)
             )
-            if (showLine) {
+            if (showConnector) {
                 Box(
                     modifier = Modifier
                         .padding(top = 3.dp, bottom = 3.dp)
-                        .width(1.5.dp)
-                        .height(24.dp)
+                        .width(1.dp)
+                        .height(14.dp)
                         .background(lineColor)
                 )
             }
         }
         Spacer(modifier = Modifier.width(10.dp))
-        Column(
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .weight(1f)
-                .padding(bottom = if (showLine) 8.dp else 0.dp)
+                .padding(bottom = if (showConnector) 5.dp else 0.dp)
         ) {
             Text(
-                text = title,
-                style = if (monoTitle) {
-                    TailcatText.Mono.copy(color = TextPrimary)
-                } else {
-                    MaterialTheme.typography.bodyMedium.copy(
-                        color = TextPrimary,
-                        fontWeight = FontWeight.Medium
-                    )
-                },
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                text = label,
+                style = MaterialTheme.typography.bodySmall.copy(
+                    color = TextSecondary,
+                    fontWeight = FontWeight.Medium
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(end = 10.dp)
             )
             Text(
-                text = subtitle,
-                style = if (monoSubtitle) {
-                    TailcatText.MonoSmall.copy(color = TextSecondary)
+                text = value,
+                style = if (monoValue) {
+                    TailcatText.MonoSmall.copy(
+                        color = if (emphasizeValue) TextPrimary else TextPrimary
+                    )
                 } else {
-                    MaterialTheme.typography.bodySmall.copy(color = TextSecondary)
+                    MaterialTheme.typography.bodySmall.copy(
+                        color = TextPrimary,
+                        fontWeight = if (emphasizeValue) FontWeight.Medium else FontWeight.Normal
+                    )
                 },
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                textAlign = TextAlign.End,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
-        }
-        if (trailing != null) {
-            trailing()
+            if (trailing != null) {
+                trailing()
+            }
         }
     }
 }
 
 @Composable
-private fun TrafficMetric(
+private fun CompactTrafficPair(
     prefix: String,
     bytes: String,
-    rate: String,
-    modifier: Modifier = Modifier
+    rate: String?
 ) {
-    Column(modifier = modifier) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = "$prefix $bytes",
-            style = TailcatText.Mono.copy(color = TextPrimary, fontWeight = FontWeight.SemiBold),
+            style = TailcatText.Mono.copy(color = TextPrimary, fontWeight = FontWeight.Medium),
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
             softWrap = false
         )
-        Text(
-            text = rate,
-            style = TailcatText.MonoSmall.copy(color = TextMuted),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            softWrap = false
-        )
+        if (rate != null) {
+            Spacer(modifier = Modifier.width(5.dp))
+            Text(
+                text = rate,
+                style = TailcatText.MonoSmall.copy(color = TextMuted),
+                maxLines = 1,
+                softWrap = false
+            )
+        }
     }
+}
+
+@Composable
+private fun InlinePolicyTag(
+    text: String,
+    color: Color,
+    fill: Color,
+    onClick: (() -> Unit)? = null
+) {
+    val base = Modifier
+        .clip(TailcatShapes.Tile)
+        .background(fill)
+    val interactive = if (onClick != null) base.clickable(role = Role.Button, onClick = onClick) else base
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelSmall.copy(color = color),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        softWrap = false,
+        modifier = interactive.padding(horizontal = 8.dp, vertical = 4.dp)
+    )
+}
+
+@Composable
+private fun StatusBadge(
+    text: String,
+    textColor: Color,
+    fill: Color,
+    border: Color,
+    mono: Boolean
+) {
+    Text(
+        text = text,
+        style = if (mono) {
+            TailcatText.MonoSmall.copy(color = textColor, fontWeight = FontWeight.Medium)
+        } else {
+            MaterialTheme.typography.labelMedium.copy(color = textColor)
+        },
+        maxLines = 1,
+        softWrap = false,
+        modifier = Modifier
+            .panel(TailcatShapes.Chip, fill = fill, border = border)
+            .padding(horizontal = 9.dp, vertical = 3.dp)
+    )
 }
 
 @Composable
@@ -615,31 +627,4 @@ private fun DetailRow(label: String, value: String, mono: Boolean = false) {
             overflow = TextOverflow.Ellipsis
         )
     }
-}
-
-@Composable
-private fun StatusPill(
-    text: String,
-    textColor: Color,
-    fill: Color,
-    border: Color,
-    mono: Boolean,
-    onClick: (() -> Unit)? = null
-) {
-    val base = Modifier
-        .panel(TailcatShapes.Chip, fill = fill, border = border)
-        .clip(TailcatShapes.Chip)
-    val interactive = if (onClick != null) base.clickable(role = Role.Button, onClick = onClick) else base
-    Text(
-        text = text,
-        style = if (mono) {
-            TailcatText.MonoSmall.copy(color = textColor, fontWeight = FontWeight.Medium)
-        } else {
-            MaterialTheme.typography.labelMedium.copy(color = textColor)
-        },
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        softWrap = false,
-        modifier = interactive.padding(horizontal = 10.dp, vertical = 5.dp)
-    )
 }

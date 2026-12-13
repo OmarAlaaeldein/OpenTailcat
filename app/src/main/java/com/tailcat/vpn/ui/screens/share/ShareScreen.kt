@@ -11,12 +11,11 @@ import android.os.PersistableBundle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -40,7 +39,6 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -63,9 +61,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -86,6 +88,7 @@ import com.tailcat.vpn.service.ExitNodeUiState
 import com.tailcat.vpn.ui.SecureWindowWhile
 import com.tailcat.vpn.ui.screens.home.QrMatrixCanvas
 import com.tailcat.vpn.ui.screens.home.encodeTokenQr
+import com.tailcat.vpn.ui.theme.AccentFill
 import com.tailcat.vpn.ui.theme.AccentMint
 import com.tailcat.vpn.ui.theme.BorderSubtle
 import com.tailcat.vpn.ui.theme.ErrorBorder
@@ -109,8 +112,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * Share this phone's connection as an exit gateway. Dedicated top-level tab
- * with its own state, safety notices, and FLAG_SECURE credential handling.
+ * Share this phone's connection as an exit gateway.
+ *
+ * Uses flat hairline-divided sections and single-row segmented controls so the
+ * setup view fits on a single S24 (19.5:9) or 16:9 screen without scrolling.
  */
 @Composable
 fun ShareScreen(
@@ -147,7 +152,7 @@ fun ShareScreen(
                 Snackbar(
                     containerColor = SurfaceElevated,
                     contentColor = TextPrimary,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(10.dp),
                     modifier = Modifier.padding(16.dp)
                 ) {
                     Text(data.visuals.message, fontSize = 13.sp)
@@ -155,98 +160,128 @@ fun ShareScreen(
             }
         },
         topBar = {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .windowInsetsPadding(WindowInsets.statusBars)
-                    .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 10.dp)
             ) {
-                Text(
-                    text = "Share this phone",
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = TextPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                if (activeStats != null) {
-                    Spacer(Modifier.width(8.dp))
-                    val expires = activeStats.expiresUnixSec
-                    val remaining = if (expires == null) {
-                        "No limit"
-                    } else {
-                        "${formatRemaining((expires - now).coerceAtLeast(0))} left"
-                    }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 10.dp)
+                ) {
                     Text(
-                        text = remaining,
-                        style = TailcatText.MonoSmall.copy(
-                            color = AccentMint,
-                            fontWeight = FontWeight.Medium
-                        ),
+                        text = "Share this phone",
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = TextPrimary,
                         maxLines = 1,
-                        softWrap = false,
-                        modifier = Modifier
-                            .panel(TailcatShapes.Chip, fill = MintSurface, border = MintBorder)
-                            .padding(horizontal = 10.dp, vertical = 5.dp)
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
                     )
+                    if (activeStats != null) {
+                        Spacer(Modifier.width(8.dp))
+                        val expires = activeStats.expiresUnixSec
+                        val remaining = if (expires == null) {
+                            "No limit"
+                        } else {
+                            "${formatRemaining((expires - now).coerceAtLeast(0))} left"
+                        }
+                        Text(
+                            text = remaining,
+                            style = TailcatText.MonoSmall.copy(
+                                color = AccentMint,
+                                fontWeight = FontWeight.Medium
+                            ),
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier
+                                .panel(TailcatShapes.Chip, fill = MintSurface, border = MintBorder)
+                                .padding(horizontal = 9.dp, vertical = 4.dp)
+                        )
+                    }
                 }
+                HorizontalDivider(color = BorderSubtle, thickness = 0.5.dp)
             }
         }
     ) { innerPadding ->
-        Column(
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 6.dp)
-        ) {
-            when (val s = state) {
-                ExitNodeUiState.Idle -> SetupContent(
-                    duration = duration,
-                    admission = admission,
-                    relay = relay,
-                    blockedReason = when {
-                        !viewModel.availability.isAvailable -> viewModel.availability.message
-                        tunnelState != TunnelState.DISCONNECTED ->
-                            "Disconnect the VPN first. Sharing and the client VPN cannot run simultaneously."
-                        else -> null
-                    },
-                    onDuration = viewModel::selectDuration,
-                    onAdmission = viewModel::selectAdmission,
-                    onRelayEnabled = viewModel::selectRelayEnabled,
-                    onRelayHostname = viewModel::setRelayHostname,
-                    onRelayDerpPort = viewModel::setRelayDerpPort,
-                    onRelayStunPort = viewModel::setRelayStunPort,
-                    onStart = {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                            ContextCompat.checkSelfPermission(
-                                context,
-                                Manifest.permission.POST_NOTIFICATIONS
-                            ) != PackageManager.PERMISSION_GRANTED
-                        ) {
-                            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        } else {
-                            viewModel.start()
-                        }
+        when (val s = state) {
+            ExitNodeUiState.Idle -> {
+                val blockedReason = when {
+                    !viewModel.availability.isAvailable -> viewModel.availability.message
+                    tunnelState != TunnelState.DISCONNECTED ->
+                        "Disconnect the VPN first. Sharing and the client VPN cannot run simultaneously."
+                    else -> null
+                }
+                BoxWithConstraints(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .imePadding()
+                ) {
+                    val useFlexFooter = !relay.enabled && blockedReason == null && maxHeight >= 460.dp
+                    val colModifier = if (useFlexFooter) {
+                        Modifier.fillMaxSize()
+                    } else {
+                        Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
                     }
-                )
-                ExitNodeUiState.Starting -> StartingContent()
-                is ExitNodeUiState.Sharing -> SharingContent(
-                    token = s.token,
-                    stats = s.stats,
-                    onApprove = viewModel::approve,
-                    onDeny = viewModel::deny,
-                    onRevoke = viewModel::revoke,
-                    onStop = viewModel::stop,
-                    onCopied = { scope.launch { snackbar.showSnackbar("Invite code copied to clipboard") } }
-                )
-                is ExitNodeUiState.Ended -> EndedContent(s.message, viewModel::acknowledgeEnded)
+                    Column(modifier = colModifier) {
+                        SetupContent(
+                            duration = duration,
+                            admission = admission,
+                            relay = relay,
+                            blockedReason = blockedReason,
+                            pinFooter = useFlexFooter,
+                            onDuration = viewModel::selectDuration,
+                            onAdmission = viewModel::selectAdmission,
+                            onRelayEnabled = viewModel::selectRelayEnabled,
+                            onRelayHostname = viewModel::setRelayHostname,
+                            onRelayDerpPort = viewModel::setRelayDerpPort,
+                            onRelayStunPort = viewModel::setRelayStunPort,
+                            onStart = {
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                    ContextCompat.checkSelfPermission(
+                                        context,
+                                        Manifest.permission.POST_NOTIFICATIONS
+                                    ) != PackageManager.PERMISSION_GRANTED
+                                ) {
+                                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                } else {
+                                    viewModel.start()
+                                }
+                            }
+                        )
+                    }
+                }
             }
-            Spacer(Modifier.height(12.dp))
+
+            else -> Column(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+            ) {
+                when (s) {
+                    ExitNodeUiState.Starting -> StartingContent()
+                    is ExitNodeUiState.Sharing -> SharingContent(
+                        token = s.token,
+                        stats = s.stats,
+                        onApprove = viewModel::approve,
+                        onDeny = viewModel::deny,
+                        onRevoke = viewModel::revoke,
+                        onStop = viewModel::stop,
+                        onCopied = { scope.launch { snackbar.showSnackbar("Invite code copied to clipboard") } }
+                    )
+                    is ExitNodeUiState.Ended -> EndedContent(s.message, viewModel::acknowledgeEnded)
+                    ExitNodeUiState.Idle -> Unit
+                }
+            }
         }
     }
 }
@@ -254,11 +289,12 @@ fun ShareScreen(
 // ---- setup ------------------------------------------------------------------
 
 @Composable
-private fun SetupContent(
+private fun androidx.compose.foundation.layout.ColumnScope.SetupContent(
     duration: ShareDuration,
     admission: ExitNodeAdmission,
     relay: ShareRelay,
     blockedReason: String?,
+    pinFooter: Boolean,
     onDuration: (ShareDuration) -> Unit,
     onAdmission: (ExitNodeAdmission) -> Unit,
     onRelayEnabled: (Boolean) -> Unit,
@@ -268,40 +304,68 @@ private fun SetupContent(
     onStart: () -> Unit
 ) {
     Text(
-        text = "Let another device exit through this phone’s connection. Destinations see your IP address, and guest traffic uses your data plan and battery.",
+        text = "Guests exit through this phone’s IP address and use your data plan and battery.",
         style = MaterialTheme.typography.bodySmall,
         color = TextSecondary,
-        modifier = Modifier.padding(horizontal = 2.dp)
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(SurfaceDark)
+            .padding(horizontal = 16.dp, vertical = 10.dp)
     )
+    HorizontalDivider(color = BorderSubtle, thickness = 0.5.dp)
 
     if (blockedReason != null) {
-        Notice(blockedReason, YellowWarning, WarningSurface, WarningBorder)
+        Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Notice(blockedReason, YellowWarning, WarningSurface, WarningBorder)
+        }
     }
 
-    Card {
-        SectionLabel("Duration")
-        Spacer(Modifier.height(8.dp))
-        DurationChoices(duration, onDuration)
-        Spacer(Modifier.height(6.dp))
+    // 1. Duration — single-row segmented control (zero wrapping, zero wasted vertical space).
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 14.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                text = "Duration",
+                style = MaterialTheme.typography.titleMedium,
+                color = TextPrimary
+            )
+            Text(
+                text = if (duration.isTimed) "Auto-stops at expiry" else "Manual stop · approval required",
+                style = MaterialTheme.typography.labelSmall,
+                color = TextMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        Spacer(Modifier.height(10.dp))
+        DurationSegmentedBar(duration = duration, onDuration = onDuration)
+    }
+
+    HorizontalDivider(color = BorderSubtle, thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 16.dp))
+
+    // 2. Device approval
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+    ) {
         Text(
-            text = if (duration.isTimed) {
-                "Sharing stops automatically when the timer expires."
-            } else {
-                "Runs until you stop it or Android closes the app. Every device still requires approval."
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = TextMuted
+            text = "Device approval",
+            style = MaterialTheme.typography.titleMedium,
+            color = TextPrimary
         )
-    }
-
-    Card {
-        SectionLabel("Device approval")
         Spacer(Modifier.height(4.dp))
         AdmissionOption(
             selected = admission == ExitNodeAdmission.APPROVAL,
             title = "Approve each device",
-            body = "New devices stay pending until you approve them.",
-            recommended = true,
+            body = "New guests stay pending until you allow them.",
             onClick = { onAdmission(ExitNodeAdmission.APPROVAL) }
         )
         AdmissionOption(
@@ -312,13 +376,15 @@ private fun SetupContent(
             } else {
                 "Requires a time limit so a leaked code cannot run indefinitely."
             },
-            recommended = false,
             enabled = duration.isTimed,
             onClick = { onAdmission(ExitNodeAdmission.OPEN) }
         )
     }
 
-    RelayCard(
+    HorizontalDivider(color = BorderSubtle, thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 16.dp))
+
+    // 3. Relay — compact 2-segment toggle; expands inputs only for self-hosted custom relay.
+    RelaySection(
         relay = relay,
         onEnabled = onRelayEnabled,
         onHostname = onRelayHostname,
@@ -326,28 +392,94 @@ private fun SetupContent(
         onStunPort = onRelayStunPort
     )
 
-    Text(
-        text = "Keep the device charging or screen on while sharing. If Android’s “Block connections without VPN” is on, disable it while sharing.",
-        style = MaterialTheme.typography.bodySmall,
-        color = TextMuted,
-        modifier = Modifier.padding(horizontal = 2.dp)
-    )
+    if (pinFooter) {
+        Spacer(Modifier.weight(1f))
+    } else {
+        Spacer(Modifier.height(12.dp))
+    }
 
-    Button(
-        onClick = onStart,
-        enabled = blockedReason == null && relay.problem == null,
-        colors = TailcatButtons.filled(),
-        shape = TailcatShapes.Control,
+    // Bottom docked disclosure + primary action.
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
-        Text("Start sharing", maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
+        Text(
+            text = "Keep the device charging or screen on while sharing. Disable Android’s “Block connections without VPN” while active.",
+            style = MaterialTheme.typography.labelSmall,
+            color = TextMuted
+        )
+        Spacer(Modifier.height(10.dp))
+        Button(
+            onClick = onStart,
+            enabled = blockedReason == null && relay.problem == null,
+            colors = TailcatButtons.filled(),
+            shape = TailcatShapes.Control,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(46.dp)
+        ) {
+            Text(
+                text = "Start sharing",
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                softWrap = false
+            )
+        }
     }
 }
 
 @Composable
-private fun RelayCard(
+private fun DurationSegmentedBar(
+    duration: ShareDuration,
+    onDuration: (ShareDuration) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .panel(TailcatShapes.Control, fill = SurfaceDark)
+            .padding(3.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        ShareDuration.entries.forEach { option ->
+            val isSelected = option == duration
+            val shortLabel = when (option) {
+                ShareDuration.QUARTER_HOUR -> "15m"
+                ShareDuration.HOUR -> "1h"
+                ShareDuration.FOUR_HOURS -> "4h"
+                ShareDuration.DAY -> "24h"
+                ShareDuration.NO_LIMIT -> "∞"
+            }
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(34.dp)
+                    .clip(RoundedCornerShape(7.dp))
+                    .background(if (isSelected) AccentFill else Color.Transparent)
+                    .semantics {
+                        selected = isSelected
+                        contentDescription = option.label
+                    }
+                    .clickable(role = Role.RadioButton) { onDuration(option) }
+            ) {
+                Text(
+                    text = shortLabel,
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        color = if (isSelected) TextPrimary else TextSecondary,
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
+                    ),
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RelaySection(
     relay: ShareRelay,
     onEnabled: (Boolean) -> Unit,
     onHostname: (String) -> Unit,
@@ -358,25 +490,58 @@ private fun RelayCard(
     val derpOk = relay.derpPort.toIntOrNull()?.let { it in 1..65535 } == true
     val stunOk = relay.stunPort.toIntOrNull()?.let { it in 1..65535 } == true
 
-    Card {
-        SectionLabel("Relay")
-        Spacer(Modifier.height(4.dp))
-        AdmissionOption(
-            selected = !relay.enabled,
-            title = "Automatic",
-            body = "Nearest public DERP relay by measured latency.",
-            recommended = true,
-            onClick = { onEnabled(false) }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 14.dp)
+    ) {
+        Text(
+            text = "Relay",
+            style = MaterialTheme.typography.titleMedium,
+            color = TextPrimary
         )
-        AdmissionOption(
-            selected = relay.enabled,
-            title = "Custom relay",
-            body = "Self-hosted relay with valid TLS for its hostname.",
-            recommended = false,
-            onClick = { onEnabled(true) }
-        )
-        if (relay.enabled) {
-            Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(10.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .panel(TailcatShapes.Control, fill = SurfaceDark)
+                .padding(3.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            listOf(false to "Automatic", true to "Custom relay").forEach { (isCustom, label) ->
+                val isSelected = relay.enabled == isCustom
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(34.dp)
+                        .clip(RoundedCornerShape(7.dp))
+                        .background(if (isSelected) AccentFill else Color.Transparent)
+                        .semantics { selected = isSelected }
+                        .clickable(role = Role.RadioButton) { onEnabled(isCustom) }
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            color = if (isSelected) TextPrimary else TextSecondary,
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        softWrap = false
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        if (!relay.enabled) {
+            Text(
+                text = "Nearest public DERP relay by measured latency.",
+                style = MaterialTheme.typography.bodySmall,
+                color = TextMuted
+            )
+        } else {
+            Spacer(Modifier.height(4.dp))
             OutlinedTextField(
                 value = relay.hostname,
                 onValueChange = onHostname,
@@ -410,7 +575,7 @@ private fun RelayCard(
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                text = relay.problem ?: "The hostname is embedded in the invite code for guests.",
+                text = relay.problem ?: "Self-hosted relay with valid TLS; embedded in the invite code.",
                 style = MaterialTheme.typography.bodySmall.copy(
                     color = if (relay.problem != null) RedDegraded else TextMuted
                 )
@@ -419,18 +584,16 @@ private fun RelayCard(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AdmissionOption(
     selected: Boolean,
     title: String,
     body: String,
-    recommended: Boolean,
     enabled: Boolean = true,
     onClick: () -> Unit
 ) {
     Row(
-        verticalAlignment = Alignment.Top,
+        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
@@ -446,36 +609,24 @@ private fun AdmissionOption(
                 disabledSelectedColor = TextMuted,
                 disabledUnselectedColor = BorderSubtle
             ),
-            modifier = Modifier.padding(top = 2.dp, end = 10.dp)
+            modifier = Modifier.size(20.dp)
         )
+        Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-                itemVerticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        color = if (enabled) TextPrimary else TextMuted,
-                        fontWeight = FontWeight.Medium
-                    )
-                )
-                if (recommended) {
-                    Text(
-                        text = "Recommended",
-                        style = MaterialTheme.typography.labelSmall.copy(color = AccentMint),
-                        maxLines = 1,
-                        softWrap = false,
-                        modifier = Modifier
-                            .panel(TailcatShapes.Chip, fill = MintSurface, border = MintBorder)
-                            .padding(horizontal = 7.dp, vertical = 2.dp)
-                    )
-                }
-            }
-            Spacer(Modifier.height(2.dp))
-            Text(body, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    color = if (enabled) TextPrimary else TextMuted,
+                    fontWeight = FontWeight.Medium
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = body,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (enabled) TextSecondary else TextMuted
+            )
         }
     }
 }
@@ -561,13 +712,13 @@ private fun SharingContent(
         shape = TailcatShapes.Control,
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .height(46.dp)
     ) {
         Text("Stop sharing", style = MaterialTheme.typography.titleMedium)
     }
     Text(
         text = "Stopping discards the session keys immediately; this code cannot be reused.",
-        style = MaterialTheme.typography.bodySmall,
+        style = MaterialTheme.typography.labelSmall,
         color = TextMuted,
         modifier = Modifier.padding(horizontal = 2.dp)
     )
@@ -597,7 +748,7 @@ private fun CodeAndSummaryCard(
         Spacer(Modifier.height(12.dp))
 
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val qrSize = minOf(maxWidth - 24.dp, 200.dp).coerceAtLeast(140.dp)
+            val qrSize = minOf(maxWidth - 24.dp, 190.dp).coerceAtLeast(140.dp)
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.fillMaxWidth()
@@ -647,7 +798,7 @@ private fun CodeAndSummaryCard(
         }
 
         Spacer(Modifier.height(12.dp))
-        HorizontalDivider(color = BorderSubtle, thickness = 1.dp)
+        HorizontalDivider(color = BorderSubtle, thickness = 0.5.dp)
         Spacer(Modifier.height(10.dp))
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -752,28 +903,8 @@ private fun EndedContent(message: String, onDone: () -> Unit) {
         onClick = onDone,
         colors = TailcatButtons.filled(),
         shape = TailcatShapes.Control,
-        modifier = Modifier.fillMaxWidth().height(48.dp)
+        modifier = Modifier.fillMaxWidth().height(46.dp)
     ) { Text("Close") }
-}
-
-/** Wraps duration chips naturally so labels never truncate on narrow screens or large fonts. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun DurationChoices(duration: ShareDuration, onDuration: (ShareDuration) -> Unit) {
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        ShareDuration.entries.forEach { option ->
-            FilterChip(
-                selected = option == duration,
-                onClick = { onDuration(option) },
-                colors = TailcatButtons.filterChipColors(),
-                label = { FieldLabel(option.label) }
-            )
-        }
-    }
 }
 
 @Composable

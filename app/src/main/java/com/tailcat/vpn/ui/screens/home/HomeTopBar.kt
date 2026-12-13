@@ -21,8 +21,10 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SignalWifiOff
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,6 +46,7 @@ import com.tailcat.vpn.ui.theme.MintSurface
 import com.tailcat.vpn.ui.theme.RedDegraded
 import com.tailcat.vpn.ui.theme.TailcatShapes
 import com.tailcat.vpn.ui.theme.TextPrimary
+import com.tailcat.vpn.ui.theme.TextSecondary
 import com.tailcat.vpn.ui.theme.WarningBorder
 import com.tailcat.vpn.ui.theme.WarningSurface
 import com.tailcat.vpn.ui.theme.YellowWarning
@@ -61,20 +64,21 @@ fun HomeTopBar(
     onSelectProfile: (GatewayProfile) -> Unit,
     onDeleteProfile: (GatewayProfile) -> Unit,
     onAddProfile: () -> Unit,
+    onNavigateToSpeedTest: () -> Unit,
     onNavigateToShare: () -> Unit
 ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.statusBars)
-            .padding(top = 6.dp)
+            .padding(top = 4.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp)
+                .padding(start = 16.dp, end = 10.dp, top = 6.dp, bottom = 6.dp)
         ) {
             Text(
                 text = "OpenTailcat",
@@ -93,6 +97,17 @@ fun HomeTopBar(
                     onSelectProfile = onSelectProfile,
                     onDeleteProfile = onDeleteProfile,
                     onAddProfile = onAddProfile
+                )
+            }
+            IconButton(
+                onClick = onNavigateToSpeedTest,
+                modifier = Modifier.size(36.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Speed,
+                    contentDescription = "Network benchmark",
+                    tint = TextSecondary,
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }

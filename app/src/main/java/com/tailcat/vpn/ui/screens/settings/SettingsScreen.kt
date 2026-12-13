@@ -1,13 +1,13 @@
 package com.tailcat.vpn.ui.screens.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +49,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tailcat.vpn.BuildConfig
 import com.tailcat.vpn.TailcatApplication
 import com.tailcat.vpn.core.geo.CountryInfo
+import com.tailcat.vpn.ui.theme.BorderSubtle
 import com.tailcat.vpn.ui.theme.SurfaceElevated
 import com.tailcat.vpn.ui.theme.TailcatText
 import com.tailcat.vpn.ui.theme.TextMuted
@@ -65,7 +67,7 @@ enum class SettingsSubScreen { APPS, COUNTRIES }
 fun SettingsScreen(
     activeSubScreen: SettingsSubScreen? = null,
     onSubScreenChange: (SettingsSubScreen?) -> Unit = {},
-    onNavigateToSpeedTest: () -> Unit = {}
+    @Suppress("UNUSED_PARAMETER") onNavigateToSpeedTest: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val app = remember { TailcatApplication.instance }
@@ -91,7 +93,6 @@ fun SettingsScreen(
     var blockedCountries by remember { mutableStateOf(store.blockedCountries) }
     var countryQuery by rememberSaveable { mutableStateOf("") }
 
-    // Country delegation data is a few MB; read it only when the Country filter opens.
     var countryLoad by remember { mutableStateOf<Result<List<CountryInfo>>?>(null) }
     LaunchedEffect(activeSubScreen) {
         if (activeSubScreen == SettingsSubScreen.COUNTRIES && countryLoad == null) {
@@ -99,7 +100,6 @@ fun SettingsScreen(
         }
     }
 
-    // Load installed packages once the user opens the Apps exclusion screen.
     val installedApps by produceState<List<AppInfoItem>?>(initialValue = null, context, activeSubScreen) {
         if (activeSubScreen == SettingsSubScreen.APPS && value == null) {
             value = withContext(Dispatchers.IO) { loadInstalledApps(context) }
@@ -114,7 +114,7 @@ fun SettingsScreen(
                 Snackbar(
                     containerColor = SurfaceElevated,
                     contentColor = TextPrimary,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(10.dp),
                     modifier = Modifier.padding(16.dp)
                 ) {
                     Text(data.visuals.message, fontSize = 13.sp)
@@ -141,24 +141,30 @@ fun SettingsScreen(
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
                 )
             } else {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .windowInsetsPadding(WindowInsets.statusBars)
-                        .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 10.dp)
                 ) {
-                    Text(
-                        text = "Settings",
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = TextPrimary
-                    )
-                    Text(
-                        text = "v${BuildConfig.VERSION_NAME}",
-                        style = TailcatText.MonoSmall,
-                        color = TextMuted
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 10.dp)
+                    ) {
+                        Text(
+                            text = "Settings",
+                            style = MaterialTheme.typography.headlineLarge,
+                            color = TextPrimary
+                        )
+                        Text(
+                            text = "v${BuildConfig.VERSION_NAME}",
+                            style = TailcatText.MonoSmall,
+                            color = TextMuted
+                        )
+                    }
+                    HorizontalDivider(color = BorderSubtle, thickness = 0.5.dp)
                 }
             }
         }
@@ -203,16 +209,19 @@ fun SettingsScreen(
                 )
             }
 
-            null -> Column(
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+            null -> BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
                     .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 6.dp)
             ) {
-                SettingsGroup("Connection") {
+                val useFlexFooter = maxHeight >= 590.dp
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    SettingsSectionLabel("Network")
                     ActiveProfileDnsCard(app)
                     SettingsRowDivider()
                     ProfileDefaultsCard(
@@ -223,10 +232,6 @@ fun SettingsScreen(
                         onDnsTextChange = { dnsText = it }
                     )
                     SettingsRowDivider()
-                    AlwaysOnCard()
-                }
-
-                SettingsGroup("Traffic policy") {
                     val excludedCount = excludedApps.size
                     SettingsNavRow(
                         title = "Split tunnel apps",
@@ -243,16 +248,10 @@ fun SettingsScreen(
                         value = if (blockedCount > 0) "$blockedCount blocked" else "Off",
                         onClick = { onSubScreenChange(SettingsSubScreen.COUNTRIES) }
                     )
-                }
-
-                SettingsGroup("Diagnostics") {
-                    SettingsNavRow(
-                        title = "Network benchmark",
-                        subtitle = "Measure throughput and HTTPS latency",
-                        value = "Speed test",
-                        onClick = onNavigateToSpeedTest
-                    )
                     SettingsRowDivider()
+                    AlwaysOnCard()
+
+                    SettingsSectionLabel("Diagnostics & app")
                     DiagnosticsCard(
                         debugMode = debugMode,
                         onDebugModeChange = { checked ->
@@ -262,17 +261,18 @@ fun SettingsScreen(
                     )
                     SettingsRowDivider()
                     EngineStatusCard(engineAvailability)
-                }
-
-                SettingsGroup("App") {
                     if (BuildConfig.UPDATER_ENABLED && updatesViewModel != null) {
-                        SettingsUpdatesCard(viewModel = updatesViewModel)
                         SettingsRowDivider()
+                        SettingsUpdatesCard(viewModel = updatesViewModel)
                     }
+                    SettingsRowDivider()
                     AboutCard()
-                }
 
-                Spacer(Modifier.height(12.dp))
+                    if (useFlexFooter) {
+                        Spacer(Modifier.weight(1f))
+                    }
+                    SettingsFooter()
+                }
             }
         }
     }

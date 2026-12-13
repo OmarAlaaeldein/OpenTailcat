@@ -9,18 +9,17 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 
-/** Corner radii shared across every surface so the app reads as one system. */
+/** Tight, consistent radii across controls and surfaces. */
 object TailcatShapes {
-    val Card = RoundedCornerShape(16.dp)
-    val Tile = RoundedCornerShape(12.dp)
+    val Card = RoundedCornerShape(12.dp)
+    val Tile = RoundedCornerShape(10.dp)
     val Chip = RoundedCornerShape(999.dp)
-    val Control = RoundedCornerShape(12.dp)
+    val Control = RoundedCornerShape(10.dp)
 }
 
 /**
- * A flat hairline surface: tonal fill and a 1 dp border drawn in a single
- * cached pass. Does not clip content; clickable surfaces should add
- * `.clip(shape).clickable { }` after it so ripples stay inside the corners.
+ * Flat tonal surface with a crisp hairline border drawn in a single cached pass.
+ * Clickable surfaces should clip after this modifier so ripples stay inside corners.
  */
 fun Modifier.panel(
     shape: Shape = TailcatShapes.Card,

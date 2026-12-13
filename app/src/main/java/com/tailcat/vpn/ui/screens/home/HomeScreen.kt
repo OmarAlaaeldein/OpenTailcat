@@ -9,10 +9,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -173,6 +171,7 @@ fun HomeScreen(
                 onSelectProfile = viewModel::selectProfile,
                 onDeleteProfile = { pendingDelete = it },
                 onAddProfile = { showAddDialog = true },
+                onNavigateToSpeedTest = onNavigateToSpeedTest,
                 onNavigateToShare = onNavigateToShare
             )
         }
@@ -186,12 +185,15 @@ fun HomeScreen(
                 availableHeight = maxHeight,
                 availableWidth = (maxWidth - 32.dp).coerceAtLeast(0.dp)
             )
-            Column(
-                modifier = Modifier
+            val compactScroll = maxHeight < 430.dp
+            val containerModifier = if (compactScroll) {
+                Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 6.dp)
-            ) {
+            } else {
+                Modifier.fillMaxSize()
+            }
+            Column(modifier = containerModifier) {
                 ConnectionOverview(
                     tunnelState = tunnelState,
                     metrics = metrics,
@@ -204,14 +206,14 @@ fun HomeScreen(
                     excludedAppsCount = effectiveExcludedCount,
                     blockedCountriesCount = effectiveBlockedCount,
                     ringSize = ringSize,
+                    fillViewport = !compactScroll,
                     onToggleVpn = onToggleClicked,
                     onRefreshIp = viewModel::refreshIp,
                     onOpenDnsSettings = onNavigateToSettings,
                     onOpenApps = onNavigateToApps,
                     onOpenCountries = onNavigateToCountries,
-                    onOpenSpeedTest = onNavigateToSpeedTest
+                    modifier = if (!compactScroll) Modifier.fillMaxSize() else Modifier
                 )
-                Spacer(modifier = Modifier.height(12.dp))
             }
         }
     }

@@ -2,35 +2,33 @@ package com.tailcat.vpn.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Neutral dark slate backdrop and surfaces. Never use BgDark for text or icons.
-val BgTop = Color(0xFF0C1016)
-val BgBottom = Color(0xFF0A0D12)
-val BgDark = Color(0xFF0B0F14)
+// Neutral charcoal surfaces — no blue-tinted slate or decorative glow. Never use BgDark for text.
+val BgDark = Color(0xFF0E0E10)
+val BgTop = BgDark
+val BgBottom = BgDark
 
-val SurfaceDark = Color(0xFF121820)
-val SurfaceElevated = Color(0xFF1A222B)
-val SurfaceBar = Color(0xFF0E1319)
-val BorderSubtle = Color(0xFF24303D)
+val SurfaceDark = Color(0xFF161619)
+val SurfaceElevated = Color(0xFF202024)
+val SurfaceBar = Color(0xFF121215)
+val BorderSubtle = Color(0xFF28282E)
 
-// Single primary accent: calm mint.
-// AccentMint is for text, indicators, proven route hops, outlines, and focus.
-// AccentFill is darker so TextPrimary stays >= 4.5:1 on filled controls while
-// AccentFill stays >= 3.0:1 against every dark surface (ThemeContrastTest).
-val AccentMint = Color(0xFF4AD295)
-val AccentFill = Color(0xFF167C60)
-val MintSurface = Color(0xFF10231D)
-val MintBorder = Color(0xFF1F4D3D)
+// Restrained emerald accent for verified active state and primary filled actions.
+// AccentFill clears >= 4.5:1 with TextPrimary and >= 3.0:1 against SurfaceElevated (ThemeContrastTest).
+val AccentMint = Color(0xFF3DD68C)
+val AccentFill = Color(0xFF1A7D4D)
+val MintSurface = Color(0xFF13221B)
+val MintBorder = Color(0xFF224534)
 
-// Semantic status tokens (used only for real status, warnings, and errors).
+// Semantic status tokens (used only for real state, warnings, and errors).
 val EmeraldConnected = AccentMint
-val YellowWarning = Color(0xFFE8B44B)
-val WarningSurface = Color(0xFF211B11)
-val WarningBorder = Color(0xFF4D3B18)
-val RedDegraded = Color(0xFFF07171)
-val ErrorSurface = Color(0xFF231416)
-val ErrorBorder = Color(0xFF54292D)
+val YellowWarning = Color(0xFFE5B349)
+val WarningSurface = Color(0xFF211C12)
+val WarningBorder = Color(0xFF47391A)
+val RedDegraded = Color(0xFFEF6C6C)
+val ErrorSurface = Color(0xFF231516)
+val ErrorBorder = Color(0xFF4F282B)
 
-// Light text tokens. Every foreground on every surface meets WCAG AA (>= 4.5:1).
-val TextPrimary = Color(0xFFF2F6FA)
-val TextSecondary = Color(0xFFAAB6C4)
-val TextMuted = Color(0xFF8795A6)
+// Light neutral text tokens; every pair clears WCAG AA (>= 4.5:1) on every surface.
+val TextPrimary = Color(0xFFF4F4F6)
+val TextSecondary = Color(0xFFA1A1AC)
+val TextMuted = Color(0xFF8C8C98)

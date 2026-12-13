@@ -13,43 +13,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tailcat.vpn.BuildConfig
 import com.tailcat.vpn.ui.theme.TextMuted
-import com.tailcat.vpn.ui.theme.TextPrimary
 import com.tailcat.vpn.ui.theme.TextSecondary
 
 @Composable
 internal fun AboutCard() {
     var showLicenses by remember { mutableStateOf(false) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 14.dp, vertical = 12.dp)
-    ) {
-        Text(
-            text = "OpenTailcat · v${BuildConfig.VERSION_NAME}",
-            style = MaterialTheme.typography.bodyMedium.copy(
-                color = TextPrimary,
-                fontWeight = FontWeight.Medium
-            )
-        )
-        Spacer(Modifier.height(2.dp))
-        Text(
-            text = "Copyright © 2026 Omar Alaaeldein",
-            style = MaterialTheme.typography.bodySmall,
-            color = TextSecondary
-        )
-        Spacer(Modifier.height(2.dp))
-        Text(
-            text = "Apache License 2.0 · Gateway tokens are encrypted on this device.",
-            style = MaterialTheme.typography.bodySmall,
-            color = TextMuted
-        )
-    }
-    SettingsRowDivider()
     SettingsNavRow(
         title = "Open-source licenses",
         subtitle = "Go and Android third-party notices",
@@ -58,5 +30,26 @@ internal fun AboutCard() {
 
     if (showLicenses) {
         LicensesDialog(onDismiss = { showLicenses = false })
+    }
+}
+
+@Composable
+internal fun SettingsFooter(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+    ) {
+        Text(
+            text = "OpenTailcat ${BuildConfig.VERSION_NAME} · Copyright © 2026 Omar Alaaeldein",
+            style = MaterialTheme.typography.labelSmall,
+            color = TextSecondary
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = "Apache License 2.0 · Gateway tokens are encrypted on this device.",
+            style = MaterialTheme.typography.labelSmall,
+            color = TextMuted
+        )
     }
 }

@@ -83,8 +83,8 @@ fun ProfileSelector(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .widthIn(max = 210.dp)
-            .panel(TailcatShapes.Chip, fill = SurfaceDark)
-            .clip(TailcatShapes.Chip)
+            .panel(TailcatShapes.Tile, fill = SurfaceDark)
+            .clip(TailcatShapes.Tile)
             .semantics {
                 contentDescription = if (activeProfile != null) {
                     "Profile, ${activeProfile.name}, Select"
@@ -95,7 +95,7 @@ fun ProfileSelector(
             .clickable(role = Role.Button) {
                 if (profiles.isEmpty()) onAddProfile() else showSheet = true
             }
-            .padding(start = 12.dp, end = 8.dp, top = 7.dp, bottom = 7.dp)
+            .padding(start = 10.dp, end = 6.dp, top = 6.dp, bottom = 6.dp)
     ) {
         Text(
             text = pillLabel,
