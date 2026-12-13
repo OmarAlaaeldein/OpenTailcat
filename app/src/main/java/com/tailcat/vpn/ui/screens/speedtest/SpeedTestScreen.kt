@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -66,6 +67,7 @@ import com.tailcat.vpn.core.speedtest.FindingSeverity
 import com.tailcat.vpn.core.speedtest.SpeedTestReport
 import com.tailcat.vpn.core.speedtest.SpeedTestStage
 import com.tailcat.vpn.core.speedtest.formatSpeedMbps
+import com.tailcat.vpn.ui.screens.home.components.powerRingSize
 import com.tailcat.vpn.ui.screens.speedtest.components.SpeedometerGauge
 import com.tailcat.vpn.ui.theme.AccentMint
 import com.tailcat.vpn.ui.theme.BorderSubtle
@@ -80,6 +82,17 @@ import com.tailcat.vpn.ui.theme.TextPrimary
 import com.tailcat.vpn.ui.theme.TextSecondary
 import com.tailcat.vpn.ui.theme.YellowWarning
 import kotlinx.coroutines.launch
+
+/**
+ * Matches [powerRingSize] on the Connect tab by compensating for the 42 dp
+ * height difference between Home (52 dp header + 54.5 dp bottom bar) and
+ * Network benchmark (64.5 dp TopAppBar, no bottom bar).
+ */
+internal fun speedTestGaugeSize(availableHeight: Dp, availableWidth: Dp): Dp =
+    powerRingSize(
+        availableHeight = (availableHeight - 42.dp).coerceAtLeast(0.dp),
+        availableWidth = availableWidth
+    )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -178,6 +191,10 @@ fun SpeedTestScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
+            val gaugeSize = speedTestGaugeSize(
+                availableHeight = maxHeight,
+                availableWidth = (maxWidth - 32.dp).coerceAtLeast(0.dp)
+            )
             val useFlexLayout = !hasFindings && maxHeight >= 480.dp
             val scrollModifier = if (useFlexLayout) {
                 Modifier.fillMaxSize()
@@ -221,7 +238,8 @@ fun SpeedTestScreen(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         SpeedometerGauge(
                             currentSpeedMbps = testState.currentSpeedGauge,
-                            stage = testState.stage
+                            stage = testState.stage,
+                            gaugeSize = gaugeSize
                         )
                         Spacer(modifier = Modifier.height(10.dp))
                         if (isTesting) {

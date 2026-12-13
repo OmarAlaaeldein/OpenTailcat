@@ -2,6 +2,7 @@ package com.tailcat.vpn.ui.screens.home
 
 import androidx.compose.ui.unit.dp
 import com.tailcat.vpn.ui.screens.home.components.powerRingSize
+import com.tailcat.vpn.ui.screens.speedtest.speedTestGaugeSize
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -20,9 +21,18 @@ class PowerRingSizeTest {
     }
 
     @Test
+    fun speedTestGaugeMatchesConnectRingSizeAcrossAspectRatios() {
+        // SpeedTestScreen lacks the bottom bar (+42 dp taller content area than HomeScreen).
+        assertEquals(powerRingSize(760.dp, 380.dp), speedTestGaugeSize(802.dp, 380.dp))
+        assertEquals(powerRingSize(622.dp, 328.dp), speedTestGaugeSize(664.dp, 328.dp))
+        assertEquals(powerRingSize(486.dp, 328.dp), speedTestGaugeSize(528.dp, 328.dp))
+    }
+
+    @Test
     fun aWindowNarrowerThanTheFloorDoesNotThrow() {
         assertEquals(120.dp, powerRingSize(700.dp, 120.dp))
         assertEquals(120.dp, powerRingSize((-50).dp, 120.dp))
         assertEquals(0.dp, powerRingSize(700.dp, 0.dp))
+        assertEquals(0.dp, speedTestGaugeSize(700.dp, 0.dp))
     }
 }
