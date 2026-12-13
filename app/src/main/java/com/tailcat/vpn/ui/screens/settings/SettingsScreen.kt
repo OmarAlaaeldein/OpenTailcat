@@ -1,56 +1,72 @@
 package com.tailcat.vpn.ui.screens.settings
 
-import com.tailcat.vpn.BuildConfig
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.tailcat.vpn.BuildConfig
 import com.tailcat.vpn.TailcatApplication
 import com.tailcat.vpn.core.geo.CountryInfo
-import com.tailcat.vpn.ui.theme.AccentCyan
-import com.tailcat.vpn.ui.theme.BgDark
-import com.tailcat.vpn.ui.theme.SurfaceDark
+import com.tailcat.vpn.ui.theme.SurfaceElevated
+import com.tailcat.vpn.ui.theme.TailcatText
+import com.tailcat.vpn.ui.theme.TextMuted
 import com.tailcat.vpn.ui.theme.TextPrimary
+import com.tailcat.vpn.ui.theme.TextSecondary
+import com.tailcat.vpn.ui.theme.YellowWarning
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private const val COUNTRIES_TAB = 2
+enum class SettingsSubScreen { APPS, COUNTRIES }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(onNavigateBack: () -> Unit = {}) {
+fun SettingsScreen(
+    activeSubScreen: SettingsSubScreen? = null,
+    onSubScreenChange: (SettingsSubScreen?) -> Unit = {},
+    onNavigateToSpeedTest: () -> Unit = {}
+) {
     val context = LocalContext.current
     val app = remember { TailcatApplication.instance }
     val store = app.preferencesStore
@@ -67,7 +83,6 @@ fun SettingsScreen(onNavigateBack: () -> Unit = {}) {
         }
     }
 
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var mtuText by rememberSaveable { mutableStateOf(store.defaultMtu.toString()) }
     var dnsText by rememberSaveable { mutableStateOf(store.defaultDns) }
     var excludedApps by remember { mutableStateOf(store.splitTunnelExcludedApps) }
@@ -76,102 +91,104 @@ fun SettingsScreen(onNavigateBack: () -> Unit = {}) {
     var blockedCountries by remember { mutableStateOf(store.blockedCountries) }
     var countryQuery by rememberSaveable { mutableStateOf("") }
 
-    // The country data is a few MB; read it only once the Countries tab opens.
+    // Country delegation data is a few MB; read it only when the Country filter opens.
     var countryLoad by remember { mutableStateOf<Result<List<CountryInfo>>?>(null) }
-    LaunchedEffect(selectedTab) {
-        if (selectedTab == COUNTRIES_TAB && countryLoad == null) {
+    LaunchedEffect(activeSubScreen) {
+        if (activeSubScreen == SettingsSubScreen.COUNTRIES && countryLoad == null) {
             countryLoad = withContext(Dispatchers.IO) { runCatching { app.countryRanges.countries() } }
         }
     }
 
-    // Every package installed for this user, not only apps with a launcher
-    // icon; headless/background apps must be selectable for exclusions.
-    val installedApps by produceState<List<AppInfoItem>?>(initialValue = null, context) {
-        value = withContext(Dispatchers.IO) {
-            loadInstalledApps(context)
+    // Load installed packages once the user opens the Apps exclusion screen.
+    val installedApps by produceState<List<AppInfoItem>?>(initialValue = null, context, activeSubScreen) {
+        if (activeSubScreen == SettingsSubScreen.APPS && value == null) {
+            value = withContext(Dispatchers.IO) { loadInstalledApps(context) }
         }
     }
 
     Scaffold(
         containerColor = Color.Transparent,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        snackbarHost = {
+            SnackbarHost(snackbarHostState) { data ->
+                Snackbar(
+                    containerColor = SurfaceElevated,
+                    contentColor = TextPrimary,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.padding(16.dp)
+                ) {
+                    Text(data.visuals.message, fontSize = 13.sp)
+                }
+            }
+        },
         topBar = {
-            TopAppBar(
-                title = { Text("Settings", color = TextPrimary) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = TextPrimary)
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
-            )
+            if (activeSubScreen != null) {
+                TopAppBar(
+                    title = {
+                        Text(
+                            text = when (activeSubScreen) {
+                                SettingsSubScreen.APPS -> "Split tunnel apps"
+                                SettingsSubScreen.COUNTRIES -> "Country filter"
+                            },
+                            color = TextPrimary
+                        )
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = { onSubScreenChange(null) }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = TextPrimary)
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+                )
+            } else {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .windowInsetsPadding(WindowInsets.statusBars)
+                        .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 10.dp)
+                ) {
+                    Text(
+                        text = "Settings",
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = TextPrimary
+                    )
+                    Text(
+                        text = "v${BuildConfig.VERSION_NAME}",
+                        style = TailcatText.MonoSmall,
+                        color = TextMuted
+                    )
+                }
+            }
         }
     ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            TabRow(
-                selectedTabIndex = selectedTab,
-                containerColor = SurfaceDark,
-                contentColor = AccentCyan
+        when (activeSubScreen) {
+            SettingsSubScreen.APPS -> Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .windowInsetsPadding(WindowInsets.navigationBars)
             ) {
-                Tab(
-                    selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
-                    text = { Text("Connection") }
-                )
-                Tab(
-                    selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
-                    text = { Text("Apps (${excludedApps.size})") }
-                )
-                Tab(
-                    selected = selectedTab == COUNTRIES_TAB,
-                    onClick = { selectedTab = COUNTRIES_TAB },
-                    text = { Text("Countries (${blockedCountries.size})") }
+                AppExclusionsTab(
+                    app = app,
+                    installedApps = installedApps,
+                    appQuery = appQuery,
+                    onAppQueryChange = { appQuery = it },
+                    excludedApps = excludedApps,
+                    onExcludedAppsChange = { updated ->
+                        excludedApps = updated
+                        store.splitTunnelExcludedApps = updated
+                    }
                 )
             }
 
-            if (selectedTab == 0) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .imePadding()
-                        .verticalScroll(rememberScrollState())
-                        .padding(16.dp)
-                ) {
-                    EngineStatusCard(engineAvailability)
-
-                    AlwaysOnCard()
-
-                    DiagnosticsCard(
-                        debugMode = debugMode,
-                        onDebugModeChange = { checked ->
-                            debugMode = checked
-                            store.debugMode = checked
-                        }
-                    )
-
-                    ProfileDefaultsCard(
-                        store = store,
-                        mtuText = mtuText,
-                        onMtuTextChange = { mtuText = it },
-                        dnsText = dnsText,
-                        onDnsTextChange = { dnsText = it }
-                    )
-
-                    ActiveProfileDnsCard(app)
-
-                    if (BuildConfig.UPDATER_ENABLED && updatesViewModel != null) {
-                        SettingsUpdatesCard(viewModel = updatesViewModel)
-                    }
-
-                    AboutCard()
-                }
-            } else if (selectedTab == COUNTRIES_TAB) {
+            SettingsSubScreen.COUNTRIES -> Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .windowInsetsPadding(WindowInsets.navigationBars)
+            ) {
                 CountryBlockTab(
                     app = app,
                     countries = countryLoad?.getOrNull(),
@@ -184,18 +201,78 @@ fun SettingsScreen(onNavigateBack: () -> Unit = {}) {
                         store.blockedCountries = updated
                     }
                 )
-            } else {
-                AppExclusionsTab(
-                    app = app,
-                    installedApps = installedApps,
-                    appQuery = appQuery,
-                    onAppQueryChange = { appQuery = it },
-                    excludedApps = excludedApps,
-                    onExcludedAppsChange = { updated ->
-                        excludedApps = updated
-                        store.splitTunnelExcludedApps = updated
+            }
+
+            null -> Column(
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 6.dp)
+            ) {
+                SettingsGroup("Connection") {
+                    ActiveProfileDnsCard(app)
+                    SettingsRowDivider()
+                    ProfileDefaultsCard(
+                        store = store,
+                        mtuText = mtuText,
+                        onMtuTextChange = { mtuText = it },
+                        dnsText = dnsText,
+                        onDnsTextChange = { dnsText = it }
+                    )
+                    SettingsRowDivider()
+                    AlwaysOnCard()
+                }
+
+                SettingsGroup("Traffic policy") {
+                    val excludedCount = excludedApps.size
+                    SettingsNavRow(
+                        title = "Split tunnel apps",
+                        subtitle = "Selected apps bypass the VPN directly",
+                        value = if (excludedCount == 1) "1 app" else "$excludedCount apps",
+                        valueColor = if (excludedCount > 0) YellowWarning else TextSecondary,
+                        onClick = { onSubScreenChange(SettingsSubScreen.APPS) }
+                    )
+                    SettingsRowDivider()
+                    val blockedCount = blockedCountries.size
+                    SettingsNavRow(
+                        title = "Country filter",
+                        subtitle = "Refuse traffic to offline RIR ranges",
+                        value = if (blockedCount > 0) "$blockedCount blocked" else "Off",
+                        onClick = { onSubScreenChange(SettingsSubScreen.COUNTRIES) }
+                    )
+                }
+
+                SettingsGroup("Diagnostics") {
+                    SettingsNavRow(
+                        title = "Network benchmark",
+                        subtitle = "Measure throughput and HTTPS latency",
+                        value = "Speed test",
+                        onClick = onNavigateToSpeedTest
+                    )
+                    SettingsRowDivider()
+                    DiagnosticsCard(
+                        debugMode = debugMode,
+                        onDebugModeChange = { checked ->
+                            debugMode = checked
+                            store.debugMode = checked
+                        }
+                    )
+                    SettingsRowDivider()
+                    EngineStatusCard(engineAvailability)
+                }
+
+                SettingsGroup("App") {
+                    if (BuildConfig.UPDATER_ENABLED && updatesViewModel != null) {
+                        SettingsUpdatesCard(viewModel = updatesViewModel)
+                        SettingsRowDivider()
                     }
-                )
+                    AboutCard()
+                }
+
+                Spacer(Modifier.height(12.dp))
             }
         }
     }

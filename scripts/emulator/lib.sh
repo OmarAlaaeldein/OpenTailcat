@@ -38,10 +38,28 @@ tap_node() {
   adb shell input tap $(( (x1 + x2) / 2 )) "$y"
 }
 
-# tunnel_state prints the status label on the home screen (CONNECTED,
-# RECONNECTING..., DEGRADED • ..., TAP TO CONNECT, ...), or nothing.
+# tunnel_state prints the normalized status label on the Connect screen
+# (CONNECTED, CONNECTING, DISCONNECTED, RECONNECTING, DEGRADED), or nothing.
 tunnel_state() {
-  ui_nodes | sed -n -E 's/^[^|]*\| ((CONNECTED|CONNECTING|DISCONNECTED|RECONNECTING|DEGRADED|TAP TO CONNECT)[^|]*) \|.*/\1/p' | head -1 || true
+  ui_nodes | python3 -c '
+import re, sys
+for line in sys.stdin:
+    parts = [p.strip() for p in line.split("|")]
+    if len(parts) < 2:
+        continue
+    text = parts[1]
+    low = text.lower()
+    if low == "connected":
+        print("CONNECTED"); break
+    if low.startswith("degraded"):
+        print("DEGRADED"); break
+    if low.startswith("reconnecting"):
+        print("RECONNECTING"); break
+    if low.startswith("connecting") or low.startswith("establishing tunnel"):
+        print("CONNECTING"); break
+    if low in ("not connected", "disconnected", "ready to connect", "tap to connect", "offline"):
+        print("DISCONNECTED"); break
+'
 }
 
 # app_uid prints the Linux uid of the installed app.

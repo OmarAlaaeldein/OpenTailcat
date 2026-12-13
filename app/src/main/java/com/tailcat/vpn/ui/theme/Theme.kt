@@ -1,27 +1,31 @@
 package com.tailcat.vpn.ui.theme
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CheckboxColors
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SelectableChipColors
+import androidx.compose.material3.SwitchColors
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 
 /**
- * Every `on*` role is a light text token. Material's dark scheme puts dark
- * text on its bright primary, and this app used to do the same with [BgDark].
- * [BgDark] is a background only. [AccentCyan] stays the accent for text,
- * outlines, radios and field focus; it is too bright to carry light text, so
- * filled controls use [AccentFill] with [TextPrimary] ([TailcatButtons]).
+ * Every `on*` role is a light text token. [BgDark] is background-only.
+ * [AccentMint] is the single accent for text, indicators, focus, and outlines;
+ * filled controls use [AccentFill] with [TextPrimary] via [TailcatButtons].
  */
 internal val TailcatColorScheme = darkColorScheme(
-    primary = AccentCyan,
-    secondary = EmeraldConnected,
-    tertiary = VioletDerp,
+    primary = AccentMint,
+    secondary = AccentMint,
+    tertiary = TextSecondary,
     background = BgDark,
     surface = SurfaceDark,
     onPrimary = TextPrimary,
@@ -31,33 +35,27 @@ internal val TailcatColorScheme = darkColorScheme(
     onSurface = TextPrimary,
     primaryContainer = AccentFill,
     onPrimaryContainer = TextPrimary,
-    // Selected chips: the same fill as filled buttons, not Material's purple.
     secondaryContainer = AccentFill,
     onSecondaryContainer = TextPrimary,
     tertiaryContainer = SurfaceElevated,
     onTertiaryContainer = TextPrimary,
     surfaceVariant = SurfaceElevated,
     onSurfaceVariant = TextSecondary,
-    // Dialogs and menus draw on these; Material's defaults are purple-tinted.
     surfaceContainerLowest = BgDark,
     surfaceContainerLow = SurfaceDark,
     surfaceContainer = SurfaceDark,
     surfaceContainerHigh = SurfaceElevated,
     surfaceContainerHighest = SurfaceElevated,
-    surfaceTint = AccentCyan,
+    surfaceTint = Color.Transparent,
     outline = BorderSubtle,
     outlineVariant = BorderSubtle,
-    // Material's default snackbar is "inverse": a light bar with dark text.
-    // In this app it stays dark with light text.
     inverseSurface = SurfaceElevated,
     inverseOnSurface = TextPrimary,
-    inversePrimary = AccentCyan,
+    inversePrimary = AccentMint,
     error = RedDegraded,
     onError = TextPrimary,
-    errorContainer = SurfaceElevated,
+    errorContainer = ErrorSurface,
     onErrorContainer = TextPrimary,
-    // Fixed roles keep one tone in both themes. Material's are a light fill
-    // with dark text; here they match the filled-button pair.
     primaryFixed = AccentFill,
     primaryFixedDim = AccentFill,
     onPrimaryFixed = TextPrimary,
@@ -78,15 +76,14 @@ fun TailcatTheme(content: @Composable () -> Unit) {
         colorScheme = TailcatColorScheme,
         typography = Typography
     ) {
-        // MaterialTheme does not set the content color; only Surface does, and
-        // this app draws on transparent Scaffolds and Modifier.panel(). Without
-        // this, text with no explicit color resolves to Color.Black.
+        // MaterialTheme does not set LocalContentColor; transparent Scaffolds and
+        // Modifier.panel() inherit this light default instead of Color.Black.
         CompositionLocalProvider(LocalContentColor provides TextPrimary, content = content)
     }
 }
 
 object TailcatButtons {
-    /** The one filled-button style: light text on [AccentFill]. */
+    /** Primary filled button: light text on deep mint [AccentFill]. */
     @Composable
     fun filled(): ButtonColors = ButtonDefaults.buttonColors(
         containerColor = AccentFill,
@@ -95,10 +92,25 @@ object TailcatButtons {
         disabledContentColor = TextMuted
     )
 
-    /**
-     * Checked box is [AccentFill] with a [TextPrimary] mark. Material draws
-     * the mark with onPrimary on primary, and [AccentCyan] cannot carry light text.
-     */
+    /** Calm secondary outlined button on dark surfaces. */
+    @Composable
+    fun outlined(): ButtonColors = ButtonDefaults.outlinedButtonColors(
+        contentColor = TextPrimary,
+        disabledContentColor = TextMuted
+    )
+
+    fun outlinedBorder(color: Color = BorderSubtle): BorderStroke = BorderStroke(1.dp, color)
+
+    /** Destructive or stop outlined button. */
+    @Composable
+    fun dangerOutlined(): ButtonColors = ButtonDefaults.outlinedButtonColors(
+        contentColor = RedDegraded,
+        disabledContentColor = TextMuted
+    )
+
+    fun dangerBorder(): BorderStroke = BorderStroke(1.dp, ErrorBorder)
+
+    /** Checked box uses [AccentFill] with a [TextPrimary] checkmark. */
     @Composable
     fun checkbox(uncheckedColor: Color = BorderSubtle): CheckboxColors =
         CheckboxDefaults.colors(
@@ -108,4 +120,31 @@ object TailcatButtons {
             disabledCheckedColor = SurfaceElevated,
             disabledUncheckedColor = uncheckedColor
         )
+
+    /** Material3 switch using [AccentFill] track and [TextPrimary] thumb when on. */
+    @Composable
+    fun switchColors(): SwitchColors = SwitchDefaults.colors(
+        checkedThumbColor = TextPrimary,
+        checkedTrackColor = AccentFill,
+        checkedBorderColor = AccentFill,
+        uncheckedThumbColor = TextSecondary,
+        uncheckedTrackColor = SurfaceElevated,
+        uncheckedBorderColor = BorderSubtle,
+        disabledCheckedThumbColor = TextMuted,
+        disabledCheckedTrackColor = SurfaceElevated,
+        disabledUncheckedThumbColor = TextMuted,
+        disabledUncheckedTrackColor = SurfaceDark,
+        disabledUncheckedBorderColor = BorderSubtle
+    )
+
+    /** Filter chip colors keeping light text on [AccentFill] when selected. */
+    @Composable
+    fun filterChipColors(): SelectableChipColors = FilterChipDefaults.filterChipColors(
+        containerColor = SurfaceElevated,
+        labelColor = TextSecondary,
+        selectedContainerColor = AccentFill,
+        selectedLabelColor = TextPrimary,
+        disabledContainerColor = SurfaceDark,
+        disabledLabelColor = TextMuted
+    )
 }

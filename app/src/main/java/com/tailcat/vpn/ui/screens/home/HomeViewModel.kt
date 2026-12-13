@@ -10,10 +10,12 @@ import com.tailcat.vpn.core.model.NetworkMetrics
 import com.tailcat.vpn.core.model.TunnelState
 import com.tailcat.vpn.service.ExitNodeUiState
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -33,6 +35,15 @@ class HomeViewModel : ViewModel() {
     val activeNetworkType: StateFlow<NetworkType> = networkMonitor.activeNetworkType
     val lastError = tunnelController.lastError
     val engineAvailability = tunnelController.engineAvailability
+    val alwaysOnStatus = tunnelController.alwaysOnStatus
+    val appliedExclusions = tunnelController.appliedExclusions
+    val appliedBlockedCountries = tunnelController.appliedBlockedCountries
+
+    private val _configuredExcludedAppsCount = MutableStateFlow(app.preferencesStore.splitTunnelExcludedApps.size)
+    val configuredExcludedAppsCount: StateFlow<Int> = _configuredExcludedAppsCount.asStateFlow()
+
+    private val _configuredBlockedCountriesCount = MutableStateFlow(app.preferencesStore.blockedCountries.size)
+    val configuredBlockedCountriesCount: StateFlow<Int> = _configuredBlockedCountriesCount.asStateFlow()
 
     /** True while this phone is serving as an exit gateway (the opposite role). */
     val isSharing: StateFlow<Boolean> = app.exitNodeController.state
@@ -48,6 +59,12 @@ class HomeViewModel : ViewModel() {
                 _uiEvent.emit(message)
             }
         }
+    }
+
+    /** Refreshes policy counts after returning from Settings sub-screens. */
+    fun refreshPolicySummary() {
+        _configuredExcludedAppsCount.value = app.preferencesStore.splitTunnelExcludedApps.size
+        _configuredBlockedCountriesCount.value = app.preferencesStore.blockedCountries.size
     }
 
     fun refreshIp() {
@@ -135,15 +152,6 @@ class HomeViewModel : ViewModel() {
                 showMessage("Gateway updated. Disconnect and reconnect to use the new token.")
             }
         }
-    }
-
-    fun updateActiveProfileDns(
-        customDns: String,
-        dnsPolicy: DnsPolicy
-    ): Result<GatewayProfile> {
-        val profile = activeProfile.value
-            ?: return Result.failure(IllegalArgumentException("No gateway profile is selected."))
-        return profileRepository.updateProfileDns(profile.id, customDns, dnsPolicy)
     }
 
     fun deleteProfile(id: String) {

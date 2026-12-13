@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.tailcat.vpn.TailcatApplication
 import com.tailcat.vpn.core.model.TunnelState
 import com.tailcat.vpn.service.SplitTunnelExclusions
-import com.tailcat.vpn.ui.theme.AccentCyan
+import com.tailcat.vpn.ui.theme.AccentMint
 import com.tailcat.vpn.ui.theme.TailcatButtons
 import com.tailcat.vpn.ui.theme.TailcatShapes
 import com.tailcat.vpn.ui.theme.panel
@@ -182,7 +182,7 @@ internal fun AppExclusionsTab(
                         )
                         .padding(horizontal = 14.dp, vertical = 12.dp)
                 ) {
-                    Icon(Icons.Default.Apps, null, tint = AccentCyan, modifier = Modifier.size(22.dp))
+                    Icon(Icons.Default.Apps, null, tint = AccentMint, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(item.appName, style = MaterialTheme.typography.bodyLarge)

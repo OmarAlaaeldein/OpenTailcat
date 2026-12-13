@@ -74,7 +74,7 @@ import com.tailcat.vpn.core.model.GatewayProfile
 import com.tailcat.vpn.core.qr.QrImageImporter
 import com.tailcat.vpn.core.token.TokenParser
 import com.tailcat.vpn.core.token.TokenValidationState
-import com.tailcat.vpn.ui.theme.AccentCyan
+import com.tailcat.vpn.ui.theme.AccentMint
 import com.tailcat.vpn.ui.theme.TailcatButtons
 import com.tailcat.vpn.ui.theme.BorderSubtle
 import com.tailcat.vpn.ui.theme.EmeraldConnected
@@ -317,7 +317,7 @@ fun AddProfileDialog(
                                 selected = dnsPolicy == policy,
                                 onClick = null,
                                 colors = RadioButtonDefaults.colors(
-                                    selectedColor = AccentCyan,
+                                    selectedColor = AccentMint,
                                     unselectedColor = BorderSubtle
                                 )
                             )

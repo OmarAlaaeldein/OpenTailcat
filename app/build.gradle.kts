@@ -52,8 +52,8 @@ android {
         applicationId = "com.tailcat.vpn"
         minSdk = 26
         targetSdk = 35
-        versionCode = 57
-        versionName = "1.8.6"
+        versionCode = 58
+        versionName = "1.9.0"
 
         buildConfigField("String", "REPO_SLUG", "\"$repoSlug\"")
 

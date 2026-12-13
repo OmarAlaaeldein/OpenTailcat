@@ -21,11 +21,11 @@ for _ in $(seq 1 10); do
     sleep 2
     continue
   fi
-  if printf '%s\n' "$nodes" | grep -q "TAP TO CONNECT"; then
+  if printf '%s\n' "$nodes" | grep -qiE '\| (Not connected|Ready to connect|TAP TO CONNECT) \|'; then
     ready=disconnected
     break
   fi
-  if printf '%s\n' "$nodes" | grep -Eq '\| (CONNECTED|ESTABLISHING TUNNEL|RECONNECTING)'; then
+  if printf '%s\n' "$nodes" | grep -qiE '\| (Connected|Connecting|Establishing tunnel|Reconnecting)'; then
     ready=active
     break
   fi
@@ -60,7 +60,24 @@ fi
 reported_diagnostic=""
 for _ in $(seq 1 15); do
   nodes=$(ui_nodes || true)
-  state=$(printf '%s\n' "$nodes" | sed -n -E 's/^[^|]*\| ((CONNECTED|CONNECTING|DISCONNECTED|RECONNECTING|DEGRADED|TAP TO CONNECT)[^|]*) \|.*/\1/p' | head -1 || true)
+  state=$(printf '%s\n' "$nodes" | python3 -c '
+import sys
+for line in sys.stdin:
+    parts = [p.strip() for p in line.split("|")]
+    if len(parts) < 2:
+        continue
+    low = parts[1].lower()
+    if low == "connected":
+        print("CONNECTED"); break
+    if low.startswith("degraded"):
+        print("DEGRADED"); break
+    if low.startswith("reconnecting"):
+        print("RECONNECTING"); break
+    if low.startswith("connecting") or low.startswith("establishing tunnel"):
+        print("CONNECTING"); break
+    if low in ("not connected", "disconnected", "ready to connect", "tap to connect", "offline"):
+        print("DISCONNECTED"); break
+' || true)
   diagnostic=""
   if printf '%s\n' "$nodes" | grep -qi 'no validated internet connection\|no internet connection\|OFFLINE.*NO INTERNET'; then
     diagnostic="no validated internet"

@@ -47,6 +47,8 @@ class ThemeContentColorTest {
         val styles = mapOf(
             "Status" to TailcatText.Status,
             "Eyebrow" to TailcatText.Eyebrow,
+            "Mono" to TailcatText.Mono,
+            "MonoSmall" to TailcatText.MonoSmall,
             "Metric" to TailcatText.Metric,
             "MetricLarge" to TailcatText.MetricLarge,
             "Display" to TailcatText.Display

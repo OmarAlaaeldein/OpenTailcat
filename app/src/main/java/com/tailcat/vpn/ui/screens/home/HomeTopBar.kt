@@ -5,25 +5,24 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SignalWifiOff
-import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,112 +30,85 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.tailcat.vpn.core.model.GatewayProfile
 import com.tailcat.vpn.service.EngineAvailability
-import com.tailcat.vpn.ui.theme.panel
-import com.tailcat.vpn.ui.theme.TailcatShapes
-import com.tailcat.vpn.ui.theme.AccentCyan
+import com.tailcat.vpn.ui.theme.AccentMint
+import com.tailcat.vpn.ui.theme.ErrorBorder
+import com.tailcat.vpn.ui.theme.ErrorSurface
+import com.tailcat.vpn.ui.theme.MintBorder
+import com.tailcat.vpn.ui.theme.MintSurface
 import com.tailcat.vpn.ui.theme.RedDegraded
-import com.tailcat.vpn.ui.theme.TextSecondary
+import com.tailcat.vpn.ui.theme.TailcatShapes
+import com.tailcat.vpn.ui.theme.TextPrimary
+import com.tailcat.vpn.ui.theme.WarningBorder
+import com.tailcat.vpn.ui.theme.WarningSurface
 import com.tailcat.vpn.ui.theme.YellowWarning
+import com.tailcat.vpn.ui.theme.panel
 
-/** Title row with navigation buttons, then the offline, engine, and error banners. */
+/** Minimal top header with brand title, gateway picker pill, and active alerts. */
 @Composable
 fun HomeTopBar(
+    activeProfile: GatewayProfile?,
+    profiles: List<GatewayProfile>,
     isDeviceOffline: Boolean,
+    isSharing: Boolean,
     engineAvailability: EngineAvailability,
     lastError: String?,
-    onNavigateToSpeedTest: () -> Unit,
-    onNavigateToSettings: () -> Unit
+    onSelectProfile: (GatewayProfile) -> Unit,
+    onDeleteProfile: (GatewayProfile) -> Unit,
+    onAddProfile: () -> Unit,
+    onNavigateToShare: () -> Unit
 ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            // Edge-to-edge: keep the title clear of the status bar / cutout.
             .windowInsetsPadding(WindowInsets.statusBars)
-            .padding(top = 8.dp)
+            .padding(top = 6.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 12.dp)
+                .padding(horizontal = 16.dp, vertical = 10.dp)
         ) {
-            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                Text(
-                    text = "OpenTailcat",
-                    style = MaterialTheme.typography.headlineLarge
+            Text(
+                text = "OpenTailcat",
+                style = MaterialTheme.typography.headlineLarge,
+                color = TextPrimary,
+                maxLines = 1,
+                softWrap = false
+            )
+            Box(
+                contentAlignment = Alignment.CenterEnd,
+                modifier = Modifier.weight(1f)
+            ) {
+                ProfileSelector(
+                    activeProfile = activeProfile,
+                    profiles = profiles,
+                    onSelectProfile = onSelectProfile,
+                    onDeleteProfile = onDeleteProfile,
+                    onAddProfile = onAddProfile
                 )
-                Text(
-                    text = "Tailcat gateway client",
-                    style = MaterialTheme.typography.labelMedium
-                )
-            }
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(
-                    onClick = onNavigateToSpeedTest,
-                    modifier = Modifier
-                        .panel(TailcatShapes.Control)
-                        .clip(TailcatShapes.Control)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Speed,
-                        contentDescription = "Speed test",
-                        tint = AccentCyan
-                    )
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                IconButton(
-                    onClick = onNavigateToSettings,
-                    modifier = Modifier
-                        .panel(TailcatShapes.Control)
-                        .clip(TailcatShapes.Control)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Settings,
-                        contentDescription = "Settings",
-                        tint = TextSecondary
-                    )
-                }
             }
         }
 
-        // Offline Alarm Banner
         AnimatedVisibility(
             visible = isDeviceOffline,
             enter = expandVertically() + fadeIn(),
             exit = shrinkVertically() + fadeOut()
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp)
-                    .panel(TailcatShapes.Tile, fill = RedDegraded.copy(alpha = 0.15f), border = RedDegraded.copy(alpha = 0.5f))
-                    .padding(horizontal = 14.dp, vertical = 10.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.SignalWifiOff,
-                        contentDescription = "Offline",
-                        tint = RedDegraded,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Text(
-                        text = "No internet connection. Connect to Wi-Fi or mobile data.",
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            color = RedDegraded,
-                            fontWeight = FontWeight.Medium
-                        )
-                    )
-                }
-            }
+            AlertTile(
+                icon = Icons.Default.SignalWifiOff,
+                message = "No internet connection. Connect to Wi-Fi or mobile data.",
+                tint = RedDegraded,
+                fill = ErrorSurface,
+                border = ErrorBorder
+            )
         }
 
         AnimatedVisibility(
@@ -144,10 +116,12 @@ fun HomeTopBar(
             enter = expandVertically() + fadeIn(),
             exit = shrinkVertically() + fadeOut()
         ) {
-            StatusBanner(
+            AlertTile(
+                icon = Icons.Default.WarningAmber,
                 message = engineAvailability.message,
-                color = YellowWarning,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                tint = YellowWarning,
+                fill = WarningSurface,
+                border = WarningBorder
             )
         }
 
@@ -156,44 +130,94 @@ fun HomeTopBar(
             enter = expandVertically() + fadeIn(),
             exit = shrinkVertically() + fadeOut()
         ) {
-            StatusBanner(
+            AlertTile(
+                icon = Icons.Default.WarningAmber,
                 message = lastError.orEmpty(),
-                color = RedDegraded,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                tint = RedDegraded,
+                fill = ErrorSurface,
+                border = ErrorBorder
             )
+        }
+
+        AnimatedVisibility(
+            visible = isSharing,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut()
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
+                    .panel(TailcatShapes.Tile, fill = MintSurface, border = MintBorder)
+                    .clip(TailcatShapes.Tile)
+                    .clickable(onClick = onNavigateToShare)
+                    .padding(horizontal = 12.dp, vertical = 10.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Share,
+                    contentDescription = null,
+                    tint = AccentMint,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "Exit node is sharing this phone’s connection.",
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        color = TextPrimary,
+                        fontWeight = FontWeight.Medium
+                    ),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "Manage",
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        color = AccentMint,
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun StatusBanner(
+private fun AlertTile(
+    icon: ImageVector,
     message: String,
-    color: Color,
-    modifier: Modifier = Modifier
+    tint: Color,
+    fill: Color,
+    border: Color
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
-            .panel(TailcatShapes.Tile, fill = color.copy(alpha = 0.14f), border = color.copy(alpha = 0.45f))
-            .padding(horizontal = 14.dp, vertical = 10.dp)
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .panel(TailcatShapes.Tile, fill = fill, border = border)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
         Icon(
-            imageVector = Icons.Default.WarningAmber,
+            imageVector = icon,
             contentDescription = null,
-            tint = color,
-            modifier = Modifier.size(18.dp)
+            tint = tint,
+            modifier = Modifier.size(16.dp)
         )
-        Spacer(modifier = Modifier.width(10.dp))
+        Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = message,
-            maxLines = 2,
+            maxLines = 3,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.bodySmall.copy(
-                color = color,
+                color = tint,
                 fontWeight = FontWeight.Medium
-            )
+            ),
+            modifier = Modifier.weight(1f)
         )
     }
 }

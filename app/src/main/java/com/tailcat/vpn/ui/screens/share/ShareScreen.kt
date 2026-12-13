@@ -13,46 +13,48 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.core.content.ContextCompat
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -64,9 +66,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tailcat.vpn.core.exitnode.ExitNodeStats
@@ -81,31 +86,34 @@ import com.tailcat.vpn.service.ExitNodeUiState
 import com.tailcat.vpn.ui.SecureWindowWhile
 import com.tailcat.vpn.ui.screens.home.QrMatrixCanvas
 import com.tailcat.vpn.ui.screens.home.encodeTokenQr
-import com.tailcat.vpn.ui.theme.AccentCyan
-import com.tailcat.vpn.ui.theme.TailcatButtons
+import com.tailcat.vpn.ui.theme.AccentMint
 import com.tailcat.vpn.ui.theme.BorderSubtle
-import com.tailcat.vpn.ui.theme.EmeraldConnected
+import com.tailcat.vpn.ui.theme.ErrorBorder
+import com.tailcat.vpn.ui.theme.ErrorSurface
+import com.tailcat.vpn.ui.theme.MintBorder
+import com.tailcat.vpn.ui.theme.MintSurface
 import com.tailcat.vpn.ui.theme.RedDegraded
+import com.tailcat.vpn.ui.theme.SurfaceDark
+import com.tailcat.vpn.ui.theme.SurfaceElevated
+import com.tailcat.vpn.ui.theme.TailcatButtons
 import com.tailcat.vpn.ui.theme.TailcatShapes
 import com.tailcat.vpn.ui.theme.TailcatText
 import com.tailcat.vpn.ui.theme.TextMuted
 import com.tailcat.vpn.ui.theme.TextPrimary
 import com.tailcat.vpn.ui.theme.TextSecondary
+import com.tailcat.vpn.ui.theme.WarningBorder
+import com.tailcat.vpn.ui.theme.WarningSurface
 import com.tailcat.vpn.ui.theme.YellowWarning
 import com.tailcat.vpn.ui.theme.panel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * Share this phone's connection as an exit gateway. A separate screen on
- * purpose: the home screen is the client (a ring that connects *to* a
- * gateway), and this is the opposite role, so it gets its own state, copy and
- * safety messaging instead of a mode switch on the connect ring.
+ * Share this phone's connection as an exit gateway. Dedicated top-level tab
+ * with its own state, safety notices, and FLAG_SECURE credential handling.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShareScreen(
-    onNavigateBack: () -> Unit,
     viewModel: ShareViewModel = viewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -125,23 +133,66 @@ fun ShareScreen(
     LaunchedEffect(Unit) {
         viewModel.events.collect { snackbar.showSnackbar(it) }
     }
-    // The code on screen is a credential: no screenshots or recents preview
-    // while it is shown.
+    // The invite code on screen is a credential: block screenshots and recents previews.
     SecureWindowWhile(state is ExitNodeUiState.Sharing)
+
+    val now by rememberNowSec()
+    val activeStats = (state as? ExitNodeUiState.Sharing)?.stats
 
     Scaffold(
         containerColor = Color.Transparent,
-        snackbarHost = { SnackbarHost(snackbar) },
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        snackbarHost = {
+            SnackbarHost(snackbar) { data ->
+                Snackbar(
+                    containerColor = SurfaceElevated,
+                    contentColor = TextPrimary,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.padding(16.dp)
+                ) {
+                    Text(data.visuals.message, fontSize = 13.sp)
+                }
+            }
+        },
         topBar = {
-            TopAppBar(
-                title = { Text("Share this phone", color = TextPrimary) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = TextPrimary)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.statusBars)
+                    .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 10.dp)
+            ) {
+                Text(
+                    text = "Share this phone",
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = TextPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                if (activeStats != null) {
+                    Spacer(Modifier.width(8.dp))
+                    val expires = activeStats.expiresUnixSec
+                    val remaining = if (expires == null) {
+                        "No limit"
+                    } else {
+                        "${formatRemaining((expires - now).coerceAtLeast(0))} left"
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
-            )
+                    Text(
+                        text = remaining,
+                        style = TailcatText.MonoSmall.copy(
+                            color = AccentMint,
+                            fontWeight = FontWeight.Medium
+                        ),
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier
+                            .panel(TailcatShapes.Chip, fill = MintSurface, border = MintBorder)
+                            .padding(horizontal = 10.dp, vertical = 5.dp)
+                    )
+                }
+            }
         }
     ) { innerPadding ->
         Column(
@@ -151,7 +202,7 @@ fun ShareScreen(
                 .padding(innerPadding)
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .padding(horizontal = 16.dp, vertical = 6.dp)
         ) {
             when (val s = state) {
                 ExitNodeUiState.Idle -> SetupContent(
@@ -161,7 +212,7 @@ fun ShareScreen(
                     blockedReason = when {
                         !viewModel.availability.isAvailable -> viewModel.availability.message
                         tunnelState != TunnelState.DISCONNECTED ->
-                            "Disconnect the VPN first. Sharing and the VPN cannot run simultaneously."
+                            "Disconnect the VPN first. Sharing and the client VPN cannot run simultaneously."
                         else -> null
                     },
                     onDuration = viewModel::selectDuration,
@@ -191,10 +242,11 @@ fun ShareScreen(
                     onDeny = viewModel::deny,
                     onRevoke = viewModel::revoke,
                     onStop = viewModel::stop,
-                    onCopied = { scope.launch { snackbar.showSnackbar("Code copied to clipboard") } }
+                    onCopied = { scope.launch { snackbar.showSnackbar("Invite code copied to clipboard") } }
                 )
                 is ExitNodeUiState.Ended -> EndedContent(s.message, viewModel::acknowledgeEnded)
             }
+            Spacer(Modifier.height(12.dp))
         }
     }
 }
@@ -215,39 +267,40 @@ private fun SetupContent(
     onRelayStunPort: (String) -> Unit,
     onStart: () -> Unit
 ) {
-    Card {
-        Text("Share this phone's internet connection", style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.height(6.dp))
-        Text(
-            "Guests scan a code, and their traffic exits through this phone. Destinations see " +
-                "this phone's IP address, and guest traffic uses this phone's data plan and battery.",
-            style = MaterialTheme.typography.bodyMedium.copy(color = TextSecondary)
-        )
+    Text(
+        text = "Let another device exit through this phone’s connection. Destinations see your IP address, and guest traffic uses your data plan and battery.",
+        style = MaterialTheme.typography.bodySmall,
+        color = TextSecondary,
+        modifier = Modifier.padding(horizontal = 2.dp)
+    )
+
+    if (blockedReason != null) {
+        Notice(blockedReason, YellowWarning, WarningSurface, WarningBorder)
     }
 
     Card {
-        Eyebrow("HOW LONG")
+        SectionLabel("Duration")
         Spacer(Modifier.height(8.dp))
         DurationChoices(duration, onDuration)
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(6.dp))
         Text(
-            if (duration.isTimed) {
-                "The code expires when the selected time elapses, and sharing stops automatically."
+            text = if (duration.isTimed) {
+                "Sharing stops automatically when the timer expires."
             } else {
-                "Sharing continues until Stop sharing is selected. It also ends if Android closes " +
-                    "the app, after which the code is invalid. Each new device still requires approval."
+                "Runs until you stop it or Android closes the app. Every device still requires approval."
             },
-            style = MaterialTheme.typography.bodySmall.copy(color = TextMuted)
+            style = MaterialTheme.typography.bodySmall,
+            color = TextMuted
         )
     }
 
     Card {
-        Eyebrow("WHO CAN CONNECT")
+        SectionLabel("Device approval")
         Spacer(Modifier.height(4.dp))
         AdmissionOption(
             selected = admission == ExitNodeAdmission.APPROVAL,
             title = "Approve each device",
-            body = "New devices remain pending until approved. A leaked code alone is not sufficient.",
+            body = "New devices stay pending until you approve them.",
             recommended = true,
             onClick = { onAdmission(ExitNodeAdmission.APPROVAL) }
         )
@@ -255,9 +308,9 @@ private fun SetupContent(
             selected = admission == ExitNodeAdmission.OPEN,
             title = "No approval required",
             body = if (duration.isTimed) {
-                "No approval step. Anyone with the code can connect until it expires."
+                "Anyone with the code can connect until it expires."
             } else {
-                "Requires a time limit so a leaked code cannot be used indefinitely."
+                "Requires a time limit so a leaked code cannot run indefinitely."
             },
             recommended = false,
             enabled = duration.isTimed,
@@ -274,30 +327,25 @@ private fun SetupContent(
     )
 
     Text(
-        "Keep the screen on or the device charging. If Always-on VPN with " +
-            "\u2018Block connections without VPN\u2019 is enabled, disable it while sharing; Android would " +
-            "otherwise block this app's own connection.",
-        style = MaterialTheme.typography.bodySmall.copy(color = TextMuted),
-        modifier = Modifier.padding(horizontal = 4.dp)
+        text = "Keep the device charging or screen on while sharing. If Android’s “Block connections without VPN” is on, disable it while sharing.",
+        style = MaterialTheme.typography.bodySmall,
+        color = TextMuted,
+        modifier = Modifier.padding(horizontal = 2.dp)
     )
-
-    if (blockedReason != null) Notice(blockedReason, YellowWarning)
 
     Button(
         onClick = onStart,
         enabled = blockedReason == null && relay.problem == null,
         colors = TailcatButtons.filled(),
-        modifier = Modifier.fillMaxWidth().height(52.dp)
+        shape = TailcatShapes.Control,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(48.dp)
     ) {
         Text("Start sharing", maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
     }
 }
 
-/**
- * Relay choice. The default is invisible to the host on purpose: one tap starts
- * sharing. Naming a relay is for operators who run one, and it is embedded in
- * the code, so the guest needs no matching setting.
- */
 @Composable
 private fun RelayCard(
     relay: ShareRelay,
@@ -311,24 +359,19 @@ private fun RelayCard(
     val stunOk = relay.stunPort.toIntOrNull()?.let { it in 1..65535 } == true
 
     Card {
-        Eyebrow("RELAY")
+        SectionLabel("Relay")
         Spacer(Modifier.height(4.dp))
-        Text(
-            "Guests reach this phone through a relay. Automatic selects the nearest public relay; " +
-                "a custom relay keeps that traffic on an operator-controlled server.",
-            style = MaterialTheme.typography.bodySmall.copy(color = TextSecondary)
-        )
         AdmissionOption(
             selected = !relay.enabled,
             title = "Automatic",
-            body = "Nearest public relay, selected by measured latency. Works on any network.",
+            body = "Nearest public DERP relay by measured latency.",
             recommended = true,
             onClick = { onEnabled(false) }
         )
         AdmissionOption(
             selected = relay.enabled,
             title = "Custom relay",
-            body = "The relay must be reachable by guests and serve a valid TLS certificate for its host name.",
+            body = "Self-hosted relay with valid TLS for its hostname.",
             recommended = false,
             onClick = { onEnabled(true) }
         )
@@ -337,7 +380,7 @@ private fun RelayCard(
             OutlinedTextField(
                 value = relay.hostname,
                 onValueChange = onHostname,
-                label = { Text("Relay host name") },
+                label = { Text("Relay hostname") },
                 placeholder = { Text("derp.example.com") },
                 singleLine = true,
                 isError = hostProblem != null,
@@ -367,8 +410,7 @@ private fun RelayCard(
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                relay.problem
-                    ?: "The host name is embedded in the code, so guests need no additional configuration.",
+                text = relay.problem ?: "The hostname is embedded in the invite code for guests.",
                 style = MaterialTheme.typography.bodySmall.copy(
                     color = if (relay.problem != null) RedDegraded else TextMuted
                 )
@@ -377,6 +419,7 @@ private fun RelayCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AdmissionOption(
     selected: Boolean,
@@ -397,20 +440,42 @@ private fun AdmissionOption(
             selected = selected,
             onClick = null,
             enabled = enabled,
-            modifier = Modifier.padding(top = 2.dp, end = 12.dp)
+            colors = RadioButtonDefaults.colors(
+                selectedColor = AccentMint,
+                unselectedColor = BorderSubtle,
+                disabledSelectedColor = TextMuted,
+                disabledUnselectedColor = BorderSubtle
+            ),
+            modifier = Modifier.padding(top = 2.dp, end = 10.dp)
         )
-        Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.weight(1f)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
                 Text(
-                    title,
-                    style = MaterialTheme.typography.bodyLarge.copy(color = if (enabled) TextPrimary else TextMuted)
+                    text = title,
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        color = if (enabled) TextPrimary else TextMuted,
+                        fontWeight = FontWeight.Medium
+                    )
                 )
                 if (recommended) {
-                    Spacer(Modifier.width(8.dp))
-                    Text("RECOMMENDED", style = TailcatText.Eyebrow.copy(color = EmeraldConnected))
+                    Text(
+                        text = "Recommended",
+                        style = MaterialTheme.typography.labelSmall.copy(color = AccentMint),
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier
+                            .panel(TailcatShapes.Chip, fill = MintSurface, border = MintBorder)
+                            .padding(horizontal = 7.dp, vertical = 2.dp)
+                    )
                 }
             }
-            Text(body, style = MaterialTheme.typography.bodySmall.copy(color = TextSecondary))
+            Spacer(Modifier.height(2.dp))
+            Text(body, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
         }
     }
 }
@@ -419,9 +484,9 @@ private fun AdmissionOption(
 private fun StartingContent() {
     Card {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            CircularProgressIndicator(color = AccentCyan, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
+            CircularProgressIndicator(color = AccentMint, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(12.dp))
-            Text("Starting. Connecting to a relay…", style = MaterialTheme.typography.bodyMedium)
+            Text("Starting exit node and connecting to relay…", style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
         }
     }
 }
@@ -438,110 +503,164 @@ private fun SharingContent(
     onStop: () -> Unit,
     onCopied: () -> Unit
 ) {
-    val now by rememberNowSec()
-    val expires = stats.expiresUnixSec
+    val activeGuests = stats.guests.filter { it.approved }
 
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
-        Box(Modifier.size(8.dp).background(EmeraldConnected, CircleShape))
-        Spacer(Modifier.width(10.dp))
-        Text("SHARING", style = TailcatText.Status.copy(color = EmeraldConnected))
-        Spacer(Modifier.weight(1f))
-        Text(
-            if (expires == null) "no time limit" else "${formatRemaining((expires - now).coerceAtLeast(0))} left",
-            style = TailcatText.Metric.copy(color = TextSecondary)
-        )
-    }
-
-    CodeCard(token, openAdmission = stats.openAdmission, onCopied = onCopied)
+    CodeAndSummaryCard(
+        token = token,
+        stats = stats,
+        approvedCount = activeGuests.size,
+        onCopied = onCopied
+    )
 
     if (stats.pending.isNotEmpty()) {
-        Card(border = YellowWarning.copy(alpha = 0.5f)) {
-            Eyebrow("PENDING APPROVAL")
+        Card(fill = WarningSurface, border = WarningBorder) {
+            SectionLabel("Pending approval", color = YellowWarning)
             if (stats.suspiciousRequests) {
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "More than one device is requesting access. The code may have been shared. " +
-                        "Approve only recognized devices.",
-                    style = MaterialTheme.typography.bodySmall.copy(color = YellowWarning)
+                    text = "More than one device is requesting access. The code may have been shared — approve only devices you recognize.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = YellowWarning
                 )
             }
-            stats.pending.forEach { PendingRow(it, onApprove, onDeny) }
+            stats.pending.forEachIndexed { idx, device ->
+                if (idx > 0) {
+                    HorizontalDivider(color = WarningBorder, modifier = Modifier.padding(top = 10.dp))
+                }
+                PendingRow(device, onApprove, onDeny)
+            }
         }
     }
 
-    val activeGuests = stats.guests.filter { it.approved }
     Card {
-        Eyebrow("DEVICES")
+        SectionLabel("Approved devices")
         if (activeGuests.isEmpty()) {
             Spacer(Modifier.height(6.dp))
             Text(
-                if (stats.openAdmission) "No devices connected."
-                else "No approved devices. New devices appear above for approval.",
-                style = MaterialTheme.typography.bodyMedium.copy(color = TextSecondary)
+                text = if (stats.openAdmission) {
+                    "No devices connected yet."
+                } else {
+                    "No approved devices yet. New guests appear above for approval."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = TextSecondary
             )
         }
-        activeGuests.forEach { GuestRow(it, onRevoke) }
-    }
-
-    Card {
-        Eyebrow("TRAFFIC")
-        Spacer(Modifier.height(6.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Stat("From guests", TrafficFormat.formatBytes(stats.bytesFromGuests))
-            Stat("To guests", TrafficFormat.formatBytes(stats.bytesToGuests))
-            Stat("Open flows", stats.activeFlows.toString())
-        }
-        if (stats.policyRejections > 0) {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "${stats.policyRejections} blocked attempts to reach this phone or its network.",
-                style = MaterialTheme.typography.bodySmall.copy(color = TextMuted)
-            )
+        activeGuests.forEachIndexed { idx, device ->
+            if (idx > 0) {
+                HorizontalDivider(color = BorderSubtle, modifier = Modifier.padding(top = 8.dp))
+            }
+            GuestRow(device, onRevoke)
         }
     }
 
     OutlinedButton(
         onClick = onStop,
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = RedDegraded),
-        modifier = Modifier.fillMaxWidth().height(52.dp)
+        colors = TailcatButtons.dangerOutlined(),
+        border = TailcatButtons.dangerBorder(),
+        shape = TailcatShapes.Control,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(48.dp)
     ) {
-        Text("Stop sharing")
+        Text("Stop sharing", style = MaterialTheme.typography.titleMedium)
     }
     Text(
-        "Stopping discards the session keys; this code cannot be reused.",
-        style = MaterialTheme.typography.bodySmall.copy(color = TextMuted),
-        modifier = Modifier.padding(horizontal = 4.dp)
+        text = "Stopping discards the session keys immediately; this code cannot be reused.",
+        style = MaterialTheme.typography.bodySmall,
+        color = TextMuted,
+        modifier = Modifier.padding(horizontal = 2.dp)
     )
 }
 
 @Composable
-private fun CodeCard(token: String, openAdmission: Boolean, onCopied: () -> Unit) {
+private fun CodeAndSummaryCard(
+    token: String,
+    stats: ExitNodeStats,
+    approvedCount: Int,
+    onCopied: () -> Unit
+) {
     val context = LocalContext.current
     val matrix = remember(token) { runCatching { encodeTokenQr(token) }.getOrNull() }
+    val totalBytes = stats.bytesFromGuests + stats.bytesToGuests
+
     Card {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-            if (matrix != null) {
-                QrMatrixCanvas(matrix, Modifier.size(248.dp))
-            } else {
-                Text("The code is too large for a QR image. Use Copy.")
-            }
-            Spacer(Modifier.height(12.dp))
-            OutlinedButton(onClick = {
-                copySensitive(context, token)
-                onCopied()
-            }) {
-                Icon(Icons.Default.ContentCopy, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text("Copy code")
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(8.dp).background(AccentMint, CircleShape))
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = "Exit node running",
+                style = MaterialTheme.typography.titleMedium,
+                color = TextPrimary
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val qrSize = minOf(maxWidth - 24.dp, 200.dp).coerceAtLeast(140.dp)
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                if (matrix != null) {
+                    QrMatrixCanvas(matrix, Modifier.size(qrSize))
+                } else {
+                    Text(
+                        "The code is too large for a QR image. Use Copy invite code.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+                Button(
+                    onClick = {
+                        copySensitive(context, token)
+                        onCopied()
+                    },
+                    colors = TailcatButtons.filled(),
+                    shape = TailcatShapes.Control,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(44.dp)
+                ) {
+                    Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Copy invite code", maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
+                }
             }
         }
+
         Spacer(Modifier.height(10.dp))
-        if (openAdmission) {
-            Notice("Anyone with this code can use this connection until it expires.", RedDegraded)
+        if (stats.openAdmission) {
+            Notice(
+                "Open access: anyone with this code can use your connection until expiry.",
+                RedDegraded,
+                ErrorSurface,
+                ErrorBorder
+            )
         } else {
             Text(
-                "The guest scans this code. Their device then appears below for approval.",
-                style = MaterialTheme.typography.bodySmall.copy(color = TextSecondary)
+                text = "Approval required · Screenshots are blocked while this code is visible.",
+                style = MaterialTheme.typography.bodySmall,
+                color = TextSecondary
+            )
+        }
+
+        Spacer(Modifier.height(12.dp))
+        HorizontalDivider(color = BorderSubtle, thickness = 1.dp)
+        Spacer(Modifier.height(10.dp))
+
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Stat("Approved", approvedCount.toString(), Modifier.weight(1f))
+            Stat("Transferred", TrafficFormat.formatBytes(totalBytes), Modifier.weight(1f))
+            Stat("Open flows", stats.activeFlows.toString(), Modifier.weight(1f))
+        }
+        if (stats.policyRejections > 0) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "${stats.policyRejections} blocked attempts to reach this phone or its local network.",
+                style = MaterialTheme.typography.bodySmall,
+                color = TextMuted
             )
         }
     }
@@ -549,19 +668,29 @@ private fun CodeCard(token: String, openAdmission: Boolean, onCopied: () -> Unit
 
 @Composable
 private fun PendingRow(device: PendingDevice, onApprove: (String) -> Unit, onDeny: (String) -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(deviceShortId(device.key), style = TailcatText.Metric)
-            Text("connection request", style = MaterialTheme.typography.bodySmall.copy(color = TextSecondary))
+    Column(modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
+        Text(deviceShortId(device.key), style = TailcatText.Mono, color = TextPrimary)
+        Text("Requesting connection", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(
+                onClick = { onDeny(device.key) },
+                colors = TailcatButtons.outlined(),
+                border = TailcatButtons.outlinedBorder(),
+                shape = TailcatShapes.Control,
+                modifier = Modifier.weight(1f).height(40.dp)
+            ) {
+                Text("Deny", maxLines = 1, softWrap = false)
+            }
+            Button(
+                onClick = { onApprove(device.key) },
+                colors = TailcatButtons.filled(),
+                shape = TailcatShapes.Control,
+                modifier = Modifier.weight(1f).height(40.dp)
+            ) {
+                Text("Approve", maxLines = 1, softWrap = false)
+            }
         }
-        TextButton(onClick = { onDeny(device.key) }) { Text("Deny", color = TextSecondary) }
-        Button(
-            onClick = { onApprove(device.key) },
-            colors = TailcatButtons.filled()
-        ) { Text("Approve") }
     }
 }
 
@@ -572,70 +701,76 @@ private fun GuestRow(device: GuestDevice, onRevoke: (String) -> Unit) {
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
     ) {
         Column(Modifier.weight(1f)) {
-            Text(deviceShortId(device.key), style = TailcatText.Metric)
+            Text(deviceShortId(device.key), style = TailcatText.Mono, color = TextPrimary)
             Text(
-                when {
-                    device.flows == 0L -> "approved, no active connection"
+                text = when {
+                    device.flows == 0L -> "Approved, no active flows"
                     device.activeFlows > 0 -> "${device.activeFlows} open · ${TrafficFormat.formatBytes(device.totalBytes)}"
-                    else -> "idle · ${TrafficFormat.formatBytes(device.totalBytes)}"
+                    else -> "Idle · ${TrafficFormat.formatBytes(device.totalBytes)}"
                 },
-                style = MaterialTheme.typography.bodySmall.copy(color = TextSecondary)
+                style = MaterialTheme.typography.bodySmall,
+                color = TextSecondary
             )
         }
-        TextButton(onClick = { onRevoke(device.key) }) { Text("Remove", color = RedDegraded) }
+        TextButton(onClick = { onRevoke(device.key) }) {
+            Text("Remove", color = RedDegraded, fontWeight = FontWeight.Medium)
+        }
     }
 }
 
 @Composable
-private fun Stat(label: String, value: String) {
-    Column {
-        Text(value, style = TailcatText.Metric)
-        Text(label, style = MaterialTheme.typography.bodySmall.copy(color = TextMuted))
+private fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier = modifier) {
+        Text(
+            text = value,
+            style = TailcatText.Mono.copy(fontWeight = FontWeight.SemiBold, color = TextPrimary),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = TextMuted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
 @Composable
 private fun EndedContent(message: String, onDone: () -> Unit) {
     Card {
-        Text(message, style = MaterialTheme.typography.bodyLarge)
+        Text(message, style = MaterialTheme.typography.bodyLarge, color = TextPrimary)
         Spacer(Modifier.height(4.dp))
         Text(
-            "This code is no longer valid.",
-            style = MaterialTheme.typography.bodyMedium.copy(color = TextSecondary)
+            text = "This invite code is no longer valid.",
+            style = MaterialTheme.typography.bodySmall,
+            color = TextSecondary
         )
     }
     Button(
         onClick = onDone,
         colors = TailcatButtons.filled(),
-        modifier = Modifier.fillMaxWidth().height(52.dp)
+        shape = TailcatShapes.Control,
+        modifier = Modifier.fillMaxWidth().height(48.dp)
     ) { Text("Close") }
 }
 
-/** Two fixed rows, so a narrower phone does not wrap one chip and stretch the next. */
+/** Wraps duration chips naturally so labels never truncate on narrow screens or large fonts. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DurationChoices(duration: ShareDuration, onDuration: (ShareDuration) -> Unit) {
-    val options = ShareDuration.entries
-    DurationRow(options.take(3), duration, onDuration)
-    Spacer(Modifier.height(8.dp))
-    DurationRow(options.drop(3), duration, onDuration)
-}
-
-@Composable
-private fun DurationRow(
-    options: List<ShareDuration>,
-    duration: ShareDuration,
-    onDuration: (ShareDuration) -> Unit
-) {
-    Row(
+    FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
-        options.forEach { option ->
+        ShareDuration.entries.forEach { option ->
             FilterChip(
                 selected = option == duration,
                 onClick = { onDuration(option) },
-                label = { FieldLabel(option.label) },
-                modifier = Modifier.weight(1f)
+                colors = TailcatButtons.filterChipColors(),
+                label = { FieldLabel(option.label) }
             )
         }
     }
@@ -646,42 +781,41 @@ private fun FieldLabel(text: String) {
     Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
 }
 
-// ---- small pieces -------------------------------------------------------------
-
 @Composable
 private fun Card(
+    fill: Color = SurfaceDark,
     border: Color = BorderSubtle,
     content: @Composable () -> Unit
 ) {
     Column(
         Modifier
             .fillMaxWidth()
-            .panel(border = border)
+            .panel(TailcatShapes.Card, fill = fill, border = border)
             .padding(14.dp)
     ) { content() }
 }
 
 @Composable
-private fun Eyebrow(text: String) {
-    Text(text, style = TailcatText.Eyebrow.copy(color = TextMuted))
+private fun SectionLabel(text: String, color: Color = TextPrimary) {
+    Text(text, style = MaterialTheme.typography.titleMedium, color = color)
 }
 
 @Composable
-private fun Notice(message: String, color: Color) {
+private fun Notice(message: String, color: Color, fill: Color, border: Color) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .panel(TailcatShapes.Tile, fill = color.copy(alpha = 0.14f), border = color.copy(alpha = 0.45f))
-            .padding(horizontal = 14.dp, vertical = 10.dp)
+            .panel(TailcatShapes.Tile, fill = fill, border = border)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
-        Icon(Icons.Default.WarningAmber, null, tint = color, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(10.dp))
-        Text(message, style = MaterialTheme.typography.bodySmall.copy(color = color))
+        Icon(Icons.Default.WarningAmber, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(message, style = MaterialTheme.typography.bodySmall, color = color)
     }
 }
 
-/** A ticking wall clock in seconds, so the countdown moves between engine polls. */
+/** A ticking wall clock in seconds so the countdown updates between engine polls. */
 @Composable
 private fun rememberNowSec(): State<Long> = produceState(System.currentTimeMillis() / 1000) {
     while (true) {
@@ -698,7 +832,7 @@ internal fun formatRemaining(seconds: Long): String {
     return if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%02d:%02d".format(m, sec)
 }
 
-/** Copies the code and, on Android 13+, asks the system not to show it in the clipboard preview. */
+/** Copies the code and, on Android 13+, flags it sensitive in the clipboard preview. */
 private fun copySensitive(context: Context, token: String) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
     val clip = ClipData.newPlainText("OpenTailcat sharing code", token)

@@ -29,7 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tailcat.vpn.TailcatApplication
 import com.tailcat.vpn.core.geo.CountryInfo
 import com.tailcat.vpn.core.model.TunnelState
-import com.tailcat.vpn.ui.theme.AccentCyan
+import com.tailcat.vpn.ui.theme.AccentMint
 import com.tailcat.vpn.ui.theme.TailcatButtons
 import com.tailcat.vpn.ui.theme.TailcatShapes
 import com.tailcat.vpn.ui.theme.TextMuted
@@ -158,7 +158,7 @@ internal fun CountryBlockTab(
                             modifier = Modifier.weight(1f)
                         )
                         TextButton(onClick = { onBlockedChange(emptySet()) }) {
-                            Text("Clear", color = AccentCyan)
+                            Text("Clear", color = AccentMint)
                         }
                     }
                 }

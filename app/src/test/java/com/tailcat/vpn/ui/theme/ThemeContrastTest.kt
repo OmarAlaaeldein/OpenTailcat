@@ -7,8 +7,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Every text/accent token must meet WCAG AA (4.5:1) on every background the
- * app actually draws it on. The old muted text color measured 3.4-4.3:1.
+ * Every text/accent token must meet WCAG AA (4.5:1) on every surface the app
+ * draws it on, and filled controls must clear both text AA (4.5:1) and
+ * boundary contrast (3.0:1).
  */
 class ThemeContrastTest {
 
@@ -24,21 +25,21 @@ class ThemeContrastTest {
     }
 
     private val backgrounds = mapOf(
+        "BgDark" to BgDark,
         "BgTop" to BgTop,
         "BgBottom" to BgBottom,
         "SurfaceDark" to SurfaceDark,
-        "SurfaceElevated" to SurfaceElevated
+        "SurfaceElevated" to SurfaceElevated,
+        "SurfaceBar" to SurfaceBar
     )
 
     private val foregrounds = mapOf(
         "TextPrimary" to TextPrimary,
         "TextSecondary" to TextSecondary,
         "TextMuted" to TextMuted,
-        "AccentCyan" to AccentCyan,
+        "AccentMint" to AccentMint,
         "EmeraldConnected" to EmeraldConnected,
-        "AmberConnecting" to AmberConnecting,
         "YellowWarning" to YellowWarning,
-        "VioletDerp" to VioletDerp,
         "RedDegraded" to RedDegraded
     )
 
@@ -54,17 +55,31 @@ class ThemeContrastTest {
     }
 
     @Test
+    fun tintedStatusSurfacesMeetAa() {
+        val pairs = listOf(
+            Triple("AccentMint on MintSurface", AccentMint, MintSurface),
+            Triple("TextPrimary on MintSurface", TextPrimary, MintSurface),
+            Triple("YellowWarning on WarningSurface", YellowWarning, WarningSurface),
+            Triple("TextPrimary on WarningSurface", TextPrimary, WarningSurface),
+            Triple("RedDegraded on ErrorSurface", RedDegraded, ErrorSurface),
+            Triple("TextPrimary on ErrorSurface", TextPrimary, ErrorSurface)
+        )
+        val failures = pairs.mapNotNull { (label, fg, bg) ->
+            val ratio = contrast(fg, bg)
+            if (ratio < 4.5) "%s = %.2f".format(label, ratio) else null
+        }
+        assertTrue("Below 4.5:1:\n" + failures.joinToString("\n"), failures.isEmpty())
+    }
+
+    @Test
     fun filledButtonTextIsLightAndReadable() {
-        // Filled buttons draw TextPrimary on AccentFill (TailcatButtons.filled).
         val ratio = contrast(TextPrimary, AccentFill)
         assertTrue("TextPrimary on AccentFill = %.2f".format(ratio), ratio >= 4.5)
         assertTrue("button text must be the light one", luminance(TextPrimary) > luminance(AccentFill))
-        // Disabled: TextMuted on SurfaceElevated, covered by the surface check above.
     }
 
     @Test
     fun filledButtonsStandOutFromTheBackground() {
-        // WCAG 1.4.11: a control's boundary needs 3:1 against what is behind it.
         for ((name, bg) in backgrounds) {
             val ratio = contrast(AccentFill, bg)
             assertTrue("AccentFill on %s = %.2f".format(name, ratio), ratio >= 3.0)
@@ -79,8 +94,6 @@ class ThemeContrastTest {
 
     @Test
     fun contentRolesAreLightText() {
-        // Material's dark scheme uses dark text on bright accents. None of
-        // those roles may be a background color or darker than muted text.
         val scheme = TailcatColorScheme
         val roles = mapOf(
             "onPrimary" to scheme.onPrimary,
@@ -103,13 +116,13 @@ class ThemeContrastTest {
             "onTertiaryFixedVariant" to scheme.onTertiaryFixedVariant
         )
         val floor = luminance(TextMuted)
-        val backgrounds = setOf(BgDark, BgTop, BgBottom, SurfaceDark, SurfaceElevated)
+        val surfaceSet = setOf(BgDark, BgTop, BgBottom, SurfaceDark, SurfaceElevated, SurfaceBar)
         val failures = buildList {
             for ((name, color) in roles) {
                 if (luminance(color) + 1e-9 < floor) {
                     add("$name is darker than muted text")
                 }
-                if (color in backgrounds) add("$name is a background color")
+                if (color in surfaceSet) add("$name is a background color")
             }
         }
         assertTrue(failures.joinToString("\n"), failures.isEmpty())

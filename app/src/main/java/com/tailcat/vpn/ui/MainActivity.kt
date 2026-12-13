@@ -18,8 +18,30 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -30,20 +52,31 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tailcat.vpn.TailcatApplication
+import com.tailcat.vpn.service.ExitNodeUiState
 import com.tailcat.vpn.ui.screens.home.HomeScreen
 import com.tailcat.vpn.ui.screens.settings.SettingsScreen
+import com.tailcat.vpn.ui.screens.settings.SettingsSubScreen
 import com.tailcat.vpn.ui.screens.share.ShareScreen
 import com.tailcat.vpn.ui.screens.speedtest.SpeedTestScreen
-import com.tailcat.vpn.ui.theme.BgBottom
-import com.tailcat.vpn.ui.theme.BgTop
+import com.tailcat.vpn.ui.theme.AccentMint
+import com.tailcat.vpn.ui.theme.BgDark
+import com.tailcat.vpn.ui.theme.BorderSubtle
+import com.tailcat.vpn.ui.theme.SurfaceBar
 import com.tailcat.vpn.ui.theme.TailcatTheme
+import com.tailcat.vpn.ui.theme.TextMuted
 import com.tailcat.vpn.ui.theme.rememberReducedMotion
-
-/** One backdrop gradient behind every screen; screens draw on transparent. */
-private val Backdrop = Brush.verticalGradient(listOf(BgTop, BgBottom))
 
 /** Reference-counted coordinator so overlapping screens never clear each other's FLAG_SECURE. */
 internal class SecureWindowController(private val window: Window? = null) {
@@ -71,6 +104,12 @@ internal fun SecureWindowWhile(enabled: Boolean) {
     }
 }
 
+private enum class TopTab(val route: String, val label: String, val icon: ImageVector) {
+    CONNECT("home", "Connect", Icons.Default.Shield),
+    SHARE("share", "Share", Icons.Default.Share),
+    SETTINGS("settings", "Settings", Icons.Default.Settings)
+}
+
 class MainActivity : ComponentActivity() {
     /** A screen a notification asked for; consumed by the composition. */
     private val requestedScreen = mutableStateOf<String?>(null)
@@ -81,8 +120,7 @@ class MainActivity : ComponentActivity() {
             requestedScreen.value = intent?.getStringExtra(EXTRA_SCREEN)
             intent?.removeExtra(EXTRA_SCREEN)
         }
-        // The UI is always dark: force light system-bar icons. The default
-        // auto style would pick dark icons on a device set to light mode.
+        // Always dark: force light system-bar icons regardless of OS theme.
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT)
@@ -93,46 +131,103 @@ class MainActivity : ComponentActivity() {
                 val secureController = remember(window) { SecureWindowController(window) }
                 CompositionLocalProvider(LocalSecureWindow provides secureController) {
                     var currentScreen by rememberSaveable { mutableStateOf("home") }
+                    var speedTestReturnTo by rememberSaveable { mutableStateOf("home") }
+                    var settingsSubScreen by rememberSaveable { mutableStateOf<String?>(null) }
                     val reducedMotion = rememberReducedMotion()
+
+                    val exitNodeState by TailcatApplication.instance.exitNodeController.state
+                        .collectAsStateWithLifecycle()
+                    val isSharing = exitNodeState is ExitNodeUiState.Starting ||
+                        exitNodeState is ExitNodeUiState.Sharing
 
                     LaunchedEffect(requestedScreen.value) {
                         requestedScreen.value?.let { wanted ->
-                            if (wanted == SCREEN_SHARE) currentScreen = wanted
+                            if (wanted == SCREEN_SHARE) {
+                                settingsSubScreen = null
+                                currentScreen = wanted
+                            }
                             requestedScreen.value = null
                         }
                     }
 
-                    BackHandler(enabled = currentScreen != "home") {
-                        currentScreen = "home"
+                    val showBottomBar = currentScreen != "speedtest" && settingsSubScreen == null
+
+                    BackHandler(enabled = currentScreen != "home" || settingsSubScreen != null) {
+                        when {
+                            settingsSubScreen != null -> settingsSubScreen = null
+                            currentScreen == "speedtest" -> currentScreen = speedTestReturnTo
+                            else -> currentScreen = "home"
+                        }
                     }
 
-                    Box(modifier = Modifier.fillMaxSize().background(Backdrop)) {
-                        AnimatedContent(
-                            targetState = currentScreen,
-                            transitionSpec = {
-                                if (reducedMotion) {
-                                    EnterTransition.None togetherWith ExitTransition.None
-                                } else {
-                                    fadeIn(tween(160, delayMillis = 60)) togetherWith fadeOut(tween(100))
+                    Scaffold(
+                        containerColor = BgDark,
+                        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+                        bottomBar = {
+                            if (showBottomBar) {
+                                TailcatBottomBar(
+                                    currentRoute = currentScreen,
+                                    isSharing = isSharing,
+                                    onSelect = { route ->
+                                        settingsSubScreen = null
+                                        currentScreen = route
+                                    }
+                                )
+                            }
+                        }
+                    ) { outerPadding ->
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(BgDark)
+                                .padding(outerPadding)
+                        ) {
+                            AnimatedContent(
+                                targetState = currentScreen,
+                                transitionSpec = {
+                                    if (reducedMotion) {
+                                        EnterTransition.None togetherWith ExitTransition.None
+                                    } else {
+                                        fadeIn(tween(140)) togetherWith fadeOut(tween(90))
+                                    }
+                                },
+                                label = "screen"
+                            ) { screen ->
+                                when (screen) {
+                                    "home" -> HomeScreen(
+                                        onNavigateToSettings = {
+                                            settingsSubScreen = null
+                                            currentScreen = "settings"
+                                        },
+                                        onNavigateToApps = {
+                                            settingsSubScreen = SettingsSubScreen.APPS.name
+                                            currentScreen = "settings"
+                                        },
+                                        onNavigateToCountries = {
+                                            settingsSubScreen = SettingsSubScreen.COUNTRIES.name
+                                            currentScreen = "settings"
+                                        },
+                                        onNavigateToSpeedTest = {
+                                            speedTestReturnTo = "home"
+                                            currentScreen = "speedtest"
+                                        },
+                                        onNavigateToShare = { currentScreen = "share" }
+                                    )
+                                    "share" -> ShareScreen()
+                                    "settings" -> SettingsScreen(
+                                        activeSubScreen = settingsSubScreen?.let {
+                                            runCatching { SettingsSubScreen.valueOf(it) }.getOrNull()
+                                        },
+                                        onSubScreenChange = { sub -> settingsSubScreen = sub?.name },
+                                        onNavigateToSpeedTest = {
+                                            speedTestReturnTo = "settings"
+                                            currentScreen = "speedtest"
+                                        }
+                                    )
+                                    "speedtest" -> SpeedTestScreen(
+                                        onNavigateBack = { currentScreen = speedTestReturnTo }
+                                    )
                                 }
-                            },
-                            label = "screen"
-                        ) { screen ->
-                            when (screen) {
-                                "home" -> HomeScreen(
-                                    onNavigateToSettings = { currentScreen = "settings" },
-                                    onNavigateToSpeedTest = { currentScreen = "speedtest" },
-                                    onNavigateToShare = { currentScreen = "share" }
-                                )
-                                "settings" -> SettingsScreen(
-                                    onNavigateBack = { currentScreen = "home" }
-                                )
-                                "speedtest" -> SpeedTestScreen(
-                                    onNavigateBack = { currentScreen = "home" }
-                                )
-                                "share" -> ShareScreen(
-                                    onNavigateBack = { currentScreen = "home" }
-                                )
                             }
                         }
                     }
@@ -157,5 +252,70 @@ class MainActivity : ComponentActivity() {
         /** Intent extra naming the screen to open. Only known screens are honoured. */
         const val EXTRA_SCREEN = "screen"
         const val SCREEN_SHARE = "share"
+    }
+}
+
+@Composable
+private fun TailcatBottomBar(
+    currentRoute: String,
+    isSharing: Boolean,
+    onSelect: (String) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(SurfaceBar)
+            .windowInsetsPadding(WindowInsets.navigationBars)
+    ) {
+        HorizontalDivider(color = BorderSubtle, thickness = 1.dp)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(60.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TopTab.entries.forEach { tab ->
+                val isSelected = currentRoute == tab.route
+                val tint = if (isSelected) AccentMint else TextMuted
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(60.dp)
+                        .semantics { selected = isSelected }
+                        .clickable(role = Role.Tab) { onSelect(tab.route) }
+                        .padding(horizontal = 4.dp)
+                ) {
+                    Box {
+                        Icon(
+                            imageVector = tab.icon,
+                            contentDescription = null,
+                            tint = tint,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        if (tab == TopTab.SHARE && isSharing) {
+                            Box(
+                                modifier = Modifier
+                                    .size(7.dp)
+                                    .align(Alignment.TopEnd)
+                                    .background(AccentMint, CircleShape)
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        text = tab.label,
+                        color = tint,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        softWrap = false
+                    )
+                }
+            }
+        }
     }
 }

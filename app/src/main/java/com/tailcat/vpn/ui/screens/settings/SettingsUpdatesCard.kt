@@ -1,15 +1,16 @@
 package com.tailcat.vpn.ui.screens.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
@@ -18,7 +19,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -29,11 +29,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tailcat.vpn.BuildConfig
 import com.tailcat.vpn.core.update.LatestRelease
-import com.tailcat.vpn.ui.theme.AccentCyan
-import com.tailcat.vpn.ui.theme.TailcatButtons
+import com.tailcat.vpn.ui.theme.AccentMint
 import com.tailcat.vpn.ui.theme.BorderSubtle
+import com.tailcat.vpn.ui.theme.TailcatButtons
+import com.tailcat.vpn.ui.theme.TailcatShapes
 import com.tailcat.vpn.ui.theme.TextMuted
 import com.tailcat.vpn.ui.theme.TextPrimary
 import com.tailcat.vpn.ui.theme.TextSecondary
@@ -63,24 +65,44 @@ internal fun SettingsUpdatesCard(
         )
     }
 
-    SettingsCard(icon = Icons.Default.SystemUpdate, title = "Updates") {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 12.dp)
+    ) {
+        Text(
+            text = "Updates",
+            style = MaterialTheme.typography.bodyMedium.copy(
+                color = TextPrimary,
+                fontWeight = FontWeight.Medium
+            )
+        )
+        Spacer(Modifier.height(4.dp))
+
         when (val s = state) {
             is UpdateState.Idle -> {
                 Text(
-                    "Current: v${BuildConfig.VERSION_NAME}",
-                    style = MaterialTheme.typography.bodySmall.copy(color = TextSecondary)
+                    text = "Installed v${BuildConfig.VERSION_NAME} · GitHub Releases",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextMuted
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(10.dp))
                 ActionRow {
                     Button(
                         onClick = { viewModel.checkForUpdate() },
                         colors = TailcatButtons.filled(),
-                        modifier = Modifier.weight(1f).height(40.dp)
-                    ) { ActionLabel("Check for updates") }
+                        shape = TailcatShapes.Control,
+                        contentPadding = ActionButtonPadding,
+                        modifier = Modifier.weight(1.35f).height(40.dp)
+                    ) { ActionLabel("Check for update") }
                     OutlinedButton(
                         onClick = { viewModel.openReleasePage(context) },
-                        modifier = Modifier.weight(1f).height(40.dp)
-                    ) { ActionLabel("Release notes") }
+                        colors = TailcatButtons.outlined(),
+                        border = TailcatButtons.outlinedBorder(),
+                        shape = TailcatShapes.Control,
+                        contentPadding = ActionButtonPadding,
+                        modifier = Modifier.weight(0.9f).height(40.dp)
+                    ) { ActionLabel("Releases") }
                 }
             }
             is UpdateState.Checking -> {
@@ -88,34 +110,44 @@ internal fun SettingsUpdatesCard(
                     CircularProgressIndicator(
                         modifier = Modifier.size(16.dp),
                         strokeWidth = 2.dp,
-                        color = AccentCyan
+                        color = AccentMint
                     )
                     Spacer(Modifier.width(10.dp))
-                    Text("Checking GitHub releases…", style = MaterialTheme.typography.bodySmall)
+                    Text("Checking GitHub releases…", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                 }
             }
             is UpdateState.UpToDate -> {
                 Text(
-                    "OpenTailcat is up to date (v${s.current}).",
-                    style = MaterialTheme.typography.bodyMedium.copy(color = TextPrimary)
+                    text = "Up to date (v${s.current}).",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = AccentMint
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(10.dp))
                 ActionRow {
-                    OutlinedButton(onClick = { viewModel.resetUpdate() }, modifier = Modifier.weight(1f).height(40.dp)) {
-                        ActionLabel("Check again")
-                    }
+                    OutlinedButton(
+                        onClick = { viewModel.resetUpdate() },
+                        colors = TailcatButtons.outlined(),
+                        border = TailcatButtons.outlinedBorder(),
+                        shape = TailcatShapes.Control,
+                        contentPadding = ActionButtonPadding,
+                        modifier = Modifier.weight(1.25f).height(40.dp)
+                    ) { ActionLabel("Check again") }
                     OutlinedButton(
                         onClick = { viewModel.openReleasePage(context) },
-                        modifier = Modifier.weight(1f).height(40.dp)
-                    ) { ActionLabel("Release notes") }
+                        colors = TailcatButtons.outlined(),
+                        border = TailcatButtons.outlinedBorder(),
+                        shape = TailcatShapes.Control,
+                        contentPadding = ActionButtonPadding,
+                        modifier = Modifier.weight(0.95f).height(40.dp)
+                    ) { ActionLabel("Releases") }
                 }
             }
             is UpdateState.Available -> {
                 Text(
-                    "Update available: ${s.release.normalizedVersion()} (installed v${BuildConfig.VERSION_NAME})",
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        color = AccentCyan,
-                        fontWeight = FontWeight.SemiBold
+                    text = "Update available: ${s.release.normalizedVersion()} (installed v${BuildConfig.VERSION_NAME})",
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        color = AccentMint,
+                        fontWeight = FontWeight.Medium
                     )
                 )
                 ReleaseNotesAction(s.release) { showNotes = true }
@@ -124,40 +156,51 @@ internal fun SettingsUpdatesCard(
                     Button(
                         onClick = { viewModel.downloadUpdate(context) },
                         colors = TailcatButtons.filled(),
+                        shape = TailcatShapes.Control,
                         modifier = Modifier.weight(1f).height(40.dp)
                     ) { ActionLabel("Download") }
                     OutlinedButton(
                         onClick = { viewModel.openReleasePage(context) },
+                        colors = TailcatButtons.outlined(),
+                        border = TailcatButtons.outlinedBorder(),
+                        shape = TailcatShapes.Control,
                         modifier = Modifier.weight(1f).height(40.dp)
                     ) { ActionLabel("GitHub") }
-                    OutlinedButton(onClick = { viewModel.resetUpdate() }, modifier = Modifier.weight(1f).height(40.dp)) {
-                        ActionLabel("Dismiss")
-                    }
+                    OutlinedButton(
+                        onClick = { viewModel.resetUpdate() },
+                        colors = TailcatButtons.outlined(),
+                        border = TailcatButtons.outlinedBorder(),
+                        shape = TailcatShapes.Control,
+                        modifier = Modifier.weight(1f).height(40.dp)
+                    ) { ActionLabel("Dismiss") }
                 }
             }
             is UpdateState.Downloading -> {
                 LinearProgressIndicator(
                     progress = { s.fraction },
                     modifier = Modifier.fillMaxWidth(),
-                    color = AccentCyan,
+                    color = AccentMint,
                     trackColor = BorderSubtle
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "Downloading ${s.release.normalizedVersion()}… ${(s.fraction * 100).toInt()}%",
-                    style = MaterialTheme.typography.bodySmall.copy(color = TextSecondary)
+                    text = "Downloading ${s.release.normalizedVersion()}… ${(s.fraction * 100).toInt()}%",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondary
                 )
                 ReleaseNotesAction(s.release) { showNotes = true }
             }
             is UpdateState.Ready -> {
                 Text(
-                    "Update downloaded. Install ${s.release.normalizedVersion()}?",
-                    style = MaterialTheme.typography.bodyMedium.copy(color = TextPrimary)
+                    text = "Update downloaded. Install ${s.release.normalizedVersion()}?",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextPrimary
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Android will request permission to install from this source if needed.",
-                    style = MaterialTheme.typography.bodySmall.copy(color = TextMuted)
+                    text = "Android will request permission to install from this source if needed.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextMuted
                 )
                 ReleaseNotesAction(s.release) { showNotes = true }
                 Spacer(Modifier.height(8.dp))
@@ -165,27 +208,40 @@ internal fun SettingsUpdatesCard(
                     Button(
                         onClick = { viewModel.openInstall(context) },
                         colors = TailcatButtons.filled(),
+                        shape = TailcatShapes.Control,
                         modifier = Modifier.weight(1f).height(40.dp)
                     ) { ActionLabel("Install") }
-                    OutlinedButton(onClick = { viewModel.resetUpdate() }, modifier = Modifier.weight(1f).height(40.dp)) {
-                        ActionLabel("Cancel")
-                    }
+                    OutlinedButton(
+                        onClick = { viewModel.resetUpdate() },
+                        colors = TailcatButtons.outlined(),
+                        border = TailcatButtons.outlinedBorder(),
+                        shape = TailcatShapes.Control,
+                        modifier = Modifier.weight(1f).height(40.dp)
+                    ) { ActionLabel("Cancel") }
                 }
             }
             is UpdateState.Error -> {
                 Text(
-                    s.message,
-                    style = MaterialTheme.typography.bodyMedium.copy(color = YellowWarning)
+                    text = s.message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = YellowWarning
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(10.dp))
                 ActionRow {
-                    OutlinedButton(onClick = { viewModel.checkForUpdate() }, modifier = Modifier.weight(1f).height(40.dp)) {
-                        ActionLabel("Retry")
-                    }
+                    OutlinedButton(
+                        onClick = { viewModel.checkForUpdate() },
+                        colors = TailcatButtons.outlined(),
+                        border = TailcatButtons.outlinedBorder(),
+                        shape = TailcatShapes.Control,
+                        modifier = Modifier.weight(1f).height(40.dp)
+                    ) { ActionLabel("Retry") }
                     OutlinedButton(
                         onClick = { viewModel.openReleasePage(context) },
+                        colors = TailcatButtons.outlined(),
+                        border = TailcatButtons.outlinedBorder(),
+                        shape = TailcatShapes.Control,
                         modifier = Modifier.weight(1f).height(40.dp)
-                    ) { ActionLabel("Release notes") }
+                    ) { ActionLabel("Releases") }
                 }
             }
         }
@@ -196,10 +252,18 @@ internal fun SettingsUpdatesCard(
 private fun ReleaseNotesAction(release: LatestRelease, onRead: () -> Unit) {
     if (release.notes.isBlank()) return
     Spacer(Modifier.height(8.dp))
-    OutlinedButton(onClick = onRead, modifier = Modifier.fillMaxWidth().height(40.dp)) {
+    OutlinedButton(
+        onClick = onRead,
+        colors = TailcatButtons.outlined(),
+        border = TailcatButtons.outlinedBorder(),
+        shape = TailcatShapes.Control,
+        modifier = Modifier.fillMaxWidth().height(40.dp)
+    ) {
         ActionLabel("Release notes")
     }
 }
+
+private val ActionButtonPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
 
 @Composable
 private fun ActionRow(content: @Composable RowScope.() -> Unit) {

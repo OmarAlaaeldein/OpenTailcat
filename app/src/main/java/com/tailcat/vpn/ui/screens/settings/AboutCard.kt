@@ -1,11 +1,11 @@
 package com.tailcat.vpn.ui.screens.settings
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tailcat.vpn.BuildConfig
+import com.tailcat.vpn.ui.theme.TextMuted
 import com.tailcat.vpn.ui.theme.TextPrimary
 import com.tailcat.vpn.ui.theme.TextSecondary
 
@@ -23,24 +24,37 @@ import com.tailcat.vpn.ui.theme.TextSecondary
 internal fun AboutCard() {
     var showLicenses by remember { mutableStateOf(false) }
 
-    SettingsCard(icon = Icons.Default.Info, title = "About and licenses") {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 12.dp)
+    ) {
         Text(
-            "OpenTailcat • v${BuildConfig.VERSION_NAME}",
+            text = "OpenTailcat · v${BuildConfig.VERSION_NAME}",
             style = MaterialTheme.typography.bodyMedium.copy(
                 color = TextPrimary,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.Medium
             )
         )
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(2.dp))
         Text(
-            "Apache License 2.0. Gateway tokens are encrypted on this device.",
-            style = MaterialTheme.typography.bodySmall.copy(color = TextSecondary)
+            text = "Copyright © 2026 Omar Alaaeldein",
+            style = MaterialTheme.typography.bodySmall,
+            color = TextSecondary
         )
-        Spacer(Modifier.height(10.dp))
-        OutlinedButton(onClick = { showLicenses = true }) {
-            Text("Open-source licenses")
-        }
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = "Apache License 2.0 · Gateway tokens are encrypted on this device.",
+            style = MaterialTheme.typography.bodySmall,
+            color = TextMuted
+        )
     }
+    SettingsRowDivider()
+    SettingsNavRow(
+        title = "Open-source licenses",
+        subtitle = "Go and Android third-party notices",
+        onClick = { showLicenses = true }
+    )
 
     if (showLicenses) {
         LicensesDialog(onDismiss = { showLicenses = false })

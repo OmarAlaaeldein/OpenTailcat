@@ -10,7 +10,7 @@ Project metadata:
 - Android: `com.tailcat.vpn`, min API 26, target API 35, compile API 37.2
 - Toolchain: Kotlin 2.5.0, Gradle 9.9.4, JDK 21, Go 1.27.5, NDK `29.0.14206865`
 - Dependency versions: `gradle/libs.versions.toml`, `core-engine/go.mod`
-- Current version: 1.8.6 (`docs/releases/`)
+- Current version: 1.9.0 (`docs/releases/`)
 
 ## Status
 
@@ -181,14 +181,14 @@ Development previews are signed with the build machine's `~/.android/debug.keyst
 
 7. Stop all JVM daemons and shut down any emulators/simulators used during the release, and confirm they have exited.
 
-The `github` flavor enables the self-updater (`UPDATER_ENABLED = true`) and adds `REQUEST_INSTALL_PACKAGES`; `fdroid` compiles it out. Never put personal account names or tokens in tracked files.
+The `github` flavor enables the self-updater (`UPDATER_ENABLED = true`) and adds `REQUEST_INSTALL_PACKAGES`; `fdroid` compiles it out. Never put personal repository account slugs or tokens in tracked files (`AboutCard.kt` intentionally carries the author copyright notice).
 
 ## Conventions and pitfalls
 
 ### UI and theme
 
-- Dark Material3 Compose UI using tokens in `ui/theme/` (`AccentCyan`, `BgDark`, `SurfaceDark`, `SurfaceElevated`, etc.), with one package per screen under `ui/screens/`.
-- Never use black or near-black text. Every `on*` role in `Theme.kt` uses `TextPrimary` or `TextSecondary`, and `BgDark` is background-only (including in `themes.xml`). Filled buttons use `TailcatButtons.filled()` (`TextPrimary` on `AccentFill`), checkboxes use `TailcatButtons.checkbox()`. `AccentCyan` is for text, outlines, radios, and focus indicators, not as a fill behind light text. Map Material3 container roles explicitly in `Theme.kt` before using them. `ThemeContrastTest` enforces WCAG AA contrast and light content roles. QR code rendering uses black modules on white so scanners can read it.
+- Dark Material3 Compose UI using neutral slate surfaces and a single mint accent in `ui/theme/` (`AccentMint`, `AccentFill`, `BgDark`, `SurfaceDark`, `SurfaceElevated`, `SurfaceBar`, etc.), with a 3-tab bottom bar (`Connect`, `Share`, `Settings`) and one package per screen under `ui/screens/`.
+- Never use black or near-black text. Every `on*` role in `Theme.kt` uses `TextPrimary` or `TextSecondary`, `TailcatTheme` provides `LocalContentColor provides TextPrimary`, and `BgDark` is background-only (including in `themes.xml`). Filled buttons use `TailcatButtons.filled()` (`TextPrimary` on `AccentFill`), switches use `TailcatButtons.switchColors()`, checkboxes use `TailcatButtons.checkbox()`, and filter chips use `TailcatButtons.filterChipColors()`. `AccentMint` is for text, indicators, proven route hops, outlines, radios, and focus, not as a fill behind light text. Map Material3 container roles explicitly in `Theme.kt` before using them. `ThemeContrastTest` and `ThemeContentColorTest` enforce WCAG AA contrast and light content roles. QR code rendering uses black modules on white so scanners can read it.
 - Dialogs showing or accepting credentials must set `DialogProperties(securePolicy = SecureFlagPolicy.SecureOn)` and token inputs must use `KeyboardType.Password`.
 - No camera permission. QR generation and image import use ZXing `core` in memory via the system image picker URI grant, capped at 16 MiB encoded size and 2048 px per side.
 

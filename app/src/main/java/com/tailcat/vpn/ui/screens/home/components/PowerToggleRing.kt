@@ -42,41 +42,43 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import kotlin.math.abs
-import com.tailcat.vpn.core.model.TransportType
 import com.tailcat.vpn.core.model.TunnelState
-import com.tailcat.vpn.ui.theme.AmberConnecting
-import com.tailcat.vpn.ui.theme.AmberGlow
+import com.tailcat.vpn.ui.theme.AccentMint
 import com.tailcat.vpn.ui.theme.BorderSubtle
-import com.tailcat.vpn.ui.theme.EmeraldConnected
-import com.tailcat.vpn.ui.theme.EmeraldGlow
-import com.tailcat.vpn.ui.theme.GlassHighlight
 import com.tailcat.vpn.ui.theme.RedDegraded
-import com.tailcat.vpn.ui.theme.RedGlow
 import com.tailcat.vpn.ui.theme.SurfaceDark
 import com.tailcat.vpn.ui.theme.SurfaceElevated
-import com.tailcat.vpn.ui.theme.TextMuted
-import com.tailcat.vpn.ui.theme.VioletDerp
-import com.tailcat.vpn.ui.theme.VioletGlow
+import com.tailcat.vpn.ui.theme.TextSecondary
+import com.tailcat.vpn.ui.theme.YellowWarning
 import com.tailcat.vpn.ui.theme.rememberReducedMotion
+import kotlin.math.abs
 
 /**
- * The connect / disconnect control.
+ * Picks a balanced circular connect-ring diameter for both tall 20:9 phones
+ * and compact 16:9 screens without throwing on ultra-narrow split panes.
+ */
+internal fun powerRingSize(availableHeight: Dp, availableWidth: Dp): Dp {
+    val maxWidth = availableWidth.coerceAtLeast(0.dp)
+    if (maxWidth == 0.dp) return 0.dp
+    val preferred = (availableHeight.coerceAtLeast(0.dp) * 0.25f).coerceIn(144.dp, 188.dp)
+    return minOf(preferred, maxWidth)
+}
+
+/**
+ * Minimal circular connect / disconnect control in the dark-slate + mint palette.
  *
- * Drawn in a single draw pass instead of nested clipped boxes. Colors animate only
- * when the tunnel state changes; the pulse and the spinner exist only while
- * connecting and are read in the draw phase, so an idle ring does no
- * recomposition or per-frame work at all. With animations turned off in the
- * system settings nothing moves.
+ * Drawn in a single draw pass. Colors animate only when the tunnel state changes;
+ * the pulse and spinner exist only while connecting/reconnecting and are read in
+ * the draw phase, so an idle ring does zero per-frame work.
  *
- * The semantics (role, "Connect VPN" / "Disconnect VPN", state description)
- * are relied on by the emulator scripts and TalkBack; keep them.
+ * The semantics (role, "Connect VPN" / "Disconnect VPN", state description) are
+ * relied on by TalkBack and the emulator CI scripts; keep them.
  */
 @Composable
 fun PowerToggleRing(
     state: TunnelState,
-    transportType: TransportType,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -88,31 +90,29 @@ fun PowerToggleRing(
     val activeColor by animateColorAsState(
         targetValue = when (state) {
             TunnelState.DISCONNECTED -> BorderSubtle
-            TunnelState.CONNECTING, TunnelState.RECONNECTING -> AmberConnecting
-            TunnelState.CONNECTED -> if (transportType == TransportType.DERP_RELAY) VioletDerp else EmeraldConnected
+            TunnelState.CONNECTING, TunnelState.RECONNECTING -> YellowWarning
+            TunnelState.CONNECTED -> AccentMint
             TunnelState.DEGRADED -> RedDegraded
         },
-        animationSpec = tween(350),
+        animationSpec = tween(300),
         label = "activeColor"
     )
     val glowColor by animateColorAsState(
         targetValue = when (state) {
             TunnelState.DISCONNECTED -> Color.Transparent
-            TunnelState.CONNECTING, TunnelState.RECONNECTING -> AmberGlow
-            TunnelState.CONNECTED -> if (transportType == TransportType.DERP_RELAY) VioletGlow else EmeraldGlow
-            TunnelState.DEGRADED -> RedGlow
+            TunnelState.CONNECTING, TunnelState.RECONNECTING -> YellowWarning.copy(alpha = 0.22f)
+            TunnelState.CONNECTED -> AccentMint.copy(alpha = 0.22f)
+            TunnelState.DEGRADED -> RedDegraded.copy(alpha = 0.22f)
         },
-        animationSpec = tween(350),
+        animationSpec = tween(300),
         label = "glowColor"
     )
     val iconTint by animateColorAsState(
-        targetValue = if (state == TunnelState.DISCONNECTED) TextMuted else activeColor,
-        animationSpec = tween(350),
+        targetValue = if (state == TunnelState.DISCONNECTED) TextSecondary else activeColor,
+        animationSpec = tween(300),
         label = "iconTint"
     )
 
-    // 0..1, advancing only while connecting. The State is read inside the draw
-    // lambda below, so each frame invalidates drawing, never composition.
     val phase: State<Float> = if (isConnecting && !reducedMotion) {
         rememberInfiniteTransition(label = "connecting").animateFloat(
             initialValue = 0f,
@@ -151,7 +151,6 @@ fun PowerToggleRing(
             modifier = Modifier
                 .fillMaxSize()
                 .drawWithCache {
-                    // Built once per size / color change, not per frame.
                     val radius = size.minDimension / 2f
                     val center = Offset(size.width / 2f, size.height / 2f)
                     val glow = Brush.radialGradient(
@@ -162,32 +161,27 @@ fun PowerToggleRing(
                     )
                     val disc = Brush.verticalGradient(
                         colors = listOf(SurfaceElevated, SurfaceDark),
-                        startY = center.y - radius * 0.67f,
-                        endY = center.y + radius * 0.67f
+                        startY = center.y - radius * 0.68f,
+                        endY = center.y + radius * 0.68f
                     )
-                    val rim = Brush.verticalGradient(
-                        colors = listOf(GlassHighlight, Color.Transparent),
-                        startY = center.y - radius * 0.67f,
-                        endY = center.y
-                    )
-                    // Strokes are sized for a 220dp ring and scale with it.
-                    val unit = size.minDimension / 220.dp.toPx()
+                    val unit = size.minDimension / 180.dp.toPx()
                     val ringStroke = Stroke(width = 3.dp.toPx() * unit, cap = StrokeCap.Round)
                     val trackStroke = Stroke(width = 2.dp.toPx() * unit)
                     val hairline = Stroke(width = 1.dp.toPx() * unit)
                     onDrawBehind {
                         val pulse = if (isConnecting && !reducedMotion) {
-                            // Triangle wave 0..1..0 from the linear phase.
                             val t = phase.value
                             1f + 0.04f * (1f - abs(2f * t - 1f))
                         } else {
                             1f
                         }
                         if (glowColor.alpha > 0f) {
-                            scale(pulse, pivot = center) { drawCircle(brush = glow, radius = radius, center = center) }
+                            scale(pulse, pivot = center) {
+                                drawCircle(brush = glow, radius = radius, center = center)
+                            }
                         }
 
-                        val ringRadius = radius * 0.836f
+                        val ringRadius = radius * 0.84f
                         drawCircle(color = BorderSubtle, radius = ringRadius, center = center, style = trackStroke)
                         when {
                             isConnecting && !reducedMotion ->
@@ -202,17 +196,21 @@ fun PowerToggleRing(
                                 )
                             isConnecting || isConnected || isDegraded ->
                                 drawCircle(
-                                    color = if (isConnecting) activeColor.copy(alpha = 0.6f) else activeColor,
+                                    color = if (isConnecting) activeColor.copy(alpha = 0.65f) else activeColor,
                                     radius = ringRadius,
                                     center = center,
                                     style = ringStroke
                                 )
                         }
 
-                        val discRadius = radius * 0.673f
+                        val discRadius = radius * 0.68f
                         drawCircle(brush = disc, radius = discRadius, center = center)
-                        drawCircle(brush = rim, radius = discRadius, center = center, style = hairline)
-                        drawCircle(color = BorderSubtle, radius = discRadius, center = center, style = hairline)
+                        drawCircle(
+                            color = if (isConnected) AccentMint.copy(alpha = 0.35f) else BorderSubtle,
+                            radius = discRadius,
+                            center = center,
+                            style = hairline
+                        )
                     }
                 }
         )
@@ -221,7 +219,7 @@ fun PowerToggleRing(
             imageVector = Icons.Default.PowerSettingsNew,
             contentDescription = null,
             tint = iconTint,
-            modifier = Modifier.fillMaxSize(56f / 220f)
+            modifier = Modifier.fillMaxSize(48f / 180f)
         )
     }
 }

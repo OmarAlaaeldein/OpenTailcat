@@ -2,46 +2,35 @@ package com.tailcat.vpn.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Backdrop: a shared vertical gradient drawn once behind every screen.
-val BgTop = Color(0xFF0B1018)
-val BgBottom = Color(0xFF070A0F)
+// Neutral dark slate backdrop and surfaces. Never use BgDark for text or icons.
+val BgTop = Color(0xFF0C1016)
+val BgBottom = Color(0xFF0A0D12)
+val BgDark = Color(0xFF0B0F14)
 
-/** Page background. Never a text or icon color; content uses the Text* tokens. */
-val BgDark = Color(0xFF080C12)
+val SurfaceDark = Color(0xFF121820)
+val SurfaceElevated = Color(0xFF1A222B)
+val SurfaceBar = Color(0xFF0E1319)
+val BorderSubtle = Color(0xFF24303D)
 
-// Surfaces. Panels draw SurfaceDark with a translucent highlight on top
-// ("glass" without real-time blur, which is expensive on the API 26 baseline).
-val SurfaceDark = Color(0xFF141B25)
-val SurfaceElevated = Color(0xFF1C2532)
-val BorderSubtle = Color(0xFF2A3647)
+// Single primary accent: calm mint.
+// AccentMint is for text, indicators, proven route hops, outlines, and focus.
+// AccentFill is darker so TextPrimary stays >= 4.5:1 on filled controls while
+// AccentFill stays >= 3.0:1 against every dark surface (ThemeContrastTest).
+val AccentMint = Color(0xFF4AD295)
+val AccentFill = Color(0xFF167C60)
+val MintSurface = Color(0xFF10231D)
+val MintBorder = Color(0xFF1F4D3D)
 
-/** Hairline top edge of a panel. */
-val GlassHighlight = Color(0x14FFFFFF)
+// Semantic status tokens (used only for real status, warnings, and errors).
+val EmeraldConnected = AccentMint
+val YellowWarning = Color(0xFFE8B44B)
+val WarningSurface = Color(0xFF211B11)
+val WarningBorder = Color(0xFF4D3B18)
+val RedDegraded = Color(0xFFF07171)
+val ErrorSurface = Color(0xFF231416)
+val ErrorBorder = Color(0xFF54292D)
 
-val AccentCyan = Color(0xFF2DE0F2)
-
-/**
- * Fill for filled buttons. AccentCyan is too bright to carry light text, and
- * dark text on a bright fill reads as a light-theme control in a dark app, so
- * filled controls use this deeper cyan with TextPrimary on top.
- */
-val AccentFill = Color(0xFF007A90)
-
-val EmeraldConnected = Color(0xFF2FE38A)
-val EmeraldGlow = Color(0x4D2FE38A)
-
-val AmberConnecting = Color(0xFFFFC247)
-val AmberGlow = Color(0x4DFFC247)
-val YellowWarning = Color(0xFFFFC247)
-
-val VioletDerp = Color(0xFFB79CFF)
-val VioletGlow = Color(0x4DB79CFF)
-
-val RedDegraded = Color(0xFFFF6B6B)
-val RedGlow = Color(0x4DFF6B6B)
-
-// Text. Every foreground on every background used by the app is at least
-// 4.5:1 (WCAG AA); ThemeContrastTest enforces it.
-val TextPrimary = Color(0xFFF1F6FC)
-val TextSecondary = Color(0xFFAAB4C0)
-val TextMuted = Color(0xFF8896A6)
+// Light text tokens. Every foreground on every surface meets WCAG AA (>= 4.5:1).
+val TextPrimary = Color(0xFFF2F6FA)
+val TextSecondary = Color(0xFFAAB6C4)
+val TextMuted = Color(0xFF8795A6)

@@ -1,0 +1,1 @@
+Minimal dark-mint UI overhaul with a 3-tab bottom bar (Connect, Share, Settings), proven route-hop indicator, active policy disclosure pills, expandable live telemetry, and grouped settings with Material3 switches. Includes Go 1.27.5 and dependency security updates, plus engine, exit-node, storage, and service reliability hardening.

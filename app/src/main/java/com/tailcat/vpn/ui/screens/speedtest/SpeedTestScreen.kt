@@ -1,8 +1,9 @@
 package com.tailcat.vpn.ui.screens.speedtest
 
 import android.app.Activity
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +34,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -40,7 +42,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -49,11 +50,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tailcat.vpn.BuildConfig
 import com.tailcat.vpn.core.speedtest.FindingSeverity
@@ -61,21 +62,20 @@ import com.tailcat.vpn.core.speedtest.SpeedTestReport
 import com.tailcat.vpn.core.speedtest.SpeedTestStage
 import com.tailcat.vpn.core.speedtest.formatSpeedMbps
 import com.tailcat.vpn.ui.screens.speedtest.components.SpeedometerGauge
-import kotlinx.coroutines.launch
-import com.tailcat.vpn.ui.theme.panel
-import com.tailcat.vpn.ui.theme.TailcatButtons
-import com.tailcat.vpn.ui.theme.TailcatShapes
-import com.tailcat.vpn.ui.theme.AccentCyan
+import com.tailcat.vpn.ui.theme.AccentMint
 import com.tailcat.vpn.ui.theme.BorderSubtle
-import com.tailcat.vpn.ui.theme.EmeraldConnected
 import com.tailcat.vpn.ui.theme.RedDegraded
 import com.tailcat.vpn.ui.theme.SurfaceDark
 import com.tailcat.vpn.ui.theme.SurfaceElevated
+import com.tailcat.vpn.ui.theme.TailcatButtons
+import com.tailcat.vpn.ui.theme.TailcatShapes
+import com.tailcat.vpn.ui.theme.TailcatText
 import com.tailcat.vpn.ui.theme.TextMuted
 import com.tailcat.vpn.ui.theme.TextPrimary
 import com.tailcat.vpn.ui.theme.TextSecondary
-import com.tailcat.vpn.ui.theme.VioletDerp
 import com.tailcat.vpn.ui.theme.YellowWarning
+import com.tailcat.vpn.ui.theme.panel
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -93,19 +93,28 @@ fun SpeedTestScreen(
     val canCopyReport = testState.stage in listOf(SpeedTestStage.COMPLETED, SpeedTestStage.FAILED)
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
 
     DisposableEffect(viewModel) {
         onDispose {
-            // A rotation disposes this too, but the user has not left.
             if ((context as? Activity)?.isChangingConfigurations != true) viewModel.onScreenLeft()
         }
     }
 
     Scaffold(
         containerColor = Color.Transparent,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = {
+            SnackbarHost(snackbarHostState) { data ->
+                Snackbar(
+                    containerColor = SurfaceElevated,
+                    contentColor = TextPrimary,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.padding(16.dp)
+                ) {
+                    Text(data.visuals.message, fontSize = 13.sp)
+                }
+            }
+        },
         topBar = {
             TopAppBar(
                 title = { Text("Network benchmark", color = TextPrimary) },
@@ -127,7 +136,8 @@ fun SpeedTestScreen(
                                     nowUnixSec = System.currentTimeMillis() / 1000L,
                                     appVersion = BuildConfig.VERSION_NAME
                                 )
-                                clipboard.setText(AnnotatedString(report))
+                                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                cm?.setPrimaryClip(ClipData.newPlainText("OpenTailcat diagnostic report", report))
                                 scope.launch {
                                     snackbarHostState.showSnackbar("Report copied to clipboard")
                                 }
@@ -136,7 +146,7 @@ fun SpeedTestScreen(
                             Icon(
                                 imageVector = Icons.Default.ContentCopy,
                                 contentDescription = "Copy diagnostic report",
-                                tint = AccentCyan
+                                tint = AccentMint
                             )
                         }
                     }
@@ -145,7 +155,7 @@ fun SpeedTestScreen(
                             Icon(
                                 imageVector = Icons.Default.Refresh,
                                 contentDescription = "Reset",
-                                tint = AccentCyan
+                                tint = TextSecondary
                             )
                         }
                     }
@@ -160,43 +170,38 @@ fun SpeedTestScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = 16.dp)
         ) {
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-            // Direct Network Benchmark Disclaimer Banner
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .panel(TailcatShapes.Tile, fill = SurfaceElevated)
-                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .panel(TailcatShapes.Tile, fill = SurfaceDark)
+                    .padding(horizontal = 12.dp, vertical = 10.dp)
             ) {
                 val displayedTunnelState =
                     if (testState.stage == SpeedTestStage.IDLE) tunnelState else testState.tunnelState
                 Text(
                     text = SpeedTestBanner.text(testState.stage, testState.viaGateway, displayedTunnelState),
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        color = TextSecondary,
-                        fontSize = 11.sp
-                    )
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondary
                 )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
-            // Speedometer Arc Dial
             SpeedometerGauge(
                 currentSpeedMbps = testState.currentSpeedGauge,
                 stage = testState.stage
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-            // Progress Bar
             if (isTesting) {
                 LinearProgressIndicator(
                     progress = { testState.progress },
-                    color = AccentCyan,
+                    color = AccentMint,
                     trackColor = SurfaceElevated,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -207,49 +212,44 @@ fun SpeedTestScreen(
                 Spacer(modifier = Modifier.height(4.dp))
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
-            // 4-Card Telemetry Grid (latency, jitter, download, upload)
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     MetricTile(
-                        title = "HTTPS LATENCY",
-                        value = if (testState.pingMs > 0) "${testState.pingMs} ms" else "--",
+                        title = "HTTPS latency",
+                        value = if (testState.pingMs > 0) "${testState.pingMs} ms" else "—",
                         icon = Icons.Default.Timer,
-                        tint = AccentCyan,
                         isActive = testState.stage == SpeedTestStage.MEASURING_PING,
                         modifier = Modifier.weight(1f)
                     )
                     MetricTile(
-                        title = "HTTPS JITTER",
-                        value = if (testState.jitterMs > 0) "±${testState.jitterMs} ms" else "--",
+                        title = "HTTPS jitter",
+                        value = if (testState.jitterMs > 0) "±${testState.jitterMs} ms" else "—",
                         icon = Icons.Default.Waves,
-                        tint = AccentCyan,
                         isActive = testState.stage == SpeedTestStage.MEASURING_PING,
                         modifier = Modifier.weight(1f)
                     )
                 }
 
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     MetricTile(
-                        title = "DOWNLOAD",
-                        value = if (testState.downloadMbps > 0) "${formatSpeedMbps(testState.downloadMbps)} Mbps" else "--",
+                        title = "Download",
+                        value = if (testState.downloadMbps > 0) "${formatSpeedMbps(testState.downloadMbps)} Mbps" else "—",
                         icon = Icons.Default.ArrowDownward,
-                        tint = EmeraldConnected,
                         isActive = testState.stage == SpeedTestStage.TESTING_DOWNLOAD,
                         modifier = Modifier.weight(1f)
                     )
                     MetricTile(
-                        title = "UPLOAD",
-                        value = if (testState.uploadMbps > 0) "${formatSpeedMbps(testState.uploadMbps)} Mbps" else "--",
+                        title = "Upload",
+                        value = if (testState.uploadMbps > 0) "${formatSpeedMbps(testState.uploadMbps)} Mbps" else "—",
                         icon = Icons.Default.ArrowUpward,
-                        tint = VioletDerp,
                         isActive = testState.stage == SpeedTestStage.TESTING_UPLOAD,
                         modifier = Modifier.weight(1f)
                     )
@@ -259,68 +259,49 @@ fun SpeedTestScreen(
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "Latency and jitter time a complete HTTPS request, not a network round trip.",
-                style = MaterialTheme.typography.bodySmall.copy(color = TextMuted, fontSize = 11.sp)
+                style = MaterialTheme.typography.bodySmall,
+                color = TextMuted,
+                modifier = Modifier.fillMaxWidth()
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
             if (testState.stage == SpeedTestStage.FAILED) {
                 val headline = testState.errorMessage ?: "The benchmark could not complete"
-                Column(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                Column(modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
                     Text(
                         text = headline,
-                        style = MaterialTheme.typography.bodyMedium.copy(color = RedDegraded),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = RedDegraded,
                         modifier = Modifier.padding(bottom = 4.dp)
                     )
                     testState.findings
                         .filterNot { it.severity == FindingSeverity.ERROR && it.message == headline }
                         .forEach { finding ->
-                            Text(
-                                text = "• ${finding.message}",
-                                style = MaterialTheme.typography.bodySmall.copy(
-                                    color = when (finding.severity) {
-                                        FindingSeverity.ERROR -> RedDegraded
-                                        FindingSeverity.WARNING -> YellowWarning
-                                        FindingSeverity.INFO -> TextSecondary
-                                    },
-                                    fontSize = 11.sp
-                                ),
-                                modifier = Modifier.padding(bottom = 2.dp)
-                            )
+                            FindingLine(finding.message, finding.severity)
                         }
                 }
             } else if (testState.stage == SpeedTestStage.COMPLETED && testState.findings.isNotEmpty()) {
-                Column(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                Column(modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
                     testState.findings.forEach { finding ->
-                        Text(
-                            text = "• ${finding.message}",
-                            style = MaterialTheme.typography.bodySmall.copy(
-                                color = when (finding.severity) {
-                                    FindingSeverity.ERROR -> RedDegraded
-                                    FindingSeverity.WARNING -> YellowWarning
-                                    FindingSeverity.INFO -> TextSecondary
-                                },
-                                fontSize = 11.sp
-                            ),
-                            modifier = Modifier.padding(bottom = 2.dp)
-                        )
+                        FindingLine(finding.message, finding.severity)
                     }
                 }
             }
 
-            // Start / Retest Action Button
             Button(
                 onClick = { viewModel.startSpeedTest() },
                 enabled = !isTesting,
                 colors = TailcatButtons.filled(),
-                shape = RoundedCornerShape(14.dp),
+                shape = TailcatShapes.Control,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp)
+                    .height(48.dp)
             ) {
                 Icon(
                     imageVector = if (testState.stage == SpeedTestStage.COMPLETED) Icons.Default.Refresh else Icons.Default.PlayArrow,
-                    contentDescription = null
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
@@ -330,13 +311,30 @@ fun SpeedTestScreen(
                         SpeedTestStage.FAILED -> "Retry test"
                         else -> "Running benchmark…"
                     },
-                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp)
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    softWrap = false
                 )
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(20.dp))
         }
     }
+}
+
+@Composable
+private fun FindingLine(message: String, severity: FindingSeverity) {
+    Text(
+        text = "• $message",
+        style = MaterialTheme.typography.bodySmall,
+        color = when (severity) {
+            FindingSeverity.ERROR -> RedDegraded
+            FindingSeverity.WARNING -> YellowWarning
+            FindingSeverity.INFO -> TextSecondary
+        },
+        modifier = Modifier.padding(bottom = 2.dp)
+    )
 }
 
 @Composable
@@ -344,15 +342,15 @@ private fun MetricTile(
     title: String,
     value: String,
     icon: ImageVector,
-    tint: Color,
     isActive: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val borderColor = if (isActive) tint else BorderSubtle
+    val borderColor = if (isActive) AccentMint else BorderSubtle
+    val iconTint = if (isActive) AccentMint else TextSecondary
 
     Box(
         modifier = modifier
-            .panel(TailcatShapes.Tile, border = borderColor)
+            .panel(TailcatShapes.Tile, fill = SurfaceDark, border = borderColor)
             .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
         Column {
@@ -360,25 +358,26 @@ private fun MetricTile(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = tint,
-                    modifier = Modifier.size(16.dp)
+                    tint = iconTint,
+                    modifier = Modifier.size(15.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        color = TextSecondary,
-                        fontSize = 11.sp
-                    )
+                    style = MaterialTheme.typography.labelMedium,
+                    color = TextSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = value,
-                style = MaterialTheme.typography.titleLarge.copy(
-                    color = TextPrimary,
-                    fontSize = 18.sp
-                )
+                style = TailcatText.MetricLarge,
+                color = TextPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                softWrap = false
             )
         }
     }
