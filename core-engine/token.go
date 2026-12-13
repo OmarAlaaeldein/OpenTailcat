@@ -94,7 +94,7 @@ func (t *ParsedToken) IsConnectable() bool {
 		!t.IsExpired()
 }
 
-// ParseToken parses and classifies a Tailcat connection token using upstream Tailcat v0.4.0
+// ParseToken parses and classifies a Tailcat connection token using upstream Tailcat v0.8.0
 // ParseAddr as the authority. No silent trimming or mutations are performed.
 func ParseToken(raw string) (_ *ParsedToken, err error) {
 	defer recoverExported("ParseToken", &err)
@@ -178,8 +178,8 @@ func ParseToken(raw string) (_ *ParsedToken, err error) {
 			RawToken:       raw,
 			Classification: ClassificationInvalid,
 			ErrorCode:      ErrBase64Char,
-			ErrorMessage:   fmt.Sprintf("invalid character %q in Base64URL token payload", c),
-		}, fmt.Errorf("invalid character %q in Base64URL token payload", c)
+			ErrorMessage:   "invalid character in Base64URL token payload",
+		}, errors.New("invalid character in Base64URL token payload")
 	}
 
 	if len(b64Payload)%4 == 1 {
@@ -197,8 +197,8 @@ func ParseToken(raw string) (_ *ParsedToken, err error) {
 			RawToken:       raw,
 			Classification: ClassificationInvalid,
 			ErrorCode:      ErrBase64Decode,
-			ErrorMessage:   fmt.Sprintf("base64 decode: %v", err),
-		}, fmt.Errorf("base64 decode: %w", err)
+			ErrorMessage:   "invalid Base64URL encoding",
+		}, errors.New("invalid Base64URL encoding")
 	}
 
 	rawMap, keyOrder, code, err := parseStrictTokenMap(cborBytes)
@@ -444,8 +444,8 @@ func ParseToken(raw string) (_ *ParsedToken, err error) {
 				RawToken:       raw,
 				Classification: ClassificationInvalid,
 				ErrorCode:      ErrUnknownField,
-				ErrorMessage:   fmt.Sprintf("unknown token field %q", k),
-			}, fmt.Errorf("unknown token field %q", k)
+				ErrorMessage:   "unknown token field",
+			}, errors.New("unknown token field")
 		}
 	}
 
@@ -551,8 +551,8 @@ func ParseToken(raw string) (_ *ParsedToken, err error) {
 	if err != nil {
 		pt.Classification = ClassificationInvalid
 		pt.ErrorCode = ErrCborMalformed
-		pt.ErrorMessage = fmt.Sprintf("upstream tailcat parser rejected token: %v", err)
-		return pt, fmt.Errorf("upstream tailcat parser rejected token: %w", err)
+		pt.ErrorMessage = "upstream tailcat parser rejected token"
+		return pt, errors.New("upstream tailcat parser rejected token")
 	}
 	if err := rejectUnsafeDERPNodes(ci.Region); err != nil {
 		pt.Classification = ClassificationInvalid
@@ -596,17 +596,42 @@ var (
 	derpLocalUseNAT64  = netip.MustParsePrefix("64:ff9b:1::/48")
 )
 
+func asciiLower(s string) string {
+	var b strings.Builder
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if c >= 'A' && c <= 'Z' {
+			if b.Len() == 0 {
+				b.Grow(len(s))
+				b.WriteString(s[:i])
+			}
+			b.WriteByte(c + ('a' - 'A'))
+		} else if b.Len() > 0 {
+			b.WriteByte(c)
+		}
+	}
+	if b.Len() == 0 {
+		return s
+	}
+	return b.String()
+}
+
 func rejectUnsafeDERPEndpoint(label, value string) error {
 	if value == "" {
 		return nil
+	}
+	for i := 0; i < len(value); i++ {
+		if value[i] > 0x7f {
+			return fmt.Errorf("embedded DERP %s contains non-ASCII characters", label)
+		}
 	}
 	if value == "none" {
 		if label == "IPv4" || label == "IPv6" {
 			return nil
 		}
-		return fmt.Errorf("embedded DERP %s cannot be %q", label, value)
+		return fmt.Errorf("embedded DERP %s cannot be \"none\"", label)
 	}
-	lower := strings.TrimRight(strings.ToLower(value), ".")
+	lower := strings.TrimRight(asciiLower(value), ".")
 	if lower == "localhost" || strings.HasSuffix(lower, ".localhost") || lower == "ip6-localhost" ||
 		lower == "metadata.google.internal" || lower == "metadata.internal" {
 		return fmt.Errorf("embedded DERP %s is a loopback name", label)
@@ -659,7 +684,7 @@ func hostnameHasEmbeddedIP(value string) bool {
 	if i := strings.IndexByte(host, '%'); i >= 0 {
 		host = host[:i]
 	}
-	labels := strings.Split(strings.ToLower(host), ".")
+	labels := strings.Split(asciiLower(host), ".")
 	for i := 0; i+3 < len(labels); i++ {
 		if _, err := netip.ParseAddr(strings.Join(labels[i:i+4], ".")); err == nil {
 			return true
@@ -695,7 +720,7 @@ func parseStructuredDERPRegions(rawList []any) ([]*tailcfg.DERPRegion, error) {
 		}
 		for k := range m {
 			if !allowedEmbeddedRegionFields[k] {
-				return nil, fmt.Errorf("embedded region has unknown field %q", k)
+				return nil, errors.New("embedded region has unknown field")
 			}
 		}
 		var rID int64
@@ -715,7 +740,7 @@ func parseStructuredDERPRegions(rawList []any) ([]*tailcfg.DERPRegion, error) {
 			rID = int64(ri + 1)
 		}
 		if rID < 1 || rID > 65535 {
-			return nil, fmt.Errorf("embedded region has invalid region ID: %d", rID)
+			return nil, errors.New("embedded region has invalid region ID")
 		}
 
 		reg := &tailcfg.DERPRegion{
@@ -751,7 +776,7 @@ func parseStructuredDERPRegions(rawList []any) ([]*tailcfg.DERPRegion, error) {
 					}
 					for k := range nM {
 						if !allowedEmbeddedNodeFields[k] {
-							return nil, fmt.Errorf("embedded DERP node has unknown field %q", k)
+							return nil, errors.New("embedded DERP node has unknown field")
 						}
 					}
 					node := &tailcfg.DERPNode{

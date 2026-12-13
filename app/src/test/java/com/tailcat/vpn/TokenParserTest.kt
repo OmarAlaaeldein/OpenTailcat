@@ -200,10 +200,10 @@ class TokenParserTest {
         fun cborBytes(b: ByteArray): ByteArray = byteArrayOf((0x40 + 24).toByte(), b.size.toByte()) + b
         fun cborText(s: String): ByteArray {
             val utf8 = s.toByteArray(Charsets.UTF_8)
-            return if (utf8.size <= 23) {
-                byteArrayOf((0x60 + utf8.size).toByte()) + utf8
-            } else {
-                byteArrayOf((0x60 + 24).toByte(), utf8.size.toByte()) + utf8
+            return when {
+                utf8.size <= 23 -> byteArrayOf((0x60 + utf8.size).toByte()) + utf8
+                utf8.size <= 255 -> byteArrayOf((0x60 + 24).toByte(), utf8.size.toByte()) + utf8
+                else -> byteArrayOf((0x60 + 25).toByte(), (utf8.size shr 8).toByte(), (utf8.size and 0xff).toByte()) + utf8
             }
         }
         fun tokenWithDerpNode(fields: List<Pair<String, String>>): String {
@@ -215,27 +215,62 @@ class TokenParserTest {
             }
             val regionBytes = byteArrayOf(0xA2.toByte()) +
                 cborText("i") + byteArrayOf(0x18, 0x01) +
-                cborText("n") + byteArrayOf(0x81.toByte()) + nodeBytes
+                cborText("N") + byteArrayOf(0x81.toByte()) + nodeBytes
             val top = byteArrayOf(0xA3.toByte()) +
                 cborText("p") + cborBytes(p) +
                 cborText("k") + cborBytes(k) +
-                cborText("r") + regionBytes
+                cborText("r") + byteArrayOf(0x81.toByte()) + regionBytes
             return "tc" + java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(top)
         }
 
-        val badTokens = listOf(
-            tokenWithDerpNode(listOf("h" to "localhost.")),
-            tokenWithDerpNode(listOf("h" to "derp.example:443")),
-            tokenWithDerpNode(listOf("h" to "none")),
-            tokenWithDerpNode(listOf("h" to "derp.example", "6" to "64:ff9b::127.0.0.1")),
-            tokenWithDerpNode(listOf("h" to "derp.example", "6" to "64:ff9b:1::1")),
-            tokenWithDerpNode(listOf("h" to "derp.example", "6" to "::1.1.1.1"))
+        // Control: valid embedded region passes so the negative cases below
+        // actually reach the endpoint checks instead of failing on structure.
+        val control = TokenParser.parse(tokenWithDerpNode(listOf("h" to "derp.example", "4" to "none")))
+        assertEquals(TokenClassification.VALID_OFFICIAL_RESOLVED, control.classification)
+        assertTrue(control.isConnectable)
+
+        val badCases = listOf(
+            "trailing dot localhost" to listOf("h" to "localhost."),
+            "colon host" to listOf("h" to "derp.example:443"),
+            "none host" to listOf("h" to "none"),
+            "nat64 loopback" to listOf("h" to "derp.example", "6" to "64:ff9b::127.0.0.1"),
+            "local-use nat64" to listOf("h" to "derp.example", "6" to "64:ff9b:1::1"),
+            "ipv4-compatible ipv6" to listOf("h" to "derp.example", "6" to "::1.1.1.1"),
+            "non-ascii U+0130 host" to listOf("h" to "\u0130p6-localhost"),
+            "non-ascii ipv4 digits" to listOf("h" to "derp.example", "4" to "\u0661.\u0661.\u0661.\u0661"),
+            "invalid ipv6 zero-group ellipsis" to listOf("h" to "derp.example", "6" to "1:2:3:4:5:6:7::8"),
+            "ipv6 link-local with zone" to listOf("h" to "derp.example", "6" to "fe80::1%eth0"),
+            "ipv6 empty zone" to listOf("h" to "derp.example", "6" to "2001:db8::1%")
         )
-        for (bad in badTokens) {
-            val parsed = TokenParser.parse(bad)
-            assertEquals("Expected INVALID for $bad", TokenClassification.INVALID, parsed.classification)
+        for ((name, fields) in badCases) {
+            val parsed = TokenParser.parse(tokenWithDerpNode(fields))
+            assertEquals("Expected INVALID for $name", TokenClassification.INVALID, parsed.classification)
+            assertEquals(
+                "Expected ERR_INVALID_STRUCTURED_REGION for $name (${parsed.errorMessage})",
+                com.tailcat.vpn.core.token.TokenErrorCode.ERR_INVALID_STRUCTURED_REGION,
+                parsed.errorCode
+            )
             assertFalse(parsed.isConnectable)
         }
+
+        // Valid IPv6 forms must still parse without invoking DNS.
+        val validV6 = TokenParser.parse(tokenWithDerpNode(listOf("h" to "derp.example", "6" to "2001:db8::1")))
+        assertEquals(TokenClassification.VALID_OFFICIAL_RESOLVED, validV6.classification)
+
+        // Nested map key > 128 bytes must be rejected as ERR_CBOR_MALFORMED.
+        val overKey = "k".repeat(129)
+        val overKeyParsed = TokenParser.parse(tokenWithDerpNode(listOf("h" to "derp.example", overKey to "v")))
+        assertEquals(TokenClassification.INVALID, overKeyParsed.classification)
+        assertEquals(com.tailcat.vpn.core.token.TokenErrorCode.ERR_CBOR_MALFORMED, overKeyParsed.errorCode)
+
+        // Error messages must not echo attacker-supplied field names, and
+        // ParsedToken.toString() must redact rawToken.
+        val secretField = "secret_unknown_field"
+        val unknownParsed = TokenParser.parse(tokenWithDerpNode(listOf("h" to "derp.example", secretField to "v")))
+        assertEquals(TokenClassification.INVALID, unknownParsed.classification)
+        assertFalse(unknownParsed.errorMessage.orEmpty().contains(secretField))
+        assertFalse(control.toString().contains(control.rawToken))
+        assertTrue(control.toString().contains("<redacted>"))
     }
 
     companion object {

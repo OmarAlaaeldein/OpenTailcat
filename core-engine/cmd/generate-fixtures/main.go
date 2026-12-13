@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/fxamacker/cbor/v2"
 	"github.com/tailscale/tailcat"
@@ -450,7 +451,7 @@ func main() {
 		{
 			Name:                   "official_valid_short",
 			Token:                  officialShortToken,
-			Description:            "Official Tailcat v0.4.0 short token with deterministic p, k, and region i (302)",
+			Description:            "Official Tailcat v0.8.0 short token with deterministic p, k, and region i (302)",
 			ExpectedClassification: "VALID_OFFICIAL_SHORT",
 			ExpectedNodeKeyHex:     hex.EncodeToString(nodePubBytes[:]),
 			ExpectedDiscoKeyHex:    hex.EncodeToString(discoPubBytes[:]),
@@ -460,7 +461,7 @@ func main() {
 		{
 			Name:                   "official_valid_resolved",
 			Token:                  officialResolvedToken,
-			Description:            "Official Tailcat v0.4.0 resolved token with deterministic p, k, and embedded region array r",
+			Description:            "Official Tailcat v0.8.0 resolved token with deterministic p, k, and embedded region array r",
 			ExpectedClassification: "VALID_OFFICIAL_RESOLVED",
 			ExpectedNodeKeyHex:     hex.EncodeToString(nodePubBytes[:]),
 			ExpectedDiscoKeyHex:    hex.EncodeToString(discoPubBytes[:]),
@@ -867,6 +868,9 @@ func main() {
 		{"invalid_mapped_ipv6_hostname_unspecified_hex", "Hexadecimal IPv4-mapped unspecified hostname literal is rejected", "ERR_INVALID_STRUCTURED_REGION", nil, map[string]any{"h": "::ffff:0:0"}},
 		{"invalid_mapped_ipv6_ipv4_field_unspecified", "IPv4-mapped unspecified literal in the IPv4 endpoint field is rejected", "ERR_INVALID_STRUCTURED_REGION", nil, map[string]any{"4": "::ffff:0.0.0.0"}},
 		{"invalid_mapped_ipv6_ipv4_field_unspecified_hex", "Hexadecimal IPv4-mapped unspecified literal in the IPv4 endpoint field is rejected", "ERR_INVALID_STRUCTURED_REGION", nil, map[string]any{"4": "::ffff:0:0"}},
+		{"invalid_non_ascii_derp_hostname", "Non-ASCII DERP hostname (including U+0130) is rejected consistently", "ERR_INVALID_STRUCTURED_REGION", nil, map[string]any{"h": "\u0130p6-localhost"}},
+		{"invalid_non_ascii_derp_ipv4", "Non-ASCII digits in DERP IPv4 field are rejected consistently", "ERR_INVALID_STRUCTURED_REGION", nil, map[string]any{"4": "\u0661.\u0661.\u0661.\u0661"}},
+		{"invalid_nested_key_over_128_bytes", "Nested map key exceeding 128 bytes is rejected as malformed CBOR", "ERR_CBOR_MALFORMED", nil, map[string]any{strings.Repeat("k", 129): "v"}},
 		{"valid_structured_optional_null_fields", "Optional upstream strings and node integers accept CBOR null", "", map[string]any{"c": nil, "m": nil}, map[string]any{"n": nil, "i": nil, "t": nil, "4": nil, "6": nil, "s": nil, "d": nil}},
 		{"valid_structured_null_nodes", "An omitted or null nodes array is accepted by upstream", "", map[string]any{"N": nil}, nil},
 		{"valid_structured_wire_fields", "All supported embedded DERP wire fields retain their upstream types", "", map[string]any{"c": "test", "m": "Test region"}, map[string]any{"n": "test-node", "i": int64(1), "t": "cert.example.com", "4": "192.0.2.1", "6": "2001:db8::1", "s": int64(3478), "d": int64(443)}},

@@ -2,7 +2,7 @@
   {
     "name": "official_valid_short",
     "token": "tco2FwWCAHo3y8FCCTyLdV3BsQ6Gy0JjdK0WqoU-0L38CyuG0cfGFrWCBYaa_0UFSXMsuq7V5d-bMKbaMcsOV0K61a1KGnaPGme2FpGQEu",
-    "description": "Official Tailcat v0.4.0 short token with deterministic p, k, and region i (302)",
+    "description": "Official Tailcat v0.8.0 short token with deterministic p, k, and region i (302)",
     "expectedClassification": "VALID_OFFICIAL_SHORT",
     "expectedNodeKeyHex": "07a37cbc142093c8b755dc1b10e86cb426374ad16aa853ed0bdfc0b2b86d1c7c",
     "expectedDiscoKeyHex": "5869aff450549732cbaaed5e5df9b30a6da31cb0e5742bad5ad4a1a768f1a67b",
@@ -12,7 +12,7 @@
   {
     "name": "official_valid_resolved",
     "token": "tco2FwWCAHo3y8FCCTyLdV3BsQ6Gy0JjdK0WqoU-0L38CyuG0cfGFrWCBYaa_0UFSXMsuq7V5d-bMKbaMcsOV0K61a1KGnaPGme2FygaFhToGjYWhudGMzMDFhLmlwbi5kZXZhNG4xOTkuMzguMTgxLjE2NmE2cDI2MDc6Zjc0MDpmOjoyNmI",
-    "description": "Official Tailcat v0.4.0 resolved token with deterministic p, k, and embedded region array r",
+    "description": "Official Tailcat v0.8.0 resolved token with deterministic p, k, and embedded region array r",
     "expectedClassification": "VALID_OFFICIAL_RESOLVED",
     "expectedNodeKeyHex": "07a37cbc142093c8b755dc1b10e86cb426374ad16aa853ed0bdfc0b2b86d1c7c",
     "expectedDiscoKeyHex": "5869aff450549732cbaaed5e5df9b30a6da31cb0e5742bad5ad4a1a768f1a67b",
@@ -616,6 +616,30 @@
     "description": "Hexadecimal IPv4-mapped unspecified literal in the IPv4 endpoint field is rejected",
     "expectedClassification": "INVALID",
     "expectedErrorCode": "ERR_INVALID_STRUCTURED_REGION",
+    "hasEmbeddedRegion": false
+  },
+  {
+    "name": "invalid_non_ascii_derp_hostname",
+    "token": "tco2FrWCAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4_QGFwWCABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fIGFygaJhToGhYWhuxLBwNi1sb2NhbGhvc3RhaQE",
+    "description": "Non-ASCII DERP hostname (including U+0130) is rejected consistently",
+    "expectedClassification": "INVALID",
+    "expectedErrorCode": "ERR_INVALID_STRUCTURED_REGION",
+    "hasEmbeddedRegion": false
+  },
+  {
+    "name": "invalid_non_ascii_derp_ipv4",
+    "token": "tco2FrWCAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4_QGFwWCABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fIGFygaJhToGiYTRr2aEu2aEu2aEu2aFhaHBkZXJwLmV4YW1wbGUuY29tYWkB",
+    "description": "Non-ASCII digits in DERP IPv4 field are rejected consistently",
+    "expectedClassification": "INVALID",
+    "expectedErrorCode": "ERR_INVALID_STRUCTURED_REGION",
+    "hasEmbeddedRegion": false
+  },
+  {
+    "name": "invalid_nested_key_over_128_bytes",
+    "token": "tco2FrWCAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4_QGFwWCABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fIGFygaJhToGiYWhwZGVycC5leGFtcGxlLmNvbXiBa2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2trYXZhaQE",
+    "description": "Nested map key exceeding 128 bytes is rejected as malformed CBOR",
+    "expectedClassification": "INVALID",
+    "expectedErrorCode": "ERR_CBOR_MALFORMED",
     "hasEmbeddedRegion": false
   },
   {

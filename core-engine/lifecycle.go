@@ -81,7 +81,22 @@ type TailcatCore struct {
 
 var globalCore = &TailcatCore{}
 
-const stopWaitTimeout = 3 * time.Second
+var stopWaitTimeout = 3 * time.Second
+
+// recordHealth updates the heartbeat timestamp only while bridge is still the
+// active session's current bridge, so a late DiscoPing from a detached or
+// stopped bridge cannot re-stamp healthUnix after Stop/Detach zeroed it.
+func (c *TailcatCore) recordHealth(sess *session, bridge *TunBridge) {
+	if sess == nil || bridge == nil {
+		return
+	}
+	c.mu.Lock()
+	if c.sess == sess && sess.bridge == bridge &&
+		(c.state == StateRunning || c.state == StateAttaching) {
+		c.healthUnix.Store(time.Now().Unix())
+	}
+	c.mu.Unlock()
+}
 
 // markFailed fails the session only when bridge is still the session's
 // current bridge, checked under the same lock that publishes bridges. A pump
@@ -123,11 +138,20 @@ func closeSession(sess *session) {
 	}
 	sess.cancel()
 	sess.closeOnce.Do(func() {
+		deadline := time.Now().Add(stopWaitTimeout)
 		if sess.prepareDone != nil {
 			select {
 			case <-sess.prepareDone:
-			case <-time.After(stopWaitTimeout):
-				log.Printf("Tailcat session close waiting for Prepare exceeded %s", stopWaitTimeout)
+			default:
+				if rem := time.Until(deadline); rem > 0 {
+					timer := time.NewTimer(rem)
+					select {
+					case <-sess.prepareDone:
+						timer.Stop()
+					case <-timer.C:
+						log.Printf("Tailcat session close waiting for Prepare exceeded %s", stopWaitTimeout)
+					}
+				}
 			}
 		}
 		// sess.bridge/sess.client are published under globalCore.mu by
@@ -159,7 +183,19 @@ func closeSession(sess *session) {
 		}()
 		select {
 		case <-done:
-		case <-time.After(stopWaitTimeout):
+			return
+		default:
+		}
+		rem := time.Until(deadline)
+		if rem <= 0 {
+			log.Printf("Tailcat session close exceeded %s; finishing in background", stopWaitTimeout)
+			return
+		}
+		timer := time.NewTimer(rem)
+		defer timer.Stop()
+		select {
+		case <-done:
+		case <-timer.C:
 			log.Printf("Tailcat session close exceeded %s; finishing in background", stopWaitTimeout)
 		}
 	})
@@ -369,7 +405,7 @@ func AttachTun(tunFD int) (err error) {
 		bridge.SetDNSConfig(*dns)
 	}
 	bridge.onHealth = func() {
-		globalCore.healthUnix.Store(time.Now().Unix())
+		globalCore.recordHealth(sess, bridge)
 	}
 	bridge.setOnPumpDead(func(pumpErr error) {
 		globalCore.markFailed(sess, bridge, pumpErr)

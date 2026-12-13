@@ -482,33 +482,72 @@ func TestCBORNestedKeyLengthCapAndUnsafeDerpToken(t *testing.T) {
 	nodePub := key.NodePrivateFromRaw32(mem.B(nodeRaw[:])).Public()
 	discoPub := key.DiscoPrivateFromRaw32(mem.B(discoRaw[:])).Public()
 
-	// Oversized nested map key (> 128 bytes) must be rejected by strict CBOR validator.
-	overKey := strings.Repeat("k", 129)
-	oversizeMap := map[string]any{
-		"p": nodePub.AppendTo(nil),
-		"k": discoPub.AppendTo(nil),
-		"r": map[string]any{
-			"i": uint64(900),
-			"n": []any{map[string]any{"h": "derp.example", overKey: "v"}},
-		},
-	}
-	raw, _ := cbor.Marshal(oversizeMap)
-	if pt, err := ParseToken("tc" + base64.RawURLEncoding.EncodeToString(raw)); err == nil || pt.IsConnectable() {
-		t.Fatalf("expected oversized nested key token rejection, got err=%v", err)
-	}
-
-	for _, badHost := range []string{"localhost.", "derp.example:443", "none"} {
+	makeToken := func(node map[string]any) string {
 		wireMap := map[string]any{
 			"p": nodePub.AppendTo(nil),
 			"k": discoPub.AppendTo(nil),
-			"r": map[string]any{
-				"i": uint64(900),
-				"n": []any{map[string]any{"h": badHost, "4": "none"}},
+			"r": []any{
+				map[string]any{
+					"i": uint64(900),
+					"N": []any{node},
+				},
 			},
 		}
-		b, _ := cbor.Marshal(wireMap)
-		if pt, err := ParseToken("tc" + base64.RawURLEncoding.EncodeToString(b)); err == nil || pt.IsConnectable() {
-			t.Fatalf("expected unsafe DERP host %q to be rejected", badHost)
+		b, err := cbor.Marshal(wireMap)
+		if err != nil {
+			t.Fatalf("cbor.Marshal: %v", err)
 		}
+		return "tc" + base64.RawURLEncoding.EncodeToString(b)
+	}
+
+	// Control: a structurally valid embedded region passes.
+	if pt, err := ParseToken(makeToken(map[string]any{"h": "derp.example", "4": "none"})); err != nil || pt.Classification != ClassificationValidOfficialResolved {
+		t.Fatalf("expected valid control token, got cls=%s code=%s err=%v", pt.Classification, pt.ErrorCode, err)
+	}
+
+	// Oversized nested map key (> 128 bytes) must be rejected by strict CBOR validator.
+	overKey := strings.Repeat("k", 129)
+	if pt, err := ParseToken(makeToken(map[string]any{"h": "derp.example", overKey: "v"})); err == nil || pt.IsConnectable() || pt.ErrorCode != ErrCborMalformed {
+		t.Fatalf("expected ERR_CBOR_MALFORMED for oversized nested key, got code=%s err=%v", pt.ErrorCode, err)
+	}
+
+	// Unsafe DERP hosts/endpoints must reach the structured-region rules, not fail earlier on shape.
+	cases := []struct {
+		name string
+		node map[string]any
+	}{
+		{"trailing_dot_localhost", map[string]any{"h": "localhost.", "4": "none"}},
+		{"colon_host", map[string]any{"h": "derp.example:443", "4": "none"}},
+		{"none_host", map[string]any{"h": "none", "4": "none"}},
+		{"nat64_loopback", map[string]any{"h": "derp.example", "6": "64:ff9b::127.0.0.1"}},
+		{"local_use_nat64", map[string]any{"h": "derp.example", "6": "64:ff9b:1::1"}},
+		{"ipv4_compat_ipv6", map[string]any{"h": "derp.example", "6": "::1.1.1.1"}},
+		{"non_ascii_host", map[string]any{"h": "\u0130p6-localhost"}},
+	}
+	for _, tc := range cases {
+		pt, err := ParseToken(makeToken(tc.node))
+		if err == nil || pt.IsConnectable() {
+			t.Fatalf("%s: expected rejection, got err=%v", tc.name, err)
+		}
+		if pt.ErrorCode != ErrInvalidStructuredRegion {
+			t.Fatalf("%s: expected %s, got %s (%s)", tc.name, ErrInvalidStructuredRegion, pt.ErrorCode, pt.ErrorMessage)
+		}
+	}
+
+	// Error messages must not echo attacker/token-supplied field names or characters.
+	secretField := "super_secret_field_name"
+	unknownMap := map[string]any{
+		"p":         nodePub.AppendTo(nil),
+		"k":         discoPub.AppendTo(nil),
+		"i":         uint64(1),
+		secretField: "val",
+	}
+	raw, _ := cbor.Marshal(unknownMap)
+	pt, err := ParseToken("tc" + base64.RawURLEncoding.EncodeToString(raw))
+	if err == nil || pt.ErrorCode != ErrUnknownField {
+		t.Fatalf("expected ERR_UNKNOWN_FIELD, got code=%s err=%v", pt.ErrorCode, err)
+	}
+	if strings.Contains(pt.ErrorMessage, secretField) || strings.Contains(err.Error(), secretField) {
+		t.Fatalf("error message echoed token field name: %q", pt.ErrorMessage)
 	}
 }

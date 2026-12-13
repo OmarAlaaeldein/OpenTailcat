@@ -1,7 +1,5 @@
 package com.tailcat.vpn.core.token
 
-import java.net.Inet6Address
-import java.net.InetAddress
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.charset.CharacterCodingException
@@ -102,6 +100,11 @@ data class ParsedToken(
     override fun hashCode(): Int {
         return rawToken.hashCode()
     }
+
+    override fun toString(): String =
+        "ParsedToken(rawToken=<redacted>, classification=$classification, errorCode=$errorCode, " +
+            "serverKeyShort=$serverKeyShort, derpRegionId=$derpRegionId, " +
+            "hasEmbeddedRegion=$hasEmbeddedRegion, expiresAtUnixSec=$expiresAtUnixSec)"
 }
 
 sealed class TokenValidationState {
@@ -159,7 +162,7 @@ object TokenParser {
     }
 
     /**
-     * Strictly parses and classifies a Tailcat token using upstream Tailcat v0.4.0 as authority.
+     * Strictly parses and classifies a Tailcat token using upstream Tailcat v0.8.0 as authority.
      * No silent trimming or field rewriting is performed.
      */
     fun parse(input: String): ParsedToken {
@@ -241,7 +244,7 @@ object TokenParser {
                     rawToken = input,
                     classification = TokenClassification.INVALID,
                     errorCode = TokenErrorCode.ERR_BASE64_CHAR,
-                    errorMessage = "invalid character '$c' in Base64URL token payload"
+                    errorMessage = "invalid character in Base64URL token payload"
                 )
             }
         }
@@ -267,7 +270,7 @@ object TokenParser {
                 rawToken = input,
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_BASE64_DECODE,
-                errorMessage = "base64 decode: ${e.message}"
+                errorMessage = "invalid Base64URL encoding"
             )
         }
 
@@ -316,7 +319,7 @@ object TokenParser {
                     rawToken = input,
                     classification = TokenClassification.INVALID,
                     errorCode = TokenErrorCode.ERR_UNKNOWN_FIELD,
-                    errorMessage = "unknown token field \"$k\""
+                    errorMessage = "unknown token field"
                 )
             }
 
@@ -622,7 +625,7 @@ object TokenParser {
                 val name = key as? String
                     ?: throw IllegalArgumentException("embedded region has unknown field")
                 if (name !in allowedEmbeddedRegionFields) {
-                    throw IllegalArgumentException("embedded region has unknown field \"$name\"")
+                    throw IllegalArgumentException("embedded region has unknown field")
                 }
             }
             val idVal = item["i"]
@@ -637,7 +640,7 @@ object TokenParser {
                 else -> throw IllegalArgumentException("invalid region ID in embedded region")
             }
             if (rIdLong !in 1L..65535L) {
-                throw IllegalArgumentException("embedded region has invalid region ID: $rIdLong")
+                throw IllegalArgumentException("embedded region has invalid region ID")
             }
             val rId = rIdLong.toInt()
             if (ri == 0) {
@@ -659,7 +662,7 @@ object TokenParser {
                         val name = key as? String
                             ?: throw IllegalArgumentException("embedded DERP node has unknown field")
                         if (name !in allowedEmbeddedNodeFields) {
-                            throw IllegalArgumentException("embedded DERP node has unknown field \"$name\"")
+                            throw IllegalArgumentException("embedded DERP node has unknown field")
                         }
                     }
                     val host = nItem["h"] as? String
@@ -704,19 +707,38 @@ object TokenParser {
         return true
     }
 
+    private fun asciiLower(s: String): String {
+        var sb: StringBuilder? = null
+        for (i in s.indices) {
+            val c = s[i]
+            if (c in 'A'..'Z') {
+                if (sb == null) {
+                    sb = StringBuilder(s.length).append(s, 0, i)
+                }
+                sb.append((c.code + ('a'.code - 'A'.code)).toChar())
+            } else {
+                sb?.append(c)
+            }
+        }
+        return sb?.toString() ?: s
+    }
+
     private fun rejectUnsafeDerpEndpoint(label: String, value: String) {
         if (value.isEmpty()) return
+        if (value.any { it.code > 0x7f }) {
+            throw IllegalArgumentException("embedded DERP $label contains non-ASCII characters")
+        }
         if (value == "none") {
             if (label == "IPv4" || label == "IPv6") return
-            throw IllegalArgumentException("embedded DERP $label cannot be $value")
+            throw IllegalArgumentException("embedded DERP $label cannot be \"none\"")
         }
-        val lower = value.lowercase().trimEnd('.')
+        val lower = asciiLower(value).trimEnd('.')
         if (lower == "localhost" || lower.endsWith(".localhost") || lower == "ip6-localhost" ||
             lower == "metadata.google.internal" || lower == "metadata.internal"
         ) {
             throw IllegalArgumentException("embedded DERP $label is a loopback name")
         }
-        val ip = literalIp(value)
+        val ip = literalIpBytes(value)
         if (ip == null) {
             if (value.contains(':')) {
                 throw IllegalArgumentException("embedded DERP $label contains ':' without being a valid IP")
@@ -729,97 +751,195 @@ object TokenParser {
         rejectUnsafeDerpIp(label, ip)
     }
 
-    private fun rejectUnsafeDerpIp(label: String, ip: InetAddress) {
-        if (ip.isLoopbackAddress) {
-            throw IllegalArgumentException("embedded DERP $label is a loopback address")
+    private fun rejectUnsafeDerpIp(label: String, raw: ByteArray) {
+        // Apply the IPv4 policy to IPv4-mapped IPv6 literals (::ffff:w.x.y.z),
+        // matching Go netip.Addr.Unmap().
+        val bytes = if (raw.size == 16 && isIpv4MappedIpv6(raw)) raw.copyOfRange(12, 16) else raw
+        if (bytes.size == 4) {
+            val b0 = bytes[0].toInt() and 0xff
+            val b1 = bytes[1].toInt() and 0xff
+            val b2 = bytes[2].toInt() and 0xff
+            val b3 = bytes[3].toInt() and 0xff
+            if (b0 == 127) {
+                throw IllegalArgumentException("embedded DERP $label is a loopback address")
+            }
+            if (b0 == 0 && b1 == 0 && b2 == 0 && b3 == 0) {
+                throw IllegalArgumentException("embedded DERP $label is unspecified")
+            }
+            if (b0 == 169 && b1 == 254) {
+                throw IllegalArgumentException("embedded DERP $label is a link-local address")
+            }
+            if ((b0 and 0xf0) == 0xe0) {
+                throw IllegalArgumentException("embedded DERP $label is a multicast address")
+            }
+            return
         }
-        if (ip.isAnyLocalAddress) {
-            throw IllegalArgumentException("embedded DERP $label is unspecified")
-        }
-        if (ip.isLinkLocalAddress) {
-            throw IllegalArgumentException("embedded DERP $label is a link-local address")
-        }
-        if (ip.isMulticastAddress) {
-            throw IllegalArgumentException("embedded DERP $label is a multicast address")
-        }
-        if (ip is Inet6Address) {
-            val raw = ip.address
-            if (raw.size == 16) {
-                // Deprecated IPv4-compatible IPv6 ::/96
-                if ((0 until 12).all { raw[it] == 0.toByte() }) {
-                    throw IllegalArgumentException("embedded DERP $label uses deprecated IPv4-compatible IPv6")
+        if (bytes.size == 16) {
+            val b0 = bytes[0].toInt() and 0xff
+            val b1 = bytes[1].toInt() and 0xff
+            if ((0 until 15).all { bytes[it] == 0.toByte() } && bytes[15] == 1.toByte()) {
+                throw IllegalArgumentException("embedded DERP $label is a loopback address")
+            }
+            if (bytes.all { it == 0.toByte() }) {
+                throw IllegalArgumentException("embedded DERP $label is unspecified")
+            }
+            if (b0 == 0xfe && (b1 and 0xc0) == 0x80) {
+                throw IllegalArgumentException("embedded DERP $label is a link-local address")
+            }
+            if (b0 == 0xff) {
+                if ((b1 and 0x0f) == 0x02) {
+                    throw IllegalArgumentException("embedded DERP $label is a link-local address")
                 }
-                // RFC 8215 local-use NAT64 64:ff9b:1::/48
-                if (raw[0] == 0x00.toByte() && raw[1] == 0x64.toByte() &&
-                    raw[2] == 0xff.toByte() && raw[3] == 0x9b.toByte() &&
-                    raw[4] == 0x00.toByte() && raw[5] == 0x01.toByte()
-                ) {
-                    throw IllegalArgumentException("embedded DERP $label uses local-use NAT64")
-                }
-                // Well-known NAT64 64:ff9b::/96: validate the embedded IPv4 address
-                if (raw[0] == 0x00.toByte() && raw[1] == 0x64.toByte() &&
-                    raw[2] == 0xff.toByte() && raw[3] == 0x9b.toByte() &&
-                    (4 until 12).all { raw[it] == 0.toByte() }
-                ) {
-                    val v4 = InetAddress.getByAddress(raw.copyOfRange(12, 16))
-                    rejectUnsafeDerpIp(label, v4)
-                }
+                throw IllegalArgumentException("embedded DERP $label is a multicast address")
+            }
+            // Deprecated IPv4-compatible IPv6 ::/96
+            if ((0 until 12).all { bytes[it] == 0.toByte() }) {
+                throw IllegalArgumentException("embedded DERP $label uses deprecated IPv4-compatible IPv6")
+            }
+            // RFC 8215 local-use NAT64 64:ff9b:1::/48
+            if (b0 == 0x00 && b1 == 0x64 &&
+                bytes[2] == 0xff.toByte() && bytes[3] == 0x9b.toByte() &&
+                bytes[4] == 0x00.toByte() && bytes[5] == 0x01.toByte()
+            ) {
+                throw IllegalArgumentException("embedded DERP $label uses local-use NAT64")
+            }
+            // Well-known NAT64 64:ff9b::/96: validate the embedded IPv4 address
+            if (b0 == 0x00 && b1 == 0x64 &&
+                bytes[2] == 0xff.toByte() && bytes[3] == 0x9b.toByte() &&
+                (4 until 12).all { bytes[it] == 0.toByte() }
+            ) {
+                rejectUnsafeDerpIp(label, bytes.copyOfRange(12, 16))
             }
         }
     }
 
+    private fun isIpv4MappedIpv6(b: ByteArray): Boolean =
+        b.size == 16 &&
+            (0 until 10).all { b[it] == 0.toByte() } &&
+            b[10] == 0xff.toByte() && b[11] == 0xff.toByte()
+
     private fun hostnameHasEmbeddedIp(value: String): Boolean {
-        val host = value.substringBefore('%').lowercase()
+        val host = asciiLower(value.substringBefore('%'))
         val labels = host.split('.')
         if (labels.size < 4) return false
         for (i in 0..labels.size - 4) {
             val candidate = labels.subList(i, i + 4).joinToString(".")
-            if (literalIpv4(candidate) != null) return true
+            if (literalIpv4Bytes(candidate) != null) return true
         }
         return false
     }
 
-    private fun literalIpv4(value: String): InetAddress? {
+    private fun literalIpv4Bytes(value: String): ByteArray? {
         val parts = value.split('.')
         if (parts.size != 4) return null
         val bytes = ByteArray(4)
         for (i in 0 until 4) {
             val part = parts[i]
-            if (part.isEmpty() || part.length > 3 || !part.all { it.isDigit() }) return null
+            if (part.isEmpty() || part.length > 3 || !part.all { it in '0'..'9' }) return null
             // Match Go netip.ParseAddr and DnsValidator: leading zeroes are
             // rejected so 01.02.03.04 cannot slip through token validation.
-            if (part.length > 1 && part.startsWith("0")) return null
+            if (part.length > 1 && part[0] == '0') return null
             val n = part.toIntOrNull() ?: return null
             if (n !in 0..255) return null
             bytes[i] = n.toByte()
         }
-        return InetAddress.getByAddress(bytes)
+        return bytes
     }
 
-    private fun literalIp(value: String): InetAddress? {
+    /**
+     * Pure IPv4/IPv6 literal parser matching Go netip.ParseAddr semantics.
+     * Never calls InetAddress.getByName, so a token string can never trigger DNS.
+     */
+    private fun literalIpBytes(value: String): ByteArray? {
         if (value.contains(':')) {
-            if (value.contains('%')) {
-                val zone = value.substringAfter('%')
-                if (zone.isEmpty()) return null
-            }
-            val host = value.substringBefore('%')
-            if (!host.all { it.isDigit() || it in 'a'..'f' || it in 'A'..'F' || it == ':' || it == '.' }) {
-                return null
-            }
-            if (host.contains('.')) {
-                val tail = host.substringAfterLast(':')
-                if (literalIpv4(tail) == null) return null
-            }
-            return runCatching {
-                // Java collapses IPv4-mapped IPv6 (::ffff:127.0.0.1) to an
-                // Inet4Address. Keep it: Go's netip applies loopback and
-                // link-local checks to the unmapped IPv4 address, and the
-                // previous `is Inet6Address` guard let mapped loopback and
-                // link-local values through as if they were hostnames.
-                InetAddress.getByName(host)
-            }.getOrNull()
+            return literalIpv6Bytes(value)
         }
-        return literalIpv4(value)
+        return literalIpv4Bytes(value)
+    }
+
+    private fun literalIpv6Bytes(value: String): ByteArray? {
+        val host = if (value.contains('%')) {
+            val pct = value.indexOf('%')
+            if (pct == value.length - 1) return null
+            value.substring(0, pct)
+        } else {
+            value
+        }
+        if (host.length < 2) return null
+
+        val ip = ByteArray(16)
+        var ellipsis = -1
+        var i = 0
+        var pos = 0
+
+        if (host[0] == ':' && host[1] == ':') {
+            ellipsis = 0
+            pos = 2
+            if (pos == host.length) return ip
+        }
+
+        while (i < 16) {
+            var acc = 0
+            var digits = 0
+            val groupStart = pos
+            while (pos < host.length) {
+                val nibble = hexNibble(host[pos])
+                if (nibble < 0) break
+                digits++
+                if (digits > 4) return null
+                acc = (acc shl 4) or nibble
+                pos++
+            }
+            if (digits == 0) return null
+
+            if (pos < host.length && host[pos] == '.') {
+                if (ellipsis < 0 && i != 12) return null
+                if (i + 4 > 16) return null
+                val v4 = literalIpv4Bytes(host.substring(groupStart)) ?: return null
+                v4.copyInto(ip, destinationOffset = i)
+                i += 4
+                pos = host.length
+                break
+            }
+
+            ip[i] = (acc shr 8).toByte()
+            ip[i + 1] = (acc and 0xff).toByte()
+            i += 2
+
+            if (pos == host.length) break
+            if (host[pos] != ':') return null
+            pos++
+            if (pos == host.length) return null
+            if (host[pos] == ':') {
+                if (ellipsis >= 0) return null
+                ellipsis = i
+                pos++
+                if (pos == host.length) break
+            }
+        }
+
+        if (pos != host.length) return null
+        if (i < 16) {
+            if (ellipsis < 0) return null
+            val shift = 16 - i
+            for (j in i - 1 downTo ellipsis) {
+                ip[j + shift] = ip[j]
+            }
+            for (j in ellipsis + shift - 1 downTo ellipsis) {
+                ip[j] = 0
+            }
+        } else if (ellipsis >= 0) {
+            // Go netip rejects "::" when it represents zero groups.
+            return null
+        }
+        return ip
+    }
+
+    private fun hexNibble(c: Char): Int = when (c) {
+        in '0'..'9' -> c - '0'
+        in 'a'..'f' -> c - 'a' + 10
+        in 'A'..'F' -> c - 'A' + 10
+        else -> -1
     }
 }
 
@@ -897,7 +1017,7 @@ class StrictCborReader(private val data: ByteArray) {
             val kStr = String(readBytes(kLen.toInt()), Charsets.UTF_8)
 
             if (seenExactKeys.contains(kStr)) {
-                throw StrictCborException(TokenErrorCode.ERR_DUPLICATE_KEY, "duplicate map key: \"$kStr\"")
+                throw StrictCborException(TokenErrorCode.ERR_DUPLICATE_KEY, "duplicate map key in token")
             }
             seenExactKeys.add(kStr)
 
@@ -905,7 +1025,7 @@ class StrictCborReader(private val data: ByteArray) {
             // reported before its value is decoded. (A key with invalid UTF-8
             // decodes with U+FFFD and is unknown, as it is in Go.)
             if (!TokenParser.ALLOWED_CANONICAL_FIELDS.contains(kStr)) {
-                throw StrictCborException(TokenErrorCode.ERR_UNKNOWN_FIELD, "unknown or alias token field \"$kStr\"")
+                throw StrictCborException(TokenErrorCode.ERR_UNKNOWN_FIELD, "unknown or alias token field")
             }
 
             val v = readStrictValue(0)
@@ -988,11 +1108,12 @@ class StrictCborReader(private val data: ByteArray) {
                     val kInfo = kHdr and 0x1f
                     if (kMajor != 3) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "nested key must be text string")
                     val kLen = readLength(kInfo)
+                    if (kLen > 128) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "nested map key exceeds maximum length")
                     if (kLen > remaining().toLong()) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "nested key exceeds remaining CBOR bytes")
                     val kStr = decodeUtf8Strict(readBytes(kLen.toInt()), "nested map key")
                     // Go reports nested duplicates as malformed CBOR (only
                     // top-level duplicates have their own code); match it.
-                    if (seen.contains(kStr)) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "duplicate nested key: \"$kStr\"")
+                    if (seen.contains(kStr)) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "duplicate key in nested map")
                     seen.add(kStr)
                     map[kStr] = readStrictValue(depth + 1)
                 }

@@ -133,3 +133,40 @@ func TestPreferenceSurvivesAShrinkingServerList(t *testing.T) {
 		t.Fatalf("with one server left, dial went to %s, want %s", got, a)
 	}
 }
+
+func TestShrunkListWithHighPreferenceStillFailsOverOnTimeout(t *testing.T) {
+	dead, live := udpServer(t, false), udpServer(t, true)
+	withDNSServers(t, []string{dead, live})
+	// Simulate a preference left over from a larger previous list (2 % 2 == 0).
+	dnsPreferred.Store(2)
+
+	first := dialResolver(t)
+	if got := first.RemoteAddr().String(); got != dead {
+		t.Fatalf("first dial went to %s, want %s", got, dead)
+	}
+	if err := exchange(first, 50*time.Millisecond); err == nil {
+		t.Fatal("dead server should time out")
+	}
+
+	retry := dialResolver(t)
+	if got := retry.RemoteAddr().String(); got != live {
+		t.Fatalf("retry after timeout with raw preferred >= n went to %s, want %s", got, live)
+	}
+}
+
+func TestUpdateNetworkStateResetsDNSPreference(t *testing.T) {
+	dead, live := udpServer(t, false), udpServer(t, true)
+	withDNSServers(t, []string{dead, live})
+	dnsPreferred.Store(5)
+
+	payload := `{"isOnline":true,"networkType":"WIFI","interfaces":[],"dnsServers":["` + live + `","` + dead + `"]}`
+	if err := UpdateNetworkState(payload); err != nil {
+		t.Fatalf("UpdateNetworkState: %v", err)
+	}
+	if got := dnsPreferred.Load(); got != 0 {
+		t.Fatalf("expected dnsPreferred reset to 0 after UpdateNetworkState, got %d", got)
+	}
+	if got := dialResolver(t).RemoteAddr().String(); got != live {
+		t.Fatalf("expected first server from updated list %s, got %s", live, got)
+	}
+}

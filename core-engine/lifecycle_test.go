@@ -651,3 +651,120 @@ func TestDetachTunWithoutSessionFails(t *testing.T) {
 		t.Fatal("DetachTun without a prepared session returned nil")
 	}
 }
+
+type blockingCloseClient struct {
+	prepareTestClient
+	release chan struct{}
+}
+
+func (c *blockingCloseClient) Close() error {
+	<-c.release
+	return nil
+}
+
+func TestCloseSessionUsesOneSharedDeadline(t *testing.T) {
+	orig := stopWaitTimeout
+	stopWaitTimeout = 200 * time.Millisecond
+	t.Cleanup(func() { stopWaitTimeout = orig })
+
+	releaseClose := make(chan struct{})
+	defer close(releaseClose)
+	prepDone := make(chan struct{})
+	go func() {
+		time.Sleep(130 * time.Millisecond)
+		close(prepDone)
+	}()
+
+	ctx, cancel := context.WithCancel(context.Background())
+	sess := &session{
+		ctx:         ctx,
+		cancel:      cancel,
+		prepareDone: prepDone,
+		client:      &blockingCloseClient{release: releaseClose},
+	}
+
+	start := time.Now()
+	closeSession(sess)
+	elapsed := time.Since(start)
+	// Before the fix, prepareDone (130 ms) + close wait (200 ms) took ~330 ms.
+	// With one shared 200 ms deadline, closeSession must finish near 200 ms.
+	if elapsed > 280*time.Millisecond {
+		t.Fatalf("closeSession took %v; expected single shared bound of %v", elapsed, stopWaitTimeout)
+	}
+}
+
+func TestTunBridgeStartStopConcurrentAndUnstartedStopFast(t *testing.T) {
+	r1, w1, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r1.Close()
+	defer w1.Close()
+
+	unstarted, err := newTunBridge(int(r1.Fd()), &prepareTestClient{}, nil, "DERP_RELAY", 10, 1, context.Background(), 1280)
+	if err != nil {
+		t.Fatal(err)
+	}
+	start := time.Now()
+	if err := unstarted.Stop(); err != nil {
+		t.Fatalf("unstarted Stop: %v", err)
+	}
+	assertFastTeardown(t, "unstarted TunBridge.Stop", start)
+
+	r2, w2, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r2.Close()
+	defer w2.Close()
+
+	b, err := newTunBridge(int(r2.Fd()), &prepareTestClient{}, nil, "DERP_RELAY", 10, 2, context.Background(), 1280)
+	if err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		_ = b.Start()
+	}()
+	_ = b.Stop()
+	<-done
+}
+
+func TestStaleBridgeHealthCallbackIgnoredAfterDetachAndStop(t *testing.T) {
+	_ = Stop()
+	installClient(t, &prepareTestClient{})
+	if err := Prepare(officialTestToken(t)); err != nil {
+		t.Fatalf("Prepare: %v", err)
+	}
+	defer func() { _ = Stop() }()
+
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	defer w.Close()
+	if err := AttachTun(int(r.Fd())); err != nil {
+		t.Fatalf("AttachTun: %v", err)
+	}
+	globalCore.mu.Lock()
+	warm := globalCore.sess.bridge
+	globalCore.mu.Unlock()
+
+	if err := DetachTun(); err != nil {
+		t.Fatalf("DetachTun: %v", err)
+	}
+	warm.onHealth()
+	if h := globalCore.healthUnix.Load(); h != 0 {
+		t.Fatalf("stale bridge onHealth stamped healthUnix=%d after DetachTun; want 0", h)
+	}
+
+	if err := Stop(); err != nil {
+		t.Fatalf("Stop: %v", err)
+	}
+	warm.onHealth()
+	if h := globalCore.healthUnix.Load(); h != 0 {
+		t.Fatalf("stale bridge onHealth stamped healthUnix=%d after Stop; want 0", h)
+	}
+}

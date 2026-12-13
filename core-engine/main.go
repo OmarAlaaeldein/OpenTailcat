@@ -126,7 +126,17 @@ func (c *dnsServerConn) Read(b []byte) (int, error) {
 	case isTimeout(err):
 		// Only the first timeout for this server moves the preference, so
 		// parallel A and AAAA queries that stall together advance it once.
-		dnsPreferred.CompareAndSwap(c.idx, (c.idx+1)%c.n)
+		// Compare modulo c.n so a shrunk server list cannot strand the CAS on
+		// an out-of-range raw index.
+		for {
+			cur := dnsPreferred.Load()
+			if cur%c.n != c.idx {
+				break
+			}
+			if dnsPreferred.CompareAndSwap(cur, (c.idx+1)%c.n) {
+				break
+			}
+		}
 	}
 	return n, err
 }
@@ -183,6 +193,7 @@ func UpdateNetworkState(networkStateJSON string) (err error) {
 		netStateMu.Lock()
 		customIfs = nil
 		customDNSList = nil
+		dnsPreferred.Store(0)
 		netStateMu.Unlock()
 		return nil
 	}
@@ -240,6 +251,7 @@ func UpdateNetworkState(networkStateJSON string) (err error) {
 	netStateMu.Lock()
 	customIfs = ifs
 	customDNSList = payload.DNSServers
+	dnsPreferred.Store(0)
 	mon := activeMonitor
 	netStateMu.Unlock()
 	setDefaultRouteInterface(strings.TrimSpace(payload.DefaultInterface))

@@ -14,12 +14,48 @@ import (
 // completes; a TLS handshake is required to confirm end-to-end IPv6 egress.
 var ipv6EgressProbeDst = netip.MustParseAddrPort("[2606:4700:4700::1111]:443")
 
-const ipv6EgressProbeTimeout = 3 * time.Second
+var (
+	ipv6EgressProbeTimeout    = 5 * time.Second
+	ipv6EgressProbeAttempts   = 2
+	ipv6EgressProbeRetryDelay = 250 * time.Millisecond
+	ipv6EgressReprobeInterval = 30 * time.Second
+	probeIPv6EgressAttempt    = probeIPv6EgressOnce
+)
 
 // probeIPv6Egress reports whether the gateway can complete an authenticated
 // TCP/TLS exchange to a public IPv6 destination through Tailcat DialTCP.
-// Returns false on any failure (no IPv6 WAN, filtered SNI, slow path, etc.).
+// Retries once on failure so a transient handshake hiccup during Prepare does
+// not permanently latch IPv6 off. Returns false if all attempts fail or ctx
+// is cancelled.
 func probeIPv6Egress(ctx context.Context, client TunnelClient) bool {
+	if client == nil {
+		return false
+	}
+	attempts := ipv6EgressProbeAttempts
+	if attempts < 1 {
+		attempts = 1
+	}
+	for i := 0; i < attempts; i++ {
+		if ctx.Err() != nil {
+			return false
+		}
+		if probeIPv6EgressAttempt(ctx, client) {
+			return true
+		}
+		if i+1 < attempts && ipv6EgressProbeRetryDelay > 0 {
+			timer := time.NewTimer(ipv6EgressProbeRetryDelay)
+			select {
+			case <-ctx.Done():
+				timer.Stop()
+				return false
+			case <-timer.C:
+			}
+		}
+	}
+	return false
+}
+
+func probeIPv6EgressOnce(ctx context.Context, client TunnelClient) bool {
 	if client == nil {
 		return false
 	}

@@ -147,13 +147,13 @@ func parseStrictTokenMap(cborBytes []byte) (result map[string]any, keys []string
 
 		// Check duplicate exact keys
 		if seenExactKeys[keyStr] {
-			return nil, nil, ErrDuplicateKey, fmt.Errorf("duplicate map key: %q", keyStr)
+			return nil, nil, ErrDuplicateKey, errors.New("duplicate map key in token")
 		}
 		seenExactKeys[keyStr] = true
 
 		// Check that key is a permitted canonical field name (reject aliases and mixed-case)
 		if !allowedCanonicalFields[keyStr] {
-			return nil, nil, ErrUnknownField, fmt.Errorf("unknown or alias token field %q", keyStr)
+			return nil, nil, ErrUnknownField, errors.New("unknown or alias token field")
 		}
 
 		// Parse value strictly
@@ -281,7 +281,7 @@ func (r *strictCborReader) readStrictValue(depth int) (any, error) {
 			}
 			kStr := string(kB)
 			if seen[kStr] {
-				return nil, fmt.Errorf("duplicate key in nested map: %q", kStr)
+				return nil, errors.New("duplicate key in nested map")
 			}
 			seen[kStr] = true
 

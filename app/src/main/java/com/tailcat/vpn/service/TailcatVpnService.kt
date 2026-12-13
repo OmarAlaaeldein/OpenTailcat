@@ -446,11 +446,12 @@ class TailcatVpnService : VpnService() {
         checkNotShuttingDown(epoch)
 
         // Prepare measured gateway IPv6 egress; refuse a resolver it cannot reach
-        // before any route or DNS server is installed.
+        // before any route or DNS server is installed. Retryable rather than
+        // permanent because gateway IPv6 WAN reachability can be transient.
         DnsValidator.gatewayRejection(
             dnsValidation,
             app.tunnelEngine.getStats().ipv6Egress
-        )?.let { throw PermanentStartFailure(it) }
+        )?.let { throw IllegalStateException(it) }
 
         // Snapshot once so warm and routed interfaces exclude the same apps.
         val excludedApps = resolveExcludedApplications()

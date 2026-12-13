@@ -50,6 +50,7 @@ type TunBridge struct {
 	// udpRelatching guards the probe it starts (noteUDPFlowEnded).
 	udpUnanswered atomic.Int32
 	udpRelatching atomic.Bool
+	ipv6Reprobing atomic.Bool
 
 	ctx    context.Context
 	cancel context.CancelFunc
@@ -92,6 +93,8 @@ type TunBridge struct {
 	netstack   *netstackProxy
 	tunWriteMu sync.Mutex
 
+	startMu  sync.Mutex
+	started  bool
 	closed   atomic.Bool
 	wg       sync.WaitGroup
 	readDone chan struct{}
@@ -207,6 +210,7 @@ func newTunBridge(
 		ctx:       ctx,
 		cancel:    cancel,
 		lastTime:  time.Now(),
+		readDone:  make(chan struct{}),
 	}
 	b.lastDiscoOK.Store(time.Now().Unix())
 	if rttMs > 0 {
@@ -369,38 +373,40 @@ func (b *TunBridge) Start() error {
 	udpReady := make(chan struct{})
 	healthReady := make(chan struct{})
 
-	readDone := make(chan struct{})
-	b.readDone = readDone
-	b.wg.Add(1)
+	b.startMu.Lock()
+	if b.closed.Load() {
+		b.startMu.Unlock()
+		return context.Canceled
+	}
+	b.started = true
+	b.wg.Add(5)
+	b.startMu.Unlock()
+
 	go func() {
-		defer close(readDone)
+		defer close(b.readDone)
 		defer b.wg.Done()
 		defer b.recoverPump("tun read")
 		b.reportPumpDead(b.readLoop(tunReady))
 	}()
 
-	b.wg.Add(1)
 	go func() {
 		defer b.wg.Done()
 		defer b.recoverPump("gvisor output")
 		b.reportPumpDead(b.netstack.writeLoop(gvisorReady))
 	}()
 
-	b.wg.Add(1)
 	go func() {
 		defer b.wg.Done()
 		defer b.recoverPump("udp gc")
 		b.netstack.cleanupIdleUDPFlows(udpReady)
 	}()
 
-	b.wg.Add(1)
 	go func() {
 		defer b.wg.Done()
 		defer b.recoverPump("health/rate")
 		b.rateCalcLoop(healthReady)
 	}()
 
-	b.wg.Add(1)
 	go func() {
 		defer b.wg.Done()
 		defer b.recoverPumpLogOnly("egress probe")
@@ -432,9 +438,13 @@ func (b *TunBridge) Start() error {
 
 // Stop terminates packet pumps and closes open descriptors.
 func (b *TunBridge) Stop() error {
+	b.startMu.Lock()
 	if b.closed.Swap(true) {
+		b.startMu.Unlock()
 		return nil
 	}
+	started := b.started
+	b.startMu.Unlock()
 
 	b.cancel()
 	// Closing the pollable TUN file wakes the reader immediately.
@@ -447,22 +457,31 @@ func (b *TunBridge) Stop() error {
 	// bounded deadline.
 	done := make(chan struct{})
 	go func() {
-		if b.readDone != nil {
+		defer close(done)
+		defer func() {
+			if r := recover(); r != nil {
+				log.Printf("Tailcat bridge stop panic (contained): %v @ %s", r, panicSite())
+			}
+		}()
+		if started && b.readDone != nil {
+			timer := time.NewTimer(stopWaitTimeout / 2)
 			select {
 			case <-b.readDone:
-			case <-time.After(stopWaitTimeout / 2):
+				timer.Stop()
+			case <-timer.C:
 			}
 		}
 		if b.netstack != nil {
 			b.netstack.Close()
 		}
 		b.wg.Wait()
-		close(done)
 	}()
+	timer := time.NewTimer(stopWaitTimeout)
+	defer timer.Stop()
 	select {
 	case <-done:
 		return nil
-	case <-time.After(stopWaitTimeout):
+	case <-timer.C:
 		return errors.New("timeout waiting for packet pumps to stop")
 	}
 }
@@ -843,6 +862,7 @@ func (b *TunBridge) rateCalcLoop(ready chan struct{}) {
 	}
 	var lastRTTSample time.Time
 	var lastUDPReprobe time.Time
+	lastIPv6Reprobe := time.Now()
 
 	for {
 		select {
@@ -890,6 +910,19 @@ func (b *TunBridge) rateCalcLoop(ready chan struct{}) {
 					defer b.wg.Done()
 					b.reprobeUDP()
 				}()
+			}
+
+			if !b.closed.Load() && !b.ipv6Egress.Load() &&
+				t.Sub(lastIPv6Reprobe) >= ipv6EgressReprobeInterval {
+				if b.ipv6Reprobing.CompareAndSwap(false, true) {
+					lastIPv6Reprobe = t
+					b.wg.Add(1)
+					go func() {
+						defer b.wg.Done()
+						defer b.ipv6Reprobing.Store(false)
+						b.reprobeIPv6()
+					}()
+				}
 			}
 		}
 	}
@@ -965,6 +998,18 @@ func (b *TunBridge) reprobeUDP() {
 	defer cancel()
 	if prober.SupportsUDP(ctx) {
 		b.tcpOnly.Store(false)
+	}
+}
+
+// reprobeIPv6 clears a false ipv6Egress latch when gateway IPv6 WAN recovers.
+// It probes only through Tailcat Client.DialTCP, never direct OS sockets.
+func (b *TunBridge) reprobeIPv6() {
+	defer b.recoverPumpLogOnly("ipv6 reprobe")
+	if b.client == nil {
+		return
+	}
+	if probeIPv6EgressAttempt(b.ctx, b.client) {
+		b.ipv6Egress.Store(true)
 	}
 }
 
