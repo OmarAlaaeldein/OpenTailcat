@@ -4,9 +4,11 @@ Android app for self-hosted [Tailcat](https://github.com/tailscale/tailcat) exit
 
 Independent community project, not affiliated with Tailscale Inc.
 
-| Connect | Share | Benchmark | Settings |
-| --- | --- | --- | --- |
-| ![Connect screen](docs/screenshots/home-connected.png) | ![Share setup](docs/screenshots/share-setup.png) | ![Network benchmark](docs/screenshots/network-benchmark.png) | ![Settings screen](docs/screenshots/settings.png) |
+<p align="center">
+  <img src="docs/screenshots/home-connected.png" alt="Connect screen" width="260">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/share-setup.png" alt="Share screen" width="260">
+</p>
 
 ## What it does
 
