@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_service_desc">OpenTailcat VPN-kapcsolat</string>
+    <string name="vpn_channel_name">VPN-állapot</string>
+    <string name="vpn_channel_desc">Kapcsolat állapota és forgalmi statisztikák</string>
+    <string name="share_channel_name">Kapcsolat megosztása</string>
+    <string name="share_channel_desc">Akkor jelenik meg, amikor ez a telefon megosztja a kapcsolatát</string>
+    <string name="share_alert_channel_name">Megosztási kérések</string>
+    <string name="share_alert_channel_desc">Értesítés, amikor egy eszköz kapcsolódást kér</string>
+    <string name="common_cancel">Mégse</string>
+    <string name="common_close">Bezárás</string>
+    <string name="common_delete">Törlés</string>
+    <string name="common_retry">Újra</string>
+    <string name="common_back">Vissza</string>
+    <string name="common_off">Ki</string>
+    <string name="common_unknown">Ismeretlen</string>
+    <string name="common_request_failed">A kérés sikertelen volt.</string>
+    <plurals name="common_devices">
+        <item quantity="one">%d eszköz</item>
+        <item quantity="other">%d eszköz</item>
+    </plurals>
+</resources>

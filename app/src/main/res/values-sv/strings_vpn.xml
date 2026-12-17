@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="vpn_engine_not_installed">VPN-motorn är inte installerad i den här versionen</string>
+    <string name="vpn_engine_ready">VPN-motorn är redo</string>
+    <string name="vpn_engine_unavailable">VPN-motorn är inte tillgänglig</string>
+    <string name="vpn_engine_invalid_capabilities">VPN-motorn returnerade ogiltiga funktioner</string>
+    <string name="vpn_engine_unknown_capabilities">VPN-motorn angav okända funktionsfält: %1$s</string>
+    <string name="vpn_engine_outdated">VPN-motorns API-version %1$s är föråldrad (kräver v%2$s); anslutningar förblir blockerade</string>
+    <string name="vpn_engine_not_ready">VPN-motorns dataplan är inte redo för produktion (saknas: %1$s)</string>
+    <string name="vpn_engine_missing_call">VPN-motorn saknar %1$s</string>
+    <string name="vpn_engine_operation_failed">Åtgärden i VPN-motorn misslyckades</string>
+    <string name="vpn_engine_invalid_telemetry">Tunnelmotorn returnerade ogiltig telemetri</string>
+
+    <string name="vpn_start_no_token">Lägg till en gatewaytoken innan du ansluter.</string>
+    <string name="vpn_start_offline">Ingen validerad internetanslutning är tillgänglig.</string>
+    <string name="vpn_start_token_expired">Den valda gatewaytoken har gått ut.</string>
+    <string name="vpn_start_token_legacy">Den här token använder ett äldre schema utan separat disco-nyckel. Gatewayen måste utfärda den på nytt.</string>
+    <string name="vpn_start_token_empty">Den valda gatewaytoken är tom.</string>
+    <string name="vpn_permission_required">VPN-behörighet krävs innan anslutningen kan starta.</string>
+    <string name="vpn_no_profile_selected">Ingen gatewayprofil har valts.</string>
+    <string name="vpn_android_start_failed">Android kunde inte starta VPN-tjänsten.</string>
+    <string name="vpn_android_stop_failed">Android kunde inte stoppa VPN-tjänsten.</string>
+
+    <string name="vpn_engine_failed_to_start">VPN-motorn kunde inte starta.</string>
+    <string name="vpn_engine_not_running">VPN-motorn körs inte.</string>
+    <string name="vpn_engine_not_live_after_attach">VPN-motorn blev inte aktiv efter att gränssnittet kopplades in.</string>
+    <string name="vpn_interface_establish_failed">Android kunde inte upprätta VPN-gränssnittet.</string>
+    <string name="vpn_country_filter_unreadable">Det sparade landsfiltret kan inte läsas, så tunneln startades inte.</string>
+    <string name="vpn_invalid_dns_resolver">Ogiltig DNS-resolver i profilen: %1$s</string>
+    <string name="vpn_unknown_error">okänt fel</string>
+    <string name="vpn_start_retrying">%1$s. Försöker igen om %2$d s.</string>
+    <string name="vpn_lost_engine">Kontakten med VPN-motorn förlorades</string>
+    <plurals name="vpn_lost_engine_debug">
+        <item quantity="one">Kontakten med VPN-motorn förlorades (%1$d misslyckat försök i rad; senaste: %2$s)</item>
+        <item quantity="other">Kontakten med VPN-motorn förlorades (%1$d misslyckade försök i rad; senaste: %2$s)</item>
+    </plurals>
+    <string name="vpn_no_detail">ingen information</string>
+    <string name="vpn_data_plane_failed">VPN-dataplanet misslyckades: %1$s</string>
+    <string name="vpn_data_plane_failed_debug">VPN-dataplanet misslyckades: %1$s %2$s</string>
+
+    <string name="vpn_cause_healthy">tunneln fungerar</string>
+    <string name="vpn_cause_pump_failed">motorns paketpump misslyckades</string>
+    <string name="vpn_cause_pump_failed_detail">motorns paketpump misslyckades: %1$s</string>
+    <string name="vpn_cause_health_stale">ingen aktuell motorstatus på %1$s s (tillstånd %2$s)</string>
+    <string name="vpn_cause_gateway_lost">gatewayen har inte svarat på %1$s s</string>
+
+    <string name="vpn_notification_connecting">Ansluter till %1$s</string>
+    <string name="vpn_notification_connected">Ansluten till %1$s</string>
+    <string name="vpn_notification_reconnecting">Återansluter</string>
+    <string name="vpn_notification_degraded">Tunneln är försämrad</string>
+    <string name="vpn_notification_disconnected">Frånkopplad</string>
+    <string name="vpn_notification_open">Öppna för att hantera anslutningen</string>
+    <string name="vpn_notification_disconnect">Koppla från</string>
+    <string name="vpn_transport_direct">Direkt P2P</string>
+    <string name="vpn_transport_derp">DERP-relä #%1$s</string>
+    <string name="vpn_transport_establishing">Upprättar transport…</string>
+    <string name="vpn_transport_with_rtt">%1$s (%2$s ms)</string>
+
+    <string name="vpn_lockdown_status_unsupported">Status: Android 8–9 rapporterar inte status för Alltid på-VPN till appar. Kontrollera VPN-inställningarna i Android.</string>
+    <string name="vpn_lockdown_status_unknown">Status: känd endast medan VPN är anslutet.</string>
+    <string name="vpn_lockdown_status_protected">Status: Alltid på-VPN med ”Blockera anslutningar utan VPN” är PÅ för den här appen.</string>
+    <string name="vpn_lockdown_status_no_lockdown">Status: Alltid på-VPN är på, men ”Blockera anslutningar utan VPN” är av: appar använder enhetens nätverk när VPN återansluter.</string>
+    <string name="vpn_lockdown_status_off">Status: Alltid på-VPN är av för den här appen.</string>
+
+    <string name="speed_title">Nätverkstest</string>
+    <string name="speed_copy_report">Kopiera diagnostikrapport</string>
+    <string name="speed_report_copied">Rapporten har kopierats till urklipp</string>
+    <string name="speed_report_clip_label">OpenTailcat-diagnostikrapport</string>
+    <string name="speed_reset">Återställ</string>
+    <string name="speed_https_latency">HTTPS-latens</string>
+    <string name="speed_https_jitter">HTTPS-jitter</string>
+    <string name="speed_download">Nedladdning</string>
+    <string name="speed_upload">Uppladdning</string>
+    <string name="speed_latency_note">Latens och jitter mäter en hel HTTPS-begäran, inte en tur-och-retur-tid i nätverket.</string>
+    <string name="speed_start">Starta hastighetstest</string>
+    <string name="speed_test_again">Testa igen</string>
+    <string name="speed_retry_test">Försök igen</string>
+    <string name="speed_running">Testet körs…</string>
+
+    <string name="speed_banner_gateway">Gatewaytest: trafiken mäts genom den anslutna gatewayen.</string>
+    <string name="speed_banner_device">Enhetstest: tunneln är av, så detta mäter enhetens egen nätverksväg.</string>
+    <string name="speed_banner_half_up">Tunneln är inte ansluten. Den här körningen använder enhetens rutter, som går in i VPN-gränssnittet medan det är aktivt; det är ingen gatewaymätning.</string>
+
+    <string name="speed_stage_ready">Redo</string>
+    <string name="speed_stage_latency">Mäter latens</string>
+    <string name="speed_stage_download">Nedladdning</string>
+    <string name="speed_stage_upload">Uppladdning</string>
+    <string name="speed_stage_complete">Klart</string>
+    <string name="speed_stage_failed">Misslyckades</string>
+
+    <string name="speed_error_generic">Ett fel uppstod i hastighetstestet</string>
+    <string name="speed_tunnel_latency_failed">Latensbegäran genom tunneln misslyckades</string>
+    <string name="speed_latency_unreachable">Latensslutpunkten kan inte nås</string>
+    <string name="speed_latency_no_response">Latensslutpunkten svarade inte</string>
+    <string name="speed_tunnel_download_failed">Nedladdning genom tunneln misslyckades</string>
+    <string name="speed_tunnel_upload_failed">Uppladdning genom tunneln misslyckades</string>
+    <string name="speed_download_no_data">Nedladdningstestet returnerade inga data</string>
+    <string name="speed_upload_no_data">Uppladdningstestet returnerade inga data</string>
+    <string name="speed_download_http">Nedladdningsslutpunkten returnerade HTTP %1$s</string>
+    <string name="speed_upload_http">Uppladdningsslutpunkten returnerade HTTP %1$s</string>
+    <string name="speed_download_failed">Nedladdningstestet misslyckades: %1$s</string>
+    <string name="speed_upload_failed">Uppladdningstestet misslyckades: %1$s</string>
+    <string name="speed_network_error">nätverksfel</string>
+
+    <string name="speed_detail_gateway_download">gatewaynedladdning via Client.DialTCP</string>
+    <string name="speed_detail_gateway_upload">gatewayuppladdning via Client.DialTCP</string>
+    <string name="speed_detail_device_download">nedladdning via enhetens rutt</string>
+    <string name="speed_detail_device_upload">uppladdning via enhetens rutt</string>
+
+    <string name="speed_benchmark_incomplete">Testet kunde inte slutföras</string>
+    <string name="speed_finding_no_telemetry">Ingen live-telemetri från tunneln. Ett långsamt eller misslyckat gatewaytest kan inte förklaras.</string>
+    <string name="speed_finding_health_not_live">Tunnelns status är inte live (state=%1$s). Hastighetstester via gatewayen kommer att misslyckas.</string>
+    <string name="speed_finding_disco_stale">Gatewayen svarade inte på de senaste discovery-pingarna. Den visade RTT:n och vägen är inte aktuella.</string>
+    <string name="speed_finding_derp">Vidarebefordras via DERP (region %1$s). Räkna med högre latens än på en direkt väg.</string>
+    <string name="speed_finding_transport_unknown">Transportvägen är okänd. Direkta och vidarebefordrade vägar kan inte särskiljas.</string>
+    <string name="speed_finding_tcp_only">Gatewayen använder bara TCP i den här sessionen. UDP utöver DNS släpps; DNS använder TCP.</string>
+    <string name="speed_finding_high_rtt">Tunnelns RTT är %1$s ms. Vägen är långsam eller reläet ligger långt bort.</string>
+    <string name="speed_finding_drops">Släppta paket i dataplanet: malformed=%1$s, mtu=%2$s, queue=%3$s, policy=%4$s, link=%5$s, udpbuf=%6$s</string>
+    <string name="speed_finding_exit_audit_failed">Kontrollen av exitadressen misslyckades: %1$s</string>
+    <string name="speed_finding_ipv6_off">Gatewayens IPv6-utgång är av. IPv6-mål faller tillbaka på tunnlad IPv4.</string>
+    <string name="speed_finding_not_connected">Tunneln var inte ansluten. Den här körningen använde enhetens rutter, som går in i VPN-gränssnittet medan det är aktivt; det är ingen gatewaymätning</string>
+    <string name="speed_finding_retest">Testa igen på den fysiska vägen (koppla från först) för att jämföra gatewayens och enhetens nätverk.</string>
+</resources>

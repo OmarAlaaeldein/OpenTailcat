@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="settings_title">Inställningar</string>
+    <string name="settings_section_network">Nätverk</string>
+    <string name="settings_section_diagnostics_app">Diagnostik &amp; app</string>
+    <string name="settings_footer_copyright">OpenTailcat %1$s · Copyright © 2026 Omar Alaaeldein</string>
+    <string name="settings_footer_license">Apache License 2.0 · Gatewaytokens krypteras på den här enheten.</string>
+
+    <string name="settings_split_tunnel_title">Appar med delad tunnel</string>
+    <string name="settings_split_tunnel_subtitle">Valda appar går direkt förbi VPN</string>
+    <plurals name="settings_split_tunnel_count">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d appar</item>
+    </plurals>
+    <string name="settings_apps_search">Sök appar</string>
+    <string name="settings_apps_intro">Valda appar går förbi VPN och använder enhetens nätverk direkt. Ändringar gäller nästa gång tunneln startar. Tunneln är inte läckfri så länge någon app är undantagen.</string>
+    <string name="settings_apps_changed_while_active">Undantagslistan ändrades medan tunneln är aktiv. Koppla från och anslut igen för att tillämpa den.</string>
+    <string name="settings_changes_next_connection">Ändringar gäller från nästa anslutning.</string>
+    <string name="settings_apps_loading">Läser in installerade appar…</string>
+    <string name="settings_apps_not_installed">%1$s (inte installerad)</string>
+    <string name="settings_apps_shared_uid">Delar nätverksidentitet med %1$s; undantas en av dem undantas alla.</string>
+    <plurals name="settings_apps_shared_uid_more">
+        <item quantity="one">Delar nätverksidentitet med %1$s och %2$d till; undantas en av dem undantas alla.</item>
+        <item quantity="other">Delar nätverksidentitet med %1$s och %2$d till; undantas en av dem undantas alla.</item>
+    </plurals>
+    <string name="settings_apps_system_uid">Systemkomponent (uid %1$s).</string>
+
+    <string name="settings_always_on_title">Alltid på &amp; låsning</string>
+
+    <string name="settings_dns_title">Gateway-DNS</string>
+    <string name="settings_dns_policy_forced_short">Tvingad</string>
+    <string name="settings_dns_policy_profile_short">Profil</string>
+    <string name="settings_dns_no_gateway">Ingen gateway parkopplad</string>
+    <string name="settings_dns_pair_first">Parkoppla först en gatewayprofil på fliken Anslut.</string>
+    <string name="settings_dns_applies_to">Gäller %1$s.</string>
+    <string name="settings_dns_resolver_ip">Resolverns IP</string>
+    <string name="settings_dns_policy_profile">Profilresolver</string>
+    <string name="settings_dns_policy_forced">Tvingad resolver</string>
+    <string name="settings_dns_save">Spara profilens DNS</string>
+    <string name="settings_dns_saved_reconnect">DNS har sparats. Anslut igen för att använda den nya resolvern.</string>
+    <string name="settings_dns_saved_for">DNS har sparats för %1$s.</string>
+    <string name="settings_dns_save_failed">Det gick inte att spara DNS-inställningarna</string>
+
+    <string name="settings_defaults_title">Standard för nya profiler</string>
+    <string name="settings_defaults_subtitle">MTU och DNS för nyss parkopplade gatewayer</string>
+    <string name="settings_defaults_mtu_value">MTU %1$s</string>
+    <string name="settings_defaults_mtu_hint">%1$s rekommenderas för mobilnät och nästlade tunnlar.</string>
+    <string name="settings_defaults_mtu_label">TUN-MTU (%1$s–%2$s)</string>
+    <string name="settings_defaults_mtu_error">Ange ett värde från %1$s till %2$s</string>
+    <string name="settings_defaults_dns_label">Standard-IP för DNS-resolver</string>
+    <string name="settings_defaults_dns_hint">Används när en ny gateway parkopplas (t.ex. %1$s)</string>
+
+    <string name="settings_diagnostics_title">Detaljerade felrapporter</string>
+    <string name="settings_diagnostics_subtitle">Logga IP-adresser och reläer lokalt från nästa anslutning</string>
+
+    <string name="settings_engine_title">Tunnelmotor</string>
+    <string name="settings_engine_unavailable">Inte tillgänglig</string>
+    <string name="settings_engine_preview">Förhandsversion</string>
+    <string name="settings_engine_ready">Redo</string>
+    <string name="settings_engine_test_routing">Utvecklingsversion med testroutning</string>
+    <string name="settings_engine_leak_warning">Fysiska acceptanstester för läckor återstår; den här förhandsversionen är inte ett härdat integritets-VPN.</string>
+    <string name="settings_engine_disabled">Anslutningar förblir inaktiverade tills en kompatibel inbyggd motor rapporterar ett aktivt dataplan för WireGuard och Magicsock.</string>
+
+    <string name="settings_licenses_title">Licenser för öppen källkod</string>
+    <string name="settings_licenses_subtitle">Meddelanden från tredje part för Go och Android</string>
+    <string name="settings_licenses_loading">Läser in…</string>
+    <string name="settings_licenses_load_failed">Licensmeddelandena kunde inte läsas in.</string>
+
+    <string name="country_filter_title">Landsfilter</string>
+    <string name="country_filter_subtitle">Neka trafik till offline-RIR-intervall</string>
+    <plurals name="country_blocked_count">
+        <item quantity="one">%d blockerat</item>
+        <item quantity="other">%d blockerade</item>
+    </plurals>
+    <string name="country_search">Sök länder</string>
+    <string name="country_intro">Anslutningar från appar till blockerade länder nekas och misslyckas direkt. Filtret fungerar efter bästa förmåga: adressintervall tillskrivs det land där ett register tilldelade dem, så webbplatser som levereras från CDN:er eller molnleverantörer i andra länder blockeras inte. Listan uppdateras bara med nya appversioner. Om den konfigurerade DNS-resolvern finns i ett blockerat land startar inte anslutningen. Ändringar gäller nästa gång tunneln startar.</string>
+    <string name="country_changed_while_active">Landslistan ändrades medan tunneln är aktiv. Koppla från och anslut igen för att tillämpa den.</string>
+    <string name="country_selection_unreadable">Det sparade landsurvalet kan inte läsas. Anslutningar startar inte, och urvalet kan inte ändras, förrän det kan läsas igen.</string>
+    <string name="country_data_unreadable_reinstall">Landsdata kunde inte läsas. Installera om appen för att återställa dem.</string>
+    <string name="country_data_unreadable_preserved">Landsdata kunde inte läsas. Urvalet behålls, men anslutningar startar inte förrän data har återställts eller urvalet har rensats.</string>
+    <string name="country_loading">Läser in länder…</string>
+    <string name="country_blocking">Blockerar: %1$s</string>
+    <string name="country_clear">Rensa</string>
+    <plurals name="country_range_count">
+        <item quantity="one">%1$s intervall</item>
+        <item quantity="other">%1$s intervall</item>
+    </plurals>
+
+    <string name="country_install_no_ranges">Inga IP-intervall medföljer för det blockerade landet %1$s, så tunneln startades inte. Rensa landslistan i Inställningar och välj igen.</string>
+    <string name="country_install_data_failed">Data för blockerade länder kunde inte läsas in (%1$s), så tunneln startades inte. Rensa landslistan i Inställningar eller installera om appen.</string>
+    <string name="country_install_rejected">Listan över blockerade länder avvisades</string>
+
+    <string name="update_title">Appuppdateringar</string>
+    <string name="update_row_subtitle">GitHub Releases · v%1$s</string>
+    <string name="update_row_check">Sök</string>
+    <string name="update_row_checking">Söker…</string>
+    <string name="update_row_up_to_date">Uppdaterad</string>
+    <string name="update_percent">%1$d %%</string>
+    <string name="update_install">Installera</string>
+    <string name="update_installed_version">Installerad v%1$s · GitHub Releases</string>
+    <string name="update_check_for_update">Sök efter uppdatering</string>
+    <string name="update_releases">Versioner</string>
+    <string name="update_checking_github">Söker bland GitHub Releases…</string>
+    <string name="update_up_to_date_version">Uppdaterad (v%1$s).</string>
+    <string name="update_check_again">Sök igen</string>
+    <string name="update_available">Uppdatering tillgänglig: %1$s (installerad v%2$s)</string>
+    <string name="update_download">Ladda ned</string>
+    <string name="update_dismiss">Ignorera</string>
+    <string name="update_downloading">Laddar ned %1$s… %2$d %%</string>
+    <string name="update_ready">Uppdateringen har laddats ned. Installera %1$s?</string>
+    <string name="update_install_permission_hint">Android ber om behörighet att installera från den här källan vid behov.</string>
+    <string name="update_release_notes">Versionsinformation</string>
+    <string name="update_no_description">Den här versionen har ingen beskrivning.</string>
+    <string name="update_downloaded">Uppdateringen har laddats ned.</string>
+    <string name="update_allow_install_source">Tillåt installationer från den här källan och välj sedan Installera igen.</string>
+
+    <string name="update_error_check_failed">Sökningen efter uppdateringar misslyckades.</string>
+    <string name="update_error_no_package_for_abi">Inget uppdateringspaket finns för den här enhetens arkitektur (%1$s).</string>
+    <string name="update_error_download_failed">Nedladdningen misslyckades.</string>
+    <string name="update_error_file_missing">Den nedladdade filen saknas.</string>
+    <string name="update_error_installer_failed">Installationsprogrammet kunde inte startas.</string>
+    <string name="update_error_github_rate_limit">GitHub-gräns nådd eller blockerad (HTTP %1$s)</string>
+    <string name="update_error_no_release">Ingen publicerad version hittades</string>
+    <string name="update_error_github_http">GitHub returnerade HTTP %1$s</string>
+    <string name="update_error_metadata_too_large">Svaret med versionsmetadata är för stort</string>
+    <string name="update_error_download_too_large">Nedladdningen är större än versionsfilen</string>
+    <string name="update_error_download_ended_early">Nedladdningen avslutades för tidigt</string>
+    <string name="update_error_sha256_mismatch">APK-filens SHA-256 stämmer inte. Installationen nekades.</string>
+    <string name="update_error_redirected_off_github">Nedladdningen omdirigerades bort från GitHub</string>
+    <string name="update_error_redirect_no_location">Omdirigering av nedladdning utan plats</string>
+    <string name="update_error_download_http">Nedladdningen misslyckades: HTTP %1$s</string>
+    <string name="update_error_too_many_redirects">För många omdirigeringar vid nedladdning</string>
+    <string name="update_error_asset_name">Versionsfilen har ett oväntat namn.</string>
+    <string name="update_error_asset_size">Versionsfilen har en oväntad storlek.</string>
+    <string name="update_error_asset_no_digest">Versionen saknar SHA-256-hash. Nedladdningen nekades.</string>
+    <string name="update_error_asset_host">Versionsfilen finns inte på GitHub.</string>
+    <string name="update_error_not_apk">Den nedladdade filen är inte en giltig APK</string>
+    <string name="update_error_different_app">Den nedladdade APK-filen är en annan app</string>
+    <string name="update_error_not_newer">Den nedladdade APK-filen är inte en nyare version</string>
+    <string name="update_error_version_mismatch">Den nedladdade APK-filens version (%1$s) matchar inte versionen (%2$s)</string>
+    <string name="update_error_signature_unverifiable">Det gick inte att verifiera APK-signaturen (%1$s)</string>
+    <string name="update_error_no_archive_signature">Den nedladdade APK-filen har ingen läsbar signatur.</string>
+    <string name="update_error_no_installed_signature">Den här appens signeringscertifikat kunde inte läsas.</string>
+    <string name="update_error_untrusted_key">APK-filen är inte signerad med en betrodd versionsnyckel för OpenTailcat.</string>
+    <string name="update_error_key_mismatch">APK-filen är inte signerad med den här appens nyckel; installationen skulle misslyckas.</string>
+</resources>

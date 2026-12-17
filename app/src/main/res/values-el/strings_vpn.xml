@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_engine_not_installed">Η μηχανή VPN δεν είναι εγκατεστημένη σε αυτή την έκδοση</string>
+    <string name="vpn_engine_ready">Η μηχανή VPN είναι έτοιμη</string>
+    <string name="vpn_engine_unavailable">Η μηχανή VPN δεν είναι διαθέσιμη</string>
+    <string name="vpn_engine_invalid_capabilities">Η μηχανή VPN επέστρεψε μη έγκυρες δυνατότητες</string>
+    <string name="vpn_engine_unknown_capabilities">Η μηχανή VPN δήλωσε άγνωστα πεδία δυνατοτήτων: %1$s</string>
+    <string name="vpn_engine_outdated">Η έκδοση API %1$s της μηχανής VPN είναι παρωχημένη (απαιτείται v%2$s)· η σύνδεση αποκλείεται για ασφάλεια</string>
+    <string name="vpn_engine_not_ready">Το επίπεδο δεδομένων της μηχανής VPN δεν είναι έτοιμο για χρήση (λείπουν: %1$s)</string>
+    <string name="vpn_engine_missing_call">Από τη μηχανή VPN λείπει η %1$s</string>
+    <string name="vpn_engine_operation_failed">Η λειτουργία της μηχανής VPN απέτυχε</string>
+    <string name="vpn_engine_invalid_telemetry">Η μηχανή σήραγγας επέστρεψε μη έγκυρα δεδομένα τηλεμετρίας</string>
+
+    <string name="vpn_start_no_token">Προσθέστε ένα διακριτικό πύλης πριν από τη σύνδεση.</string>
+    <string name="vpn_start_offline">Δεν υπάρχει διαθέσιμη επαληθευμένη σύνδεση στο διαδίκτυο.</string>
+    <string name="vpn_start_token_expired">Το διακριτικό της επιλεγμένης πύλης έχει λήξει.</string>
+    <string name="vpn_start_token_legacy">Αυτό το διακριτικό χρησιμοποιεί παλαιό σχήμα χωρίς ξεχωριστό κλειδί disco. Η πύλη πρέπει να το επανεκδώσει.</string>
+    <string name="vpn_start_token_empty">Το διακριτικό της επιλεγμένης πύλης είναι κενό.</string>
+    <string name="vpn_permission_required">Απαιτείται άδεια VPN για να ξεκινήσει η σύνδεση.</string>
+    <string name="vpn_no_profile_selected">Δεν έχει επιλεγεί προφίλ πύλης.</string>
+    <string name="vpn_android_start_failed">Το Android δεν μπόρεσε να ξεκινήσει την υπηρεσία VPN.</string>
+    <string name="vpn_android_stop_failed">Το Android δεν μπόρεσε να σταματήσει την υπηρεσία VPN.</string>
+
+    <string name="vpn_engine_failed_to_start">Η εκκίνηση της μηχανής VPN απέτυχε.</string>
+    <string name="vpn_engine_not_running">Η μηχανή VPN δεν εκτελείται.</string>
+    <string name="vpn_engine_not_live_after_attach">Η μηχανή VPN δεν ενεργοποιήθηκε μετά τη σύνδεση της διεπαφής.</string>
+    <string name="vpn_interface_establish_failed">Το Android δεν μπόρεσε να δημιουργήσει τη διεπαφή VPN.</string>
+    <string name="vpn_country_filter_unreadable">Δεν είναι δυνατή η ανάγνωση του αποθηκευμένου φίλτρου χωρών, οπότε η σήραγγα δεν ξεκίνησε.</string>
+    <string name="vpn_invalid_dns_resolver">Μη έγκυρος διακομιστής DNS στο προφίλ: %1$s</string>
+    <string name="vpn_unknown_error">άγνωστο σφάλμα</string>
+    <string name="vpn_start_retrying">%1$s. Νέα προσπάθεια σε %2$d δευτ.</string>
+    <string name="vpn_lost_engine">Χάθηκε η επικοινωνία με τη μηχανή VPN</string>
+    <plurals name="vpn_lost_engine_debug">
+        <item quantity="one">Χάθηκε η επικοινωνία με τη μηχανή VPN (%1$d διαδοχική αποτυχία· τελευταία: %2$s)</item>
+        <item quantity="other">Χάθηκε η επικοινωνία με τη μηχανή VPN (%1$d διαδοχικές αποτυχίες· τελευταία: %2$s)</item>
+    </plurals>
+    <string name="vpn_no_detail">χωρίς λεπτομέρειες</string>
+    <string name="vpn_data_plane_failed">Το επίπεδο δεδομένων του VPN απέτυχε: %1$s</string>
+    <string name="vpn_data_plane_failed_debug">Το επίπεδο δεδομένων του VPN απέτυχε: %1$s %2$s</string>
+
+    <string name="vpn_cause_healthy">η σήραγγα λειτουργεί κανονικά</string>
+    <string name="vpn_cause_pump_failed">η αντλία πακέτων της μηχανής απέτυχε</string>
+    <string name="vpn_cause_pump_failed_detail">η αντλία πακέτων της μηχανής απέτυχε: %1$s</string>
+    <string name="vpn_cause_health_stale">καμία πρόσφατη ένδειξη υγείας της μηχανής για %1$s δευτ. (κατάσταση %2$s)</string>
+    <string name="vpn_cause_gateway_lost">η πύλη δεν αποκρίνεται για %1$s δευτ.</string>
+
+    <string name="vpn_notification_connecting">Σύνδεση σε %1$s</string>
+    <string name="vpn_notification_connected">Συνδέθηκε σε %1$s</string>
+    <string name="vpn_notification_reconnecting">Επανασύνδεση</string>
+    <string name="vpn_notification_degraded">Υποβαθμισμένη σήραγγα</string>
+    <string name="vpn_notification_disconnected">Αποσυνδέθηκε</string>
+    <string name="vpn_notification_open">Ανοίξτε για διαχείριση της σύνδεσης</string>
+    <string name="vpn_notification_disconnect">Αποσύνδεση</string>
+    <string name="vpn_transport_direct">Άμεσο P2P</string>
+    <string name="vpn_transport_derp">Αναμεταδότης DERP #%1$s</string>
+    <string name="vpn_transport_establishing">Δημιουργία διαδρομής μεταφοράς...</string>
+    <string name="vpn_transport_with_rtt">%1$s (%2$sms)</string>
+
+    <string name="vpn_lockdown_status_unsupported">Κατάσταση: Τα Android 8–9 δεν αναφέρουν στις εφαρμογές την κατάσταση του μόνιμα ενεργού VPN. Ελέγξτε τις ρυθμίσεις VPN του Android.</string>
+    <string name="vpn_lockdown_status_unknown">Κατάσταση: γνωστή μόνο όσο το VPN είναι συνδεδεμένο.</string>
+    <string name="vpn_lockdown_status_protected">Κατάσταση: Το Μόνιμα ενεργό VPN με «Αποκλεισμό συνδέσεων χωρίς VPN» είναι ΕΝΕΡΓΟ για αυτή την εφαρμογή.</string>
+    <string name="vpn_lockdown_status_no_lockdown">Κατάσταση: Το Μόνιμα ενεργό VPN είναι ενεργό, αλλά ο «Αποκλεισμός συνδέσεων χωρίς VPN» είναι ανενεργός: οι εφαρμογές χρησιμοποιούν το δίκτυο της συσκευής κάθε φορά που το VPN επανασυνδέεται.</string>
+    <string name="vpn_lockdown_status_off">Κατάσταση: Το Μόνιμα ενεργό VPN είναι ανενεργό για αυτή την εφαρμογή.</string>
+
+    <string name="speed_title">Δοκιμή απόδοσης δικτύου</string>
+    <string name="speed_copy_report">Αντιγραφή διαγνωστικής αναφοράς</string>
+    <string name="speed_report_copied">Η αναφορά αντιγράφηκε στο πρόχειρο</string>
+    <string name="speed_report_clip_label">Διαγνωστική αναφορά OpenTailcat</string>
+    <string name="speed_reset">Επαναφορά</string>
+    <string name="speed_https_latency">Καθυστέρηση HTTPS</string>
+    <string name="speed_https_jitter">Διακύμανση HTTPS</string>
+    <string name="speed_download">Λήψη</string>
+    <string name="speed_upload">Αποστολή</string>
+    <string name="speed_latency_note">Η καθυστέρηση και η διακύμανση χρονομετρούν ένα πλήρες αίτημα HTTPS, όχι έναν κύκλο μετ᾽ επιστροφής στο δίκτυο.</string>
+    <string name="speed_start">Έναρξη δοκιμής ταχύτητας</string>
+    <string name="speed_test_again">Νέα δοκιμή</string>
+    <string name="speed_retry_test">Επανάληψη δοκιμής</string>
+    <string name="speed_running">Εκτέλεση δοκιμής…</string>
+
+    <string name="speed_banner_gateway">Δοκιμή πύλης: η κίνηση μετριέται μέσω της συνδεδεμένης πύλης.</string>
+    <string name="speed_banner_device">Δοκιμή συσκευής: η σήραγγα είναι ανενεργή, οπότε μετριέται η διαδρομή δικτύου της ίδιας της συσκευής.</string>
+    <string name="speed_banner_half_up">Η σήραγγα δεν είναι συνδεδεμένη. Αυτή η εκτέλεση χρησιμοποιεί διαδρομές της συσκευής, οι οποίες περνούν από τη διεπαφή VPN όσο είναι ενεργή· δεν πρόκειται για μέτρηση της πύλης.</string>
+
+    <string name="speed_stage_ready">Έτοιμο</string>
+    <string name="speed_stage_latency">Μέτρηση καθυστέρησης</string>
+    <string name="speed_stage_download">Λήψη</string>
+    <string name="speed_stage_upload">Αποστολή</string>
+    <string name="speed_stage_complete">Ολοκληρώθηκε</string>
+    <string name="speed_stage_failed">Απέτυχε</string>
+
+    <string name="speed_error_generic">Η δοκιμή ταχύτητας αντιμετώπισε σφάλμα</string>
+    <string name="speed_tunnel_latency_failed">Το αίτημα καθυστέρησης μέσω σήραγγας απέτυχε</string>
+    <string name="speed_latency_unreachable">Το τελικό σημείο καθυστέρησης δεν είναι προσβάσιμο</string>
+    <string name="speed_latency_no_response">Το τελικό σημείο καθυστέρησης δεν απάντησε</string>
+    <string name="speed_tunnel_download_failed">Η λήψη μέσω σήραγγας απέτυχε</string>
+    <string name="speed_tunnel_upload_failed">Η αποστολή μέσω σήραγγας απέτυχε</string>
+    <string name="speed_download_no_data">Η δοκιμή λήψης δεν επέστρεψε δεδομένα</string>
+    <string name="speed_upload_no_data">Η δοκιμή αποστολής δεν επέστρεψε δεδομένα</string>
+    <string name="speed_download_http">Το τελικό σημείο λήψης επέστρεψε HTTP %1$s</string>
+    <string name="speed_upload_http">Το τελικό σημείο αποστολής επέστρεψε HTTP %1$s</string>
+    <string name="speed_download_failed">Η δοκιμή λήψης απέτυχε: %1$s</string>
+    <string name="speed_upload_failed">Η δοκιμή αποστολής απέτυχε: %1$s</string>
+    <string name="speed_network_error">σφάλμα δικτύου</string>
+
+    <string name="speed_detail_gateway_download">λήψη μέσω πύλης με Client.DialTCP</string>
+    <string name="speed_detail_gateway_upload">αποστολή μέσω πύλης με Client.DialTCP</string>
+    <string name="speed_detail_device_download">λήψη μέσω διαδρομής συσκευής</string>
+    <string name="speed_detail_device_upload">αποστολή μέσω διαδρομής συσκευής</string>
+
+    <string name="speed_benchmark_incomplete">Η δοκιμή δεν μπόρεσε να ολοκληρωθεί</string>
+    <string name="speed_finding_no_telemetry">Δεν υπάρχει ζωντανή τηλεμετρία σήραγγας. Δεν είναι δυνατό να προσδιοριστεί η αιτία μιας αργής ή αποτυχημένης δοκιμής πύλης.</string>
+    <string name="speed_finding_health_not_live">Η υγεία της σήραγγας δεν είναι ζωντανή (state=%1$s). Οι δοκιμές ταχύτητας πύλης θα αποτύχουν.</string>
+    <string name="speed_finding_disco_stale">Η πύλη δεν απάντησε στα πρόσφατα ping εντοπισμού. Το RTT και η διαδρομή που εμφανίζονται δεν είναι τρέχοντα.</string>
+    <string name="speed_finding_derp">Αναμετάδοση μέσω DERP (περιοχή %1$s). Αναμένεται υψηλότερη καθυστέρηση από μια άμεση διαδρομή.</string>
+    <string name="speed_finding_transport_unknown">Η διαδρομή μεταφοράς είναι άγνωστη. Δεν είναι δυνατή η διάκριση μεταξύ άμεσης διαδρομής και διαδρομής μέσω αναμεταδότη.</string>
+    <string name="speed_finding_tcp_only">Η πύλη λειτουργεί μόνο με TCP σε αυτή τη συνεδρία. Η κίνηση UDP εκτός DNS απορρίπτεται· το DNS χρησιμοποιεί TCP.</string>
+    <string name="speed_finding_high_rtt">Το RTT της σήραγγας είναι %1$s ms. Η διαδρομή είναι αργή ή ο αναμεταδότης είναι μακριά.</string>
+    <string name="speed_finding_drops">Απορρίψεις επιπέδου δεδομένων: malformed=%1$s, mtu=%2$s, queue=%3$s, policy=%4$s, link=%5$s, udpbuf=%6$s</string>
+    <string name="speed_finding_exit_audit_failed">Ο έλεγχος διεύθυνσης εξόδου απέτυχε: %1$s</string>
+    <string name="speed_finding_ipv6_off">Η έξοδος IPv6 της πύλης είναι ανενεργή. Οι προορισμοί IPv6 μεταπίπτουν σε IPv4 μέσω σήραγγας.</string>
+    <string name="speed_finding_not_connected">Η σήραγγα δεν ήταν συνδεδεμένη. Αυτή η εκτέλεση χρησιμοποίησε διαδρομές της συσκευής, οι οποίες περνούν από τη διεπαφή VPN όσο είναι ενεργή· δεν πρόκειται για μέτρηση της πύλης</string>
+    <string name="speed_finding_retest">Επαναλάβετε τη δοκιμή στη φυσική διαδρομή (αποσυνδεθείτε πρώτα) για να συγκρίνετε τα δίκτυα της πύλης και της συσκευής.</string>
+</resources>

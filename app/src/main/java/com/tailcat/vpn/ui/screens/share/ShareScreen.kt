@@ -41,6 +41,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -64,6 +65,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -76,6 +79,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.tailcat.vpn.R
 import com.tailcat.vpn.core.exitnode.ExitNodeStats
 import com.tailcat.vpn.core.exitnode.GuestDevice
 import com.tailcat.vpn.core.exitnode.PendingDevice
@@ -88,6 +92,11 @@ import com.tailcat.vpn.service.ExitNodeUiState
 import com.tailcat.vpn.ui.SecureWindowWhile
 import com.tailcat.vpn.ui.screens.home.QrMatrixCanvas
 import com.tailcat.vpn.ui.screens.home.encodeTokenQr
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.asString
+import com.tailcat.vpn.ui.text.ltr
+import com.tailcat.vpn.ui.text.ltrContent
+import com.tailcat.vpn.ui.text.resolve
 import com.tailcat.vpn.ui.theme.AccentFill
 import com.tailcat.vpn.ui.theme.AccentMint
 import com.tailcat.vpn.ui.theme.BorderSubtle
@@ -136,7 +145,8 @@ fun ShareScreen(
     }
 
     LaunchedEffect(Unit) {
-        viewModel.events.collect { snackbar.showSnackbar(it) }
+        // Resolved when shown, so a message follows the current locale.
+        viewModel.events.collect { snackbar.showSnackbar(it.resolve(context)) }
     }
     // The invite code on screen is a credential: block screenshots and recents previews.
     SecureWindowWhile(state is ExitNodeUiState.Sharing)
@@ -173,7 +183,7 @@ fun ShareScreen(
                         .padding(horizontal = 16.dp, vertical = 10.dp)
                 ) {
                     Text(
-                        text = "Share this phone",
+                        text = stringResource(R.string.share_title),
                         style = MaterialTheme.typography.headlineLarge,
                         color = TextPrimary,
                         maxLines = 1,
@@ -184,9 +194,12 @@ fun ShareScreen(
                         Spacer(Modifier.width(8.dp))
                         val expires = activeStats.expiresUnixSec
                         val remaining = if (expires == null) {
-                            "No limit"
+                            stringResource(R.string.share_no_limit)
                         } else {
-                            "${formatRemaining((expires - now).coerceAtLeast(0))} left"
+                            stringResource(
+                                R.string.share_time_left,
+                                ltr(formatRemaining((expires - now).coerceAtLeast(0)))
+                            )
                         }
                         Text(
                             text = remaining,
@@ -209,9 +222,9 @@ fun ShareScreen(
         when (val s = state) {
             ExitNodeUiState.Idle -> {
                 val blockedReason = when {
-                    !viewModel.availability.isAvailable -> viewModel.availability.message
+                    !viewModel.availability.isAvailable -> viewModel.availability.message.asString()
                     tunnelState != TunnelState.DISCONNECTED ->
-                        "Disconnect the VPN first. Sharing and the client VPN cannot run simultaneously."
+                        stringResource(R.string.share_blocked_vpn_connected)
                     else -> null
                 }
                 BoxWithConstraints(
@@ -258,28 +271,31 @@ fun ShareScreen(
                 }
             }
 
-            else -> Column(
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
-            ) {
-                when (s) {
-                    ExitNodeUiState.Starting -> StartingContent()
-                    is ExitNodeUiState.Sharing -> SharingContent(
-                        token = s.token,
-                        stats = s.stats,
-                        onApprove = viewModel::approve,
-                        onDeny = viewModel::deny,
-                        onRevoke = viewModel::revoke,
-                        onStop = viewModel::stop,
-                        onCopied = { scope.launch { snackbar.showSnackbar("Invite code copied to clipboard") } }
-                    )
-                    is ExitNodeUiState.Ended -> EndedContent(s.message, viewModel::acknowledgeEnded)
-                    ExitNodeUiState.Idle -> Unit
+            else -> {
+                val copiedMessage = stringResource(R.string.share_code_copied)
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .imePadding()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                ) {
+                    when (s) {
+                        ExitNodeUiState.Starting -> StartingContent()
+                        is ExitNodeUiState.Sharing -> SharingContent(
+                            token = s.token,
+                            stats = s.stats,
+                            onApprove = viewModel::approve,
+                            onDeny = viewModel::deny,
+                            onRevoke = viewModel::revoke,
+                            onStop = viewModel::stop,
+                            onCopied = { scope.launch { snackbar.showSnackbar(copiedMessage) } }
+                        )
+                        is ExitNodeUiState.Ended -> EndedContent(s.message, viewModel::acknowledgeEnded)
+                        ExitNodeUiState.Idle -> Unit
+                    }
                 }
             }
         }
@@ -304,7 +320,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.SetupContent(
     onStart: () -> Unit
 ) {
     Text(
-        text = "Guests exit through this phone’s IP address and use your data plan and battery.",
+        text = stringResource(R.string.share_setup_intro),
         style = MaterialTheme.typography.bodySmall,
         color = TextSecondary,
         modifier = Modifier
@@ -332,12 +348,14 @@ private fun androidx.compose.foundation.layout.ColumnScope.SetupContent(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
-                text = "Duration",
+                text = stringResource(R.string.share_duration_title),
                 style = MaterialTheme.typography.titleMedium,
                 color = TextPrimary
             )
             Text(
-                text = if (duration.isTimed) "Auto-stops at expiry" else "Manual stop · approval required",
+                text = stringResource(
+                    if (duration.isTimed) R.string.share_duration_hint_timed else R.string.share_duration_hint_no_limit
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = TextMuted,
                 maxLines = 1,
@@ -357,25 +375,23 @@ private fun androidx.compose.foundation.layout.ColumnScope.SetupContent(
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
         Text(
-            text = "Device approval",
+            text = stringResource(R.string.share_admission_title),
             style = MaterialTheme.typography.titleMedium,
             color = TextPrimary
         )
         Spacer(Modifier.height(4.dp))
         AdmissionOption(
             selected = admission == ExitNodeAdmission.APPROVAL,
-            title = "Approve each device",
-            body = "New guests stay pending until you allow them.",
+            title = stringResource(R.string.share_admission_approval_title),
+            body = stringResource(R.string.share_admission_approval_body),
             onClick = { onAdmission(ExitNodeAdmission.APPROVAL) }
         )
         AdmissionOption(
             selected = admission == ExitNodeAdmission.OPEN,
-            title = "No approval required",
-            body = if (duration.isTimed) {
-                "Anyone with the code can connect until it expires."
-            } else {
-                "Requires a time limit so a leaked code cannot run indefinitely."
-            },
+            title = stringResource(R.string.share_admission_open_title),
+            body = stringResource(
+                if (duration.isTimed) R.string.share_admission_open_body else R.string.share_admission_open_needs_limit
+            ),
             enabled = duration.isTimed,
             onClick = { onAdmission(ExitNodeAdmission.OPEN) }
         )
@@ -405,7 +421,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.SetupContent(
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
         Text(
-            text = "Keep the device charging or screen on while sharing. Disable Android’s “Block connections without VPN” while active.",
+            text = stringResource(R.string.share_setup_disclosure),
             style = MaterialTheme.typography.labelSmall,
             color = TextMuted
         )
@@ -420,7 +436,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.SetupContent(
                 .height(46.dp)
         ) {
             Text(
-                text = "Start sharing",
+                text = stringResource(R.string.share_start_sharing),
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -444,6 +460,9 @@ private fun DurationSegmentedBar(
     ) {
         ShareDuration.entries.forEach { option ->
             val isSelected = option == duration
+            val label = stringResource(option.labelRes)
+            // Compact symbols, the same in every language; the full label is
+            // the accessibility name.
             val shortLabel = when (option) {
                 ShareDuration.QUARTER_HOUR -> "15m"
                 ShareDuration.HOUR -> "1h"
@@ -460,7 +479,7 @@ private fun DurationSegmentedBar(
                     .background(if (isSelected) AccentFill else Color.Transparent)
                     .semantics {
                         selected = isSelected
-                        contentDescription = option.label
+                        contentDescription = label
                     }
                     .clickable(role = Role.RadioButton) { onDuration(option) }
             ) {
@@ -496,7 +515,7 @@ private fun RelaySection(
             .padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
         Text(
-            text = "Relay",
+            text = stringResource(R.string.share_relay_title),
             style = MaterialTheme.typography.titleMedium,
             color = TextPrimary
         )
@@ -508,7 +527,10 @@ private fun RelaySection(
                 .padding(3.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            listOf(false to "Automatic", true to "Custom relay").forEach { (isCustom, label) ->
+            listOf(
+                false to stringResource(R.string.share_relay_automatic),
+                true to stringResource(R.string.share_relay_custom)
+            ).forEach { (isCustom, label) ->
                 val isSelected = relay.enabled == isCustom
                 Box(
                     contentAlignment = Alignment.Center,
@@ -536,7 +558,7 @@ private fun RelaySection(
         Spacer(Modifier.height(6.dp))
         if (!relay.enabled) {
             Text(
-                text = "Nearest public DERP relay by measured latency.",
+                text = stringResource(R.string.share_relay_automatic_body),
                 style = MaterialTheme.typography.bodySmall,
                 color = TextMuted
             )
@@ -545,9 +567,10 @@ private fun RelaySection(
             OutlinedTextField(
                 value = relay.hostname,
                 onValueChange = onHostname,
-                label = { Text("Relay hostname") },
-                placeholder = { Text("derp.example.com") },
+                label = { Text(stringResource(R.string.share_relay_hostname)) },
+                placeholder = { Text("derp.example.com", style = LocalTextStyle.current.ltrContent()) },
                 singleLine = true,
+                textStyle = LocalTextStyle.current.ltrContent(),
                 isError = hostProblem != null,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                 modifier = Modifier.fillMaxWidth()
@@ -557,8 +580,9 @@ private fun RelaySection(
                 OutlinedTextField(
                     value = relay.derpPort,
                     onValueChange = onDerpPort,
-                    label = { FieldLabel("DERP port") },
+                    label = { FieldLabel(stringResource(R.string.share_relay_derp_port)) },
                     singleLine = true,
+                    textStyle = LocalTextStyle.current.ltrContent(),
                     isError = !derpOk,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.weight(1f)
@@ -566,8 +590,9 @@ private fun RelaySection(
                 OutlinedTextField(
                     value = relay.stunPort,
                     onValueChange = onStunPort,
-                    label = { FieldLabel("STUN port") },
+                    label = { FieldLabel(stringResource(R.string.share_relay_stun_port)) },
                     singleLine = true,
+                    textStyle = LocalTextStyle.current.ltrContent(),
                     isError = !stunOk,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.weight(1f)
@@ -575,7 +600,7 @@ private fun RelaySection(
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                text = relay.problem ?: "Self-hosted relay with valid TLS; embedded in the invite code.",
+                text = relay.problem?.asString() ?: stringResource(R.string.share_relay_custom_body),
                 style = MaterialTheme.typography.bodySmall.copy(
                     color = if (relay.problem != null) RedDegraded else TextMuted
                 )
@@ -637,7 +662,7 @@ private fun StartingContent() {
         Row(verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(color = AccentMint, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(12.dp))
-            Text("Starting exit node and connecting to relay…", style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
+            Text(stringResource(R.string.share_starting), style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
         }
     }
 }
@@ -665,11 +690,11 @@ private fun SharingContent(
 
     if (stats.pending.isNotEmpty()) {
         Card(fill = WarningSurface, border = WarningBorder) {
-            SectionLabel("Pending approval", color = YellowWarning)
+            SectionLabel(stringResource(R.string.share_pending_title), color = YellowWarning)
             if (stats.suspiciousRequests) {
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "More than one device is requesting access. The code may have been shared — approve only devices you recognize.",
+                    text = stringResource(R.string.share_pending_suspicious),
                     style = MaterialTheme.typography.bodySmall,
                     color = YellowWarning
                 )
@@ -684,15 +709,13 @@ private fun SharingContent(
     }
 
     Card {
-        SectionLabel("Approved devices")
+        SectionLabel(stringResource(R.string.share_approved_title))
         if (activeGuests.isEmpty()) {
             Spacer(Modifier.height(6.dp))
             Text(
-                text = if (stats.openAdmission) {
-                    "No devices connected yet."
-                } else {
-                    "No approved devices yet. New guests appear above for approval."
-                },
+                text = stringResource(
+                    if (stats.openAdmission) R.string.share_no_devices_connected else R.string.share_no_approved_devices
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = TextSecondary
             )
@@ -714,10 +737,10 @@ private fun SharingContent(
             .fillMaxWidth()
             .height(46.dp)
     ) {
-        Text("Stop sharing", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.share_stop_sharing), style = MaterialTheme.typography.titleMedium)
     }
     Text(
-        text = "Stopping discards the session keys immediately; this code cannot be reused.",
+        text = stringResource(R.string.share_stop_note),
         style = MaterialTheme.typography.labelSmall,
         color = TextMuted,
         modifier = Modifier.padding(horizontal = 2.dp)
@@ -740,7 +763,7 @@ private fun CodeAndSummaryCard(
             Box(Modifier.size(8.dp).background(AccentMint, CircleShape))
             Spacer(Modifier.width(8.dp))
             Text(
-                text = "Exit node running",
+                text = stringResource(R.string.share_running),
                 style = MaterialTheme.typography.titleMedium,
                 color = TextPrimary
             )
@@ -757,7 +780,7 @@ private fun CodeAndSummaryCard(
                     QrMatrixCanvas(matrix, Modifier.size(qrSize))
                 } else {
                     Text(
-                        "The code is too large for a QR image. Use Copy invite code.",
+                        stringResource(R.string.share_qr_too_large),
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
@@ -776,7 +799,7 @@ private fun CodeAndSummaryCard(
                 ) {
                     Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Copy invite code", maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
+                    Text(stringResource(R.string.share_copy_code), maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
                 }
             }
         }
@@ -784,14 +807,14 @@ private fun CodeAndSummaryCard(
         Spacer(Modifier.height(10.dp))
         if (stats.openAdmission) {
             Notice(
-                "Open access: anyone with this code can use your connection until expiry.",
+                stringResource(R.string.share_open_access_warning),
                 RedDegraded,
                 ErrorSurface,
                 ErrorBorder
             )
         } else {
             Text(
-                text = "Approval required · Screenshots are blocked while this code is visible.",
+                text = stringResource(R.string.share_approval_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = TextSecondary
             )
@@ -802,14 +825,18 @@ private fun CodeAndSummaryCard(
         Spacer(Modifier.height(10.dp))
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Stat("Approved", approvedCount.toString(), Modifier.weight(1f))
-            Stat("Transferred", TrafficFormat.formatBytes(totalBytes), Modifier.weight(1f))
-            Stat("Open flows", stats.activeFlows.toString(), Modifier.weight(1f))
+            Stat(stringResource(R.string.share_stat_approved), approvedCount.toString(), Modifier.weight(1f))
+            Stat(stringResource(R.string.share_stat_transferred), TrafficFormat.formatBytes(totalBytes), Modifier.weight(1f))
+            Stat(stringResource(R.string.share_stat_open_flows), stats.activeFlows.toString(), Modifier.weight(1f))
         }
         if (stats.policyRejections > 0) {
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "${stats.policyRejections} blocked attempts to reach this phone or its local network.",
+                text = pluralStringResource(
+                    R.plurals.share_blocked_attempts,
+                    stats.policyRejections.toPluralCount(),
+                    stats.policyRejections
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = TextMuted
             )
@@ -820,8 +847,8 @@ private fun CodeAndSummaryCard(
 @Composable
 private fun PendingRow(device: PendingDevice, onApprove: (String) -> Unit, onDeny: (String) -> Unit) {
     Column(modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
-        Text(deviceShortId(device.key), style = TailcatText.Mono, color = TextPrimary)
-        Text("Requesting connection", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+        Text(deviceShortId(device.key), style = TailcatText.Mono.ltrContent(), color = TextPrimary)
+        Text(stringResource(R.string.share_requesting_connection), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             OutlinedButton(
@@ -831,7 +858,7 @@ private fun PendingRow(device: PendingDevice, onApprove: (String) -> Unit, onDen
                 shape = TailcatShapes.Control,
                 modifier = Modifier.weight(1f).height(40.dp)
             ) {
-                Text("Deny", maxLines = 1, softWrap = false)
+                Text(stringResource(R.string.share_deny), maxLines = 1, softWrap = false)
             }
             Button(
                 onClick = { onApprove(device.key) },
@@ -839,7 +866,7 @@ private fun PendingRow(device: PendingDevice, onApprove: (String) -> Unit, onDen
                 shape = TailcatShapes.Control,
                 modifier = Modifier.weight(1f).height(40.dp)
             ) {
-                Text("Approve", maxLines = 1, softWrap = false)
+                Text(stringResource(R.string.share_approve), maxLines = 1, softWrap = false)
             }
         }
     }
@@ -852,19 +879,24 @@ private fun GuestRow(device: GuestDevice, onRevoke: (String) -> Unit) {
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
     ) {
         Column(Modifier.weight(1f)) {
-            Text(deviceShortId(device.key), style = TailcatText.Mono, color = TextPrimary)
+            Text(deviceShortId(device.key), style = TailcatText.Mono.ltrContent(), color = TextPrimary)
+            val bytes = ltr(TrafficFormat.formatBytes(device.totalBytes))
             Text(
                 text = when {
-                    device.flows == 0L -> "Approved, no active flows"
-                    device.activeFlows > 0 -> "${device.activeFlows} open · ${TrafficFormat.formatBytes(device.totalBytes)}"
-                    else -> "Idle · ${TrafficFormat.formatBytes(device.totalBytes)}"
+                    device.flows == 0L -> stringResource(R.string.share_guest_no_flows)
+                    device.activeFlows > 0 -> pluralStringResource(
+                        R.plurals.share_guest_open_flows,
+                        device.activeFlows.toPluralCount(),
+                        device.activeFlows
+                    ) + " · " + bytes
+                    else -> stringResource(R.string.share_guest_idle) + " · " + bytes
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = TextSecondary
             )
         }
         TextButton(onClick = { onRevoke(device.key) }) {
-            Text("Remove", color = RedDegraded, fontWeight = FontWeight.Medium)
+            Text(stringResource(R.string.share_remove), color = RedDegraded, fontWeight = FontWeight.Medium)
         }
     }
 }
@@ -889,12 +921,12 @@ private fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun EndedContent(message: String, onDone: () -> Unit) {
+private fun EndedContent(message: UiText, onDone: () -> Unit) {
     Card {
-        Text(message, style = MaterialTheme.typography.bodyLarge, color = TextPrimary)
+        Text(message.asString(), style = MaterialTheme.typography.bodyLarge, color = TextPrimary)
         Spacer(Modifier.height(4.dp))
         Text(
-            text = "This invite code is no longer valid.",
+            text = stringResource(R.string.share_code_no_longer_valid),
             style = MaterialTheme.typography.bodySmall,
             color = TextSecondary
         )
@@ -904,7 +936,7 @@ private fun EndedContent(message: String, onDone: () -> Unit) {
         colors = TailcatButtons.filled(),
         shape = TailcatShapes.Control,
         modifier = Modifier.fillMaxWidth().height(46.dp)
-    ) { Text("Close") }
+    ) { Text(stringResource(R.string.common_close)) }
 }
 
 @Composable
@@ -955,6 +987,9 @@ private fun rememberNowSec(): State<Long> = produceState(System.currentTimeMilli
     }
 }
 
+/** A count for choosing a plural form; counts beyond Int range all take the "other" form anyway. */
+private fun Long.toPluralCount(): Int = coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
+
 internal fun formatRemaining(seconds: Long): String {
     val s = seconds.coerceAtLeast(0)
     val h = s / 3600
@@ -966,7 +1001,7 @@ internal fun formatRemaining(seconds: Long): String {
 /** Copies the code and, on Android 13+, flags it sensitive in the clipboard preview. */
 private fun copySensitive(context: Context, token: String) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
-    val clip = ClipData.newPlainText("OpenTailcat sharing code", token)
+    val clip = ClipData.newPlainText(context.getString(R.string.share_clip_label), token)
     if (Build.VERSION.SDK_INT >= 33) {
         clip.description.extras = PersistableBundle().apply {
             putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)

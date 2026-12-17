@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="token_invalid_format">Μη έγκυρη μορφή διακριτικού</string>
+
+    <string name="token_region_embedded">Ενσωματωμένος χάρτης DERP</string>
+    <string name="token_region_default">Προεπιλεγμένο DERP</string>
+    <string name="token_region_id">Περιοχή DERP %1$s</string>
+
+    <string name="token_err_empty">το διακριτικό δεν μπορεί να είναι κενό</string>
+    <string name="token_err_too_long">το διακριτικό υπερβαίνει το μέγιστο μήκος</string>
+    <string name="token_err_edge_whitespace">το διακριτικό δεν πρέπει να περιέχει κενά στην αρχή ή στο τέλος</string>
+    <string name="token_err_interior_whitespace">το διακριτικό δεν πρέπει να περιέχει εσωτερικά κενά· αφαιρέστε αλλαγές γραμμής ή κενά που προστέθηκαν κατά την επικόλληση</string>
+    <string name="token_err_prefix">το διακριτικό πρέπει να ξεκινά ακριβώς με το πρόθεμα \"tc\" σε πεζά</string>
+    <string name="token_err_empty_payload">το ωφέλιμο φορτίο του διακριτικού δεν μπορεί να είναι κενό</string>
+    <string name="token_err_base64_padded">η συμπλήρωση Base64URL \'=\' απαγορεύεται· η πηγή απαιτεί base64.RawURLEncoding χωρίς συμπλήρωση</string>
+    <string name="token_err_base64_char">μη έγκυρος χαρακτήρας στο ωφέλιμο φορτίο Base64URL του διακριτικού</string>
+    <string name="token_err_base64_length">μη έγκυρο μήκος Base64URL χωρίς συμπλήρωση (mod 4 = 1)</string>
+    <string name="token_err_base64_decode">μη έγκυρη κωδικοποίηση Base64URL</string>
+    <string name="token_err_cbor_too_large">το ωφέλιμο φορτίο CBOR υπερβαίνει το μέγιστο μέγεθος</string>
+    <string name="token_err_cbor_malformed">κακοσχηματισμένο CBOR</string>
+
+    <string name="token_err_unknown_field">άγνωστο πεδίο διακριτικού</string>
+    <plurals name="token_err_node_key_size">
+        <item quantity="one">το δημόσιο κλειδί κόμβου \'p\' πρέπει να είναι ακριβώς %1$d byte</item>
+        <item quantity="other">το δημόσιο κλειδί κόμβου \'p\' πρέπει να είναι ακριβώς %1$d bytes</item>
+    </plurals>
+    <string name="token_err_node_key_zero">το δημόσιο κλειδί κόμβου δεν μπορεί να αποτελείται μόνο από μηδενικά bytes</string>
+    <plurals name="token_err_disco_key_size">
+        <item quantity="one">το δημόσιο κλειδί disco \'k\' πρέπει να είναι ακριβώς %1$d byte</item>
+        <item quantity="other">το δημόσιο κλειδί disco \'k\' πρέπει να είναι ακριβώς %1$d bytes</item>
+    </plurals>
+    <string name="token_err_disco_key_zero">το δημόσιο κλειδί disco δεν μπορεί να αποτελείται μόνο από μηδενικά bytes</string>
+    <plurals name="token_err_psk_size">
+        <item quantity="one">το προκοινοποιημένο κλειδί \'q\' πρέπει να είναι ακριβώς %1$d byte</item>
+        <item quantity="other">το προκοινοποιημένο κλειδί \'q\' πρέπει να είναι ακριβώς %1$d bytes</item>
+    </plurals>
+    <string name="token_err_psk_zero">το προκοινοποιημένο κλειδί δεν μπορεί να αποτελείται μόνο από μηδενικά bytes</string>
+    <string name="token_err_region_id_type">το αναγνωριστικό περιοχής \'i\' πρέπει να είναι θετικός ακέραιος</string>
+    <string name="token_err_region_id_range">το αναγνωριστικό περιοχής \'i\' πρέπει να είναι στο εύρος 1..65535</string>
+    <string name="token_err_legacy_region_range">η αριθμητική παλαιά περιοχή \'r\' είναι εκτός εύρους</string>
+    <string name="token_err_region_array_empty">ο ενσωματωμένος πίνακας περιοχών \'r\' δεν μπορεί να είναι κενός</string>
+    <string name="token_err_structured_region">Μη έγκυρη δομημένη περιοχή</string>
+    <string name="token_err_region_type">η περιοχή \'r\' πρέπει να είναι ακέραιος (παλαιό) ή πίνακας περιοχών DERP</string>
+    <string name="token_err_exp_type">η χρονοσφραγίδα λήξης πρέπει να είναι ακέραιος</string>
+    <string name="token_err_exp_range">η χρονοσφραγίδα λήξης είναι εκτός εύρους</string>
+    <string name="token_err_iat_type">η χρονοσφραγίδα έκδοσης πρέπει να είναι ακέραιος</string>
+    <string name="token_err_iat_range">η χρονοσφραγίδα έκδοσης είναι εκτός εύρους</string>
+    <string name="token_err_missing_node_key">λείπει το απαιτούμενο δημόσιο κλειδί κόμβου \'p\'</string>
+    <string name="token_err_exp_before_iat">η χρονοσφραγίδα λήξης δεν μπορεί να είναι πριν από τη χρονοσφραγίδα έκδοσης</string>
+    <string name="token_err_synthetic_disco">απαγορεύεται συνθετικό κλειδί disco ίσο με το δημόσιο κλειδί κόμβου</string>
+    <string name="token_err_expired">το διακριτικό σύνδεσης έχει λήξει</string>
+    <string name="token_err_numeric_r_with_disco">τα επίσημα διακριτικά με κλειδί disco πρέπει να χρησιμοποιούν \'i\' ή δομημένο \'r\', όχι αριθμητικό \'r\'</string>
+    <string name="token_err_legacy_reissue">το παλαιό σχήμα διακριτικού με αριθμητικό r δεν έχει ξεχωριστό κλειδί disco· απαιτείται επανέκδοση</string>
+    <string name="token_err_missing_disco_key">από το επίσημο διακριτικό λείπει το απαιτούμενο κλειδί disco \'k\'</string>
+    <string name="token_err_missing_region">λείπει ο προσδιορισμός περιοχής (δεν υπάρχει ούτε \'i\' ούτε έγκυρο \'r\')</string>
+    <string name="token_err_derp_wire_type">το ενσωματωμένο πεδίο DERP έχει μη έγκυρο τύπο κωδικοποίησης (wire type)</string>
+
+    <string name="token_err_region_entry_not_map">η εγγραφή ενσωματωμένης περιοχής πρέπει να είναι map</string>
+    <string name="token_err_region_unknown_field">η ενσωματωμένη περιοχή έχει άγνωστο πεδίο</string>
+    <string name="token_err_region_id_invalid_type">μη έγκυρο αναγνωριστικό περιοχής στην ενσωματωμένη περιοχή</string>
+    <string name="token_err_region_id_invalid">η ενσωματωμένη περιοχή έχει μη έγκυρο αναγνωριστικό περιοχής</string>
+    <string name="token_err_region_nodes_empty">η ενσωματωμένη περιοχή έχει κενό πίνακα κόμβων</string>
+    <string name="token_err_node_not_map">ο ενσωματωμένος κόμβος DERP πρέπει να είναι map</string>
+    <string name="token_err_node_insecure">το InsecureForTests απαγορεύεται σε ενσωματωμένο κόμβο DERP</string>
+    <string name="token_err_node_unknown_field">ο ενσωματωμένος κόμβος DERP έχει άγνωστο πεδίο</string>
+    <string name="token_err_node_missing_host">από τον ενσωματωμένο κόμβο DERP λείπει το απαιτούμενο HostName \'h\'</string>
+
+    <string name="token_derp_label_hostname">όνομα κεντρικού υπολογιστή</string>
+    <string name="token_err_endpoint_non_ascii">ενσωματωμένο DERP: το %1$s περιέχει χαρακτήρες εκτός ASCII</string>
+    <string name="token_err_endpoint_none">ενσωματωμένο DERP: το %1$s δεν μπορεί να είναι \"none\"</string>
+    <string name="token_err_endpoint_loopback_name">ενσωματωμένο DERP: το %1$s είναι όνομα loopback</string>
+    <string name="token_err_endpoint_colon">ενσωματωμένο DERP: το %1$s περιέχει \':\' χωρίς να είναι έγκυρη IP</string>
+    <string name="token_err_endpoint_embeds_ip">ενσωματωμένο DERP: το %1$s περιέχει διεύθυνση IP</string>
+    <string name="token_err_endpoint_loopback">ενσωματωμένο DERP: το %1$s είναι διεύθυνση loopback</string>
+    <string name="token_err_endpoint_unspecified">ενσωματωμένο DERP: το %1$s είναι απροσδιόριστο</string>
+    <string name="token_err_endpoint_link_local">ενσωματωμένο DERP: το %1$s είναι διεύθυνση link-local</string>
+    <string name="token_err_endpoint_multicast">ενσωματωμένο DERP: το %1$s είναι διεύθυνση multicast</string>
+    <string name="token_err_endpoint_ipv4_compatible">ενσωματωμένο DERP: το %1$s χρησιμοποιεί καταργημένο IPv6 συμβατό με IPv4</string>
+    <string name="token_err_endpoint_local_nat64">ενσωματωμένο DERP: το %1$s χρησιμοποιεί NAT64 τοπικής χρήσης</string>
+
+    <string name="token_cbor_eof">μη αναμενόμενο EOF</string>
+    <string name="token_cbor_length_overflow">υπερχείλιση μήκους</string>
+    <string name="token_cbor_indefinite">το CBOR απροσδιόριστου μήκους απαγορεύεται</string>
+    <string name="token_cbor_reserved_info">δεσμευμένη πληροφορία μήκους: %1$s</string>
+    <string name="token_cbor_not_map">αναμενόταν map CBOR ανώτατου επιπέδου (major 5), ελήφθη %1$s</string>
+    <string name="token_cbor_indefinite_map">απαγορεύεται map απροσδιόριστου μήκους</string>
+    <string name="token_cbor_too_many_entries">πάρα πολλές εγγραφές map</string>
+    <string name="token_cbor_key_not_text">το κλειδί map πρέπει να είναι text string</string>
+    <string name="token_cbor_key_too_long">το μήκος του κλειδιού map υπερβαίνει το όριο</string>
+    <string name="token_cbor_duplicate_key">διπλό κλειδί map στο διακριτικό</string>
+    <string name="token_cbor_unknown_field">άγνωστο πεδίο διακριτικού ή ψευδώνυμο (alias)</string>
+    <plurals name="token_cbor_trailing">
+        <item quantity="one">%1$d επιπλέον byte μετά το map CBOR</item>
+        <item quantity="other">%1$d επιπλέον bytes μετά το map CBOR</item>
+    </plurals>
+    <string name="token_cbor_invalid_utf8_text">το text string CBOR δεν είναι έγκυρο UTF-8</string>
+    <string name="token_cbor_invalid_utf8_key">το κλειδί εμφωλευμένου map δεν είναι έγκυρο UTF-8</string>
+    <string name="token_cbor_depth">υπέρβαση βάθους αναδρομής</string>
+    <string name="token_cbor_indefinite_items">απαγορεύονται στοιχεία απροσδιόριστου μήκους</string>
+    <string name="token_cbor_bytes_too_long">πολύ μεγάλο byte string</string>
+    <string name="token_cbor_text_too_long">πολύ μεγάλο text string</string>
+    <string name="token_cbor_array_too_large">πολύ μεγάλος πίνακας</string>
+    <string name="token_cbor_nested_map_too_large">πολύ μεγάλο εμφωλευμένο map</string>
+    <string name="token_cbor_nested_key_not_text">το εμφωλευμένο κλειδί πρέπει να είναι text string</string>
+    <string name="token_cbor_nested_key_too_long">το κλειδί εμφωλευμένου map υπερβαίνει το μέγιστο μήκος</string>
+    <string name="token_cbor_nested_key_overrun">το εμφωλευμένο κλειδί υπερβαίνει τα υπόλοιπα bytes CBOR</string>
+    <string name="token_cbor_nested_duplicate">διπλό κλειδί σε εμφωλευμένο map</string>
+    <string name="token_cbor_float">απαγορεύονται αριθμοί κινητής υποδιαστολής</string>
+    <string name="token_cbor_simple_value">μη υποστηριζόμενη simple value: %1$s</string>
+    <string name="token_cbor_major_type">μη υποστηριζόμενος major type: %1$s</string>
+
+    <string name="dns_err_empty">Η IP του διακομιστή DNS δεν μπορεί να είναι κενή</string>
+    <string name="dns_err_plain_ip">Εισαγάγετε απλή αριθμητική IP χωρίς αγκύλες, θύρες, διαδρομές, ζώνες ή προθέματα CIDR</string>
+    <string name="dns_err_no_port">Εισαγάγετε απλή αριθμητική IP χωρίς θύρες, διαδρομές, ζώνες ή προθέματα CIDR</string>
+    <string name="dns_err_domain">Τα ονόματα τομέα δεν μπορούν να χρησιμοποιηθούν ως IP διακομιστή DNS</string>
+    <string name="dns_err_format">Μη έγκυρη μορφή διεύθυνσης IP</string>
+    <string name="dns_err_ipv4_octet_count">Η διεύθυνση IPv4 πρέπει να περιέχει ακριβώς 4 οκτάδες</string>
+    <string name="dns_err_ipv4_octet_invalid">Μη έγκυρη οκτάδα στη διεύθυνση IPv4: \'%1$s\'</string>
+    <string name="dns_err_ipv4_octet_non_numeric">Μη αριθμητική οκτάδα: \'%1$s\'</string>
+    <string name="dns_err_ipv4_leading_zero">Δεν επιτρέπονται αρχικά μηδενικά σε οκτάδες IPv4</string>
+    <string name="dns_err_ipv4_octet_range">Οκτάδα εκτός εύρους (0-255): %1$s</string>
+    <string name="dns_err_this_network">Το 0.0.0.0/8 δεν μπορεί να χρησιμοποιηθεί ως διακομιστής DNS</string>
+    <string name="dns_err_loopback">Η διεύθυνση loopback δεν μπορεί να χρησιμοποιηθεί ως διακομιστής DNS της σήραγγας</string>
+    <string name="dns_err_multicast">Η διεύθυνση multicast δεν μπορεί να χρησιμοποιηθεί ως διακομιστής DNS</string>
+    <string name="dns_err_reserved">Η δεσμευμένη διεύθυνση IPv4 δεν μπορεί να χρησιμοποιηθεί ως διακομιστής DNS</string>
+    <string name="dns_err_private">Η ιδιωτική διεύθυνση %1$s δεν μπορεί να χρησιμοποιηθεί ως διακομιστής DNS της σήραγγας (η πύλη απορρίπτει ιδιωτικούς προορισμούς)</string>
+    <string name="dns_err_cgnat">Η διεύθυνση Carrier-grade NAT 100.64.0.0/10 δεν μπορεί να χρησιμοποιηθεί ως διακομιστής DNS της σήραγγας</string>
+    <string name="dns_err_link_local">Η διεύθυνση link-local 169.254.0.0/16 δεν μπορεί να χρησιμοποιηθεί ως διακομιστής DNS</string>
+    <string name="dns_err_special_purpose">Η διεύθυνση IPv4 ειδικού σκοπού δεν μπορεί να χρησιμοποιηθεί ως διακομιστής DNS</string>
+    <string name="dns_err_documentation_ipv4">Η διεύθυνση IPv4 τεκμηρίωσης δεν μπορεί να χρησιμοποιηθεί ως διακομιστής DNS</string>
+    <string name="dns_err_ipv6_format">Μη έγκυρη μορφή διεύθυνσης IPv6</string>
+    <string name="dns_err_ipv6_unspecified">Το :: δεν μπορεί να χρησιμοποιηθεί ως διακομιστής DNS</string>
+    <string name="dns_err_ipv6_loopback">Το loopback IPv6 (::1) δεν μπορεί να χρησιμοποιηθεί ως διακομιστής DNS της σήραγγας</string>
+    <string name="dns_err_ipv6_multicast">Η διεύθυνση multicast IPv6 δεν μπορεί να χρησιμοποιηθεί ως διακομιστής DNS</string>
+    <string name="dns_err_ipv6_link_local">Η διεύθυνση link-local IPv6 δεν μπορεί να χρησιμοποιηθεί ως διακομιστής DNS</string>
+    <string name="dns_err_ipv6_unique_local">Η διεύθυνση unique-local IPv6 δεν μπορεί να χρησιμοποιηθεί ως διακομιστής DNS</string>
+    <string name="dns_err_ipv6_site_local">Η διεύθυνση site-local IPv6 δεν μπορεί να χρησιμοποιηθεί ως διακομιστής DNS</string>
+    <string name="dns_err_ipv4_compatible">Η διεύθυνση IPv6 συμβατή με IPv4 δεν μπορεί να χρησιμοποιηθεί ως διακομιστής DNS</string>
+    <string name="dns_err_discard_only">Η διεύθυνση απόρριψης 100::/64 δεν μπορεί να χρησιμοποιηθεί ως διακομιστής DNS</string>
+    <string name="dns_err_documentation_ipv6">Η διεύθυνση τεκμηρίωσης %1$s δεν μπορεί να χρησιμοποιηθεί ως διακομιστής DNS</string>
+    <string name="dns_err_6to4">Η διεύθυνση 6to4 2002::/16 δεν μπορεί να χρησιμοποιηθεί ως διακομιστής DNS</string>
+    <string name="dns_err_teredo">Η διεύθυνση Teredo 2001::/32 δεν μπορεί να χρησιμοποιηθεί ως διακομιστής DNS</string>
+    <string name="dns_err_local_nat64">Η διεύθυνση NAT64 τοπικής χρήσης 64:ff9b:1::/48 δεν μπορεί να χρησιμοποιηθεί ως διακομιστής DNS</string>
+    <string name="dns_gateway_no_ipv6">Ο διακομιστής DNS %1$s είναι IPv6, αλλά αυτή η πύλη δεν έχει πρόσβαση στο διαδίκτυο μέσω IPv6. Χρησιμοποιήστε διακομιστή DNS IPv4, όπως 1.1.1.1.</string>
+
+    <string name="qr_invalid_dimensions">Μη έγκυρες διαστάσεις εικόνας QR</string>
+    <string name="qr_not_found">Δεν βρέθηκε κωδικός QR στην εικόνα.</string>
+    <string name="qr_exactly_one">Η εικόνα πρέπει να περιέχει ακριβώς έναν κωδικό QR.</string>
+    <string name="qr_not_from_picker">Η εικόνα πρέπει να προέρχεται από την επιλογή εικόνων.</string>
+    <string name="qr_cannot_open">Δεν ήταν δυνατό το άνοιγμα της εικόνας QR.</string>
+    <string name="qr_unsupported_image">Αυτό το αρχείο δεν είναι υποστηριζόμενη εικόνα.</string>
+    <string name="qr_too_many_pixels">Η εικόνα έχει πάρα πολλά pixel. Χρησιμοποιήστε μικρότερη εικόνα ή στιγμιότυπο οθόνης του κωδικού QR.</string>
+    <string name="qr_too_large_for_device">Η εικόνα είναι πολύ μεγάλη για ανάγνωση σε αυτή τη συσκευή.</string>
+    <string name="qr_file_too_large">Η εικόνα QR είναι πολύ μεγάλη (έως 16 MB).</string>
+    <string name="qr_cannot_decode">Δεν ήταν δυνατή η αποκωδικοποίηση της εικόνας QR.</string>
+    <string name="qr_cannot_resize">Δεν ήταν δυνατή η ασφαλής αλλαγή μεγέθους της εικόνας QR.</string>
+
+    <string name="profile_unreadable">Δεν είναι δυνατή η αποκρυπτογράφηση των αποθηκευμένων πυλών αυτή τη στιγμή, οπότε παρέμειναν αμετάβλητες. Επανεκκινήστε την εφαρμογή· αν το πρόβλημα παραμένει, διαγράψτε τον αποθηκευτικό χώρο της στις ρυθμίσεις του Android και κάντε ξανά σύζευξη.</string>
+    <string name="profile_invalid_dns">Μη έγκυρος διακομιστής DNS: %1$s</string>
+    <string name="profile_token_expired_on">Αυτό το διακριτικό πύλης έληξε στις %1$s</string>
+    <string name="profile_token_legacy">Το παλαιό σχήμα διακριτικού δεν έχει ξεχωριστό κλειδί disco· απαιτείται επανέκδοση</string>
+    <string name="profile_token_empty">Το διακριτικό σύνδεσης δεν μπορεί να είναι κενό</string>
+    <string name="profile_save_failed">Δεν ήταν δυνατή η ασφαλής αποθήκευση του προφίλ πύλης</string>
+    <string name="profile_select_failed">Η πύλη αποθηκεύτηκε, αλλά δεν ήταν δυνατή η επιλογή της</string>
+    <string name="profile_not_found">Το προφίλ δεν βρέθηκε</string>
+    <string name="profile_dns_save_failed">Δεν ήταν δυνατή η ασφαλής αποθήκευση των ρυθμίσεων DNS</string>
+</resources>

@@ -1,8 +1,12 @@
 package com.tailcat.vpn.service
 
 import android.os.SystemClock
+import com.tailcat.vpn.R
 import com.tailcat.vpn.core.exitnode.ExitNodeStats
 import com.tailcat.vpn.core.model.TunnelState
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.toUiText
+import com.tailcat.vpn.ui.text.uiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,7 +24,11 @@ sealed interface ExitNodeUiState {
         override fun toString(): String = "Sharing(token=<redacted>, stats=$stats)"
     }
 
-    data class Ended(val reason: ExitNodeEnd, val message: String) : ExitNodeUiState
+    /**
+     * [message] is user-facing: one of this controller's resources, or the
+     * native engine's raw error text.
+     */
+    data class Ended(val reason: ExitNodeEnd, val message: UiText) : ExitNodeUiState
 }
 
 /**
@@ -64,28 +72,28 @@ class ExitNodeController(
         get() = _state.value.let { it is ExitNodeUiState.Starting || it is ExitNodeUiState.Sharing }
 
     /** For the client side of the interlock: why the VPN must not start now, or null. */
-    fun startBlockReason(): String? = synchronized(lock) {
+    fun startBlockReason(): UiText? = synchronized(lock) {
         when {
-            isActive -> "Stop sharing before connecting. Sharing and the VPN cannot run simultaneously."
-            nativeStopsInFlight > 0 -> "Sharing is still stopping. Wait a moment before connecting."
+            isActive -> uiText(R.string.share_error_stop_sharing_first)
+            nativeStopsInFlight > 0 -> uiText(R.string.share_error_still_stopping)
             else -> null
         }
     }
 
     /**
-     * Starts a session. Returns a user-facing refusal, or null once sharing is
-     * live. The token is then in [state].
+     * Starts a session. Returns a user-facing refusal (a resource, or the
+     * engine's raw error text), or null once sharing is live. The token is then in [state].
      */
-    fun start(config: ExitNodeConfig): String? {
+    fun start(config: ExitNodeConfig): UiText? {
         val gen: Long
         synchronized(interlockLock) {
             synchronized(lock) {
                 if (!engine.availability.isAvailable) return engine.availability.message
-                if (isActive) return "Sharing is already active."
+                if (isActive) return uiText(R.string.share_error_already_active)
                 // Order matters: claiming the slot first means a VPN start that
                 // checks startBlockReason() after this point is refused.
                 if (tunnelState() != TunnelState.DISCONNECTED) {
-                    return "Disconnect the VPN first. Sharing and the VPN cannot run simultaneously."
+                    return uiText(R.string.share_error_disconnect_vpn_first)
                 }
                 gen = ++generation
                 statsFailures = 0
@@ -101,7 +109,7 @@ class ExitNodeController(
             token = engine.start(config)
             stats = ExitNodeStats.parse(engine.statsJson())
         } catch (e: Exception) {
-            val message = e.message?.takeIf { it.isNotBlank() } ?: "Sharing could not start."
+            val message = e.toUiText(R.string.share_error_start_failed)
             val shouldStop = synchronized(lock) {
                 if (generation == gen) {
                     _state.value = ExitNodeUiState.Ended(ExitNodeEnd.FAILED, message)
@@ -127,7 +135,7 @@ class ExitNodeController(
         }
         if (cancelled) {
             runTrackedNativeStop()
-            return "Sharing was cancelled."
+            return uiText(R.string.share_error_cancelled)
         }
         return null
     }
@@ -141,7 +149,7 @@ class ExitNodeController(
             // Never show stale numbers as live: after a few misses, say so.
             val failures = synchronized(lock) { ++statsFailures }
             if (failures >= MAX_STATS_FAILURES) {
-                end(current, ExitNodeEnd.FAILED, "Lost contact with the sharing engine. Sharing stopped.")
+                end(current, ExitNodeEnd.FAILED, uiText(R.string.share_ended_lost_contact))
             }
             return
         }
@@ -151,11 +159,11 @@ class ExitNodeController(
         val startMono = synchronized(lock) { startedMonoSec }
         when {
             tunnelState() != TunnelState.DISCONNECTED ->
-                end(current, ExitNodeEnd.STOPPED, "The VPN connected, so sharing was stopped.")
+                end(current, ExitNodeEnd.STOPPED, uiText(R.string.share_ended_vpn_connected))
             stats.isExpired || (ttl != null && monoSec() - startMono >= ttl) ->
-                end(current, ExitNodeEnd.EXPIRED, "The sharing period has ended. The code is no longer valid.")
+                end(current, ExitNodeEnd.EXPIRED, uiText(R.string.share_ended_expired))
             !stats.isRunning ->
-                end(current, ExitNodeEnd.STOPPED, "Sharing stopped.")
+                end(current, ExitNodeEnd.STOPPED, uiText(R.string.share_ended_stopped))
             else -> synchronized(lock) {
                 // Only publish for the session we polled.
                 if (_state.value === current) _state.value = current.copy(stats = stats)
@@ -169,7 +177,9 @@ class ExitNodeController(
             val wasActive = isActive
             generation++
             nativeStopsInFlight++
-            if (wasActive) _state.value = ExitNodeUiState.Ended(ExitNodeEnd.STOPPED, "Sharing stopped.")
+            if (wasActive) {
+                _state.value = ExitNodeUiState.Ended(ExitNodeEnd.STOPPED, uiText(R.string.share_ended_stopped))
+            }
         }
         // Outside the lock: native Close is bounded but not instant, and a
         // concurrent start() must be able to observe the new generation.
@@ -185,7 +195,9 @@ class ExitNodeController(
             val wasActive = isActive
             generation++
             nativeStopsInFlight++
-            if (wasActive) _state.value = ExitNodeUiState.Ended(ExitNodeEnd.STOPPED, "Sharing stopped.")
+            if (wasActive) {
+                _state.value = ExitNodeUiState.Ended(ExitNodeEnd.STOPPED, uiText(R.string.share_ended_stopped))
+            }
         }
         runTrackedNativeStop()
     }
@@ -195,7 +207,7 @@ class ExitNodeController(
      * so the user sees why) as an ended session. Does nothing if a session is
      * already in progress.
      */
-    fun fail(message: String) {
+    fun fail(message: UiText) {
         synchronized(lock) {
             if (_state.value is ExitNodeUiState.Idle || _state.value is ExitNodeUiState.Ended) {
                 _state.value = ExitNodeUiState.Ended(ExitNodeEnd.FAILED, message)
@@ -210,22 +222,22 @@ class ExitNodeController(
         }
     }
 
-    fun approve(deviceKey: String): String? = deviceAction { engine.approve(deviceKey) }
-    fun deny(deviceKey: String): String? = deviceAction { engine.deny(deviceKey) }
-    fun revoke(deviceKey: String): String? = deviceAction { engine.revoke(deviceKey) }
+    fun approve(deviceKey: String): UiText? = deviceAction { engine.approve(deviceKey) }
+    fun deny(deviceKey: String): UiText? = deviceAction { engine.deny(deviceKey) }
+    fun revoke(deviceKey: String): UiText? = deviceAction { engine.revoke(deviceKey) }
 
-    private inline fun deviceAction(block: () -> Unit): String? {
-        if (_state.value !is ExitNodeUiState.Sharing) return "Sharing is not active."
+    private inline fun deviceAction(block: () -> Unit): UiText? {
+        if (_state.value !is ExitNodeUiState.Sharing) return uiText(R.string.share_error_not_active)
         return try {
             block()
             refresh() // show the change now rather than on the next tick
             null
         } catch (e: Exception) {
-            e.message?.takeIf { it.isNotBlank() } ?: "The request failed."
+            e.toUiText(R.string.common_request_failed)
         }
     }
 
-    private fun end(from: ExitNodeUiState.Sharing, reason: ExitNodeEnd, message: String) {
+    private fun end(from: ExitNodeUiState.Sharing, reason: ExitNodeEnd, message: UiText) {
         val ended = synchronized(lock) {
             if (_state.value !== from) {
                 false

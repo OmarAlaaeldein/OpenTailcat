@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="vpn_engine_not_installed">VPN-moottoria ei ole asennettu tähän versioon</string>
+    <string name="vpn_engine_ready">VPN-moottori valmis</string>
+    <string name="vpn_engine_unavailable">VPN-moottori ei ole käytettävissä</string>
+    <string name="vpn_engine_invalid_capabilities">VPN-moottori palautti virheelliset ominaisuudet</string>
+    <string name="vpn_engine_unknown_capabilities">VPN-moottori ilmoitti tuntemattomia ominaisuuskenttiä: %1$s</string>
+    <string name="vpn_engine_outdated">VPN-moottorin API-versio %1$s on vanhentunut (vaaditaan v%2$s); yhteys estetään varmuuden vuoksi</string>
+    <string name="vpn_engine_not_ready">VPN-moottorin datataso ei ole tuotantovalmis (puuttuu: %1$s)</string>
+    <string name="vpn_engine_missing_call">VPN-moottorista puuttuu %1$s</string>
+    <string name="vpn_engine_operation_failed">VPN-moottorin toiminto epäonnistui</string>
+    <string name="vpn_engine_invalid_telemetry">Tunnelimoottori palautti virheellistä telemetriaa</string>
+
+    <string name="vpn_start_no_token">Lisää yhdyskäytävän tunnus ennen yhdistämistä.</string>
+    <string name="vpn_start_offline">Vahvistettua internetyhteyttä ei ole saatavilla.</string>
+    <string name="vpn_start_token_expired">Valitun yhdyskäytävän tunnus on vanhentunut.</string>
+    <string name="vpn_start_token_legacy">Tämä tunnus käyttää vanhaa muotoa ilman erillistä disco-avainta. Yhdyskäytävän on myönnettävä se uudelleen.</string>
+    <string name="vpn_start_token_empty">Valitun yhdyskäytävän tunnus on tyhjä.</string>
+    <string name="vpn_permission_required">Yhteyden muodostaminen edellyttää VPN-lupaa.</string>
+    <string name="vpn_no_profile_selected">Yhdyskäytäväprofiilia ei ole valittu.</string>
+    <string name="vpn_android_start_failed">Android ei voinut käynnistää VPN-palvelua.</string>
+    <string name="vpn_android_stop_failed">Android ei voinut pysäyttää VPN-palvelua.</string>
+
+    <string name="vpn_engine_failed_to_start">VPN-moottorin käynnistys epäonnistui.</string>
+    <string name="vpn_engine_not_running">VPN-moottori ei ole käynnissä.</string>
+    <string name="vpn_engine_not_live_after_attach">VPN-moottori ei aktivoitunut liitännän kytkemisen jälkeen.</string>
+    <string name="vpn_interface_establish_failed">Android ei voinut muodostaa VPN-liitäntää.</string>
+    <string name="vpn_country_filter_unreadable">Tallennettua maasuodatinta ei voi lukea, joten tunneli ei käynnistynyt.</string>
+    <string name="vpn_invalid_dns_resolver">Virheellinen DNS-palvelin profiilissa: %1$s</string>
+    <string name="vpn_unknown_error">tuntematon virhe</string>
+    <string name="vpn_start_retrying">%1$s. Yritetään uudelleen %2$d s kuluttua.</string>
+    <string name="vpn_lost_engine">Yhteys VPN-moottoriin katkesi</string>
+    <plurals name="vpn_lost_engine_debug">
+        <item quantity="one">Yhteys VPN-moottoriin katkesi (%1$d peräkkäinen virhe; viimeisin: %2$s)</item>
+        <item quantity="other">Yhteys VPN-moottoriin katkesi (%1$d peräkkäistä virhettä; viimeisin: %2$s)</item>
+    </plurals>
+    <string name="vpn_no_detail">ei lisätietoja</string>
+    <string name="vpn_data_plane_failed">VPN:n datataso epäonnistui: %1$s</string>
+    <string name="vpn_data_plane_failed_debug">VPN:n datataso epäonnistui: %1$s %2$s</string>
+
+    <string name="vpn_cause_healthy">tunneli kunnossa</string>
+    <string name="vpn_cause_pump_failed">moottorin pakettipumppu epäonnistui</string>
+    <string name="vpn_cause_pump_failed_detail">moottorin pakettipumppu epäonnistui: %1$s</string>
+    <string name="vpn_cause_health_stale">ei tuoreita moottorin kuntotietoja %1$ss aikana (tila %2$s)</string>
+    <string name="vpn_cause_gateway_lost">yhdyskäytävä ei ole vastannut %1$ss aikana</string>
+
+    <string name="vpn_notification_connecting">Yhdistetään: %1$s</string>
+    <string name="vpn_notification_connected">Yhdistetty: %1$s</string>
+    <string name="vpn_notification_reconnecting">Yhdistetään uudelleen</string>
+    <string name="vpn_notification_degraded">Tunneli heikentynyt</string>
+    <string name="vpn_notification_disconnected">Ei yhteyttä</string>
+    <string name="vpn_notification_open">Hallinnoi yhteyttä avaamalla</string>
+    <string name="vpn_notification_disconnect">Katkaise yhteys</string>
+    <string name="vpn_transport_direct">Suora P2P</string>
+    <string name="vpn_transport_derp">DERP-välityspalvelin #%1$s</string>
+    <string name="vpn_transport_establishing">Muodostetaan siirtoyhteyttä...</string>
+    <string name="vpn_transport_with_rtt">%1$s (%2$sms)</string>
+
+    <string name="vpn_lockdown_status_unsupported">Tila: Android 8–9 ei ilmoita sovelluksille Aina päällä oleva VPN -asetuksen tilaa. Tarkista Androidin VPN-asetukset.</string>
+    <string name="vpn_lockdown_status_unknown">Tila: tiedossa vain, kun VPN on yhdistetty.</string>
+    <string name="vpn_lockdown_status_protected">Tila: Aina päällä oleva VPN ja ”Estä yhteydet ilman VPN:ää” ovat PÄÄLLÄ tälle sovellukselle.</string>
+    <string name="vpn_lockdown_status_no_lockdown">Tila: Aina päällä oleva VPN on päällä, mutta ”Estä yhteydet ilman VPN:ää” on pois päältä: sovellukset käyttävät laitteen verkkoa aina, kun VPN yhdistää uudelleen.</string>
+    <string name="vpn_lockdown_status_off">Tila: Aina päällä oleva VPN on pois päältä tälle sovellukselle.</string>
+
+    <string name="speed_title">Verkkotesti</string>
+    <string name="speed_copy_report">Kopioi diagnostiikkaraportti</string>
+    <string name="speed_report_copied">Raportti kopioitu leikepöydälle</string>
+    <string name="speed_report_clip_label">OpenTailcatin diagnostiikkaraportti</string>
+    <string name="speed_reset">Nollaa</string>
+    <string name="speed_https_latency">HTTPS-viive</string>
+    <string name="speed_https_jitter">HTTPS-värinä</string>
+    <string name="speed_download">Lataus</string>
+    <string name="speed_upload">Lähetys</string>
+    <string name="speed_latency_note">Viive ja värinä mittaavat kokonaisen HTTPS-pyynnön keston, eivät verkon edestakaista matkaa.</string>
+    <string name="speed_start">Aloita nopeustesti</string>
+    <string name="speed_test_again">Testaa uudelleen</string>
+    <string name="speed_retry_test">Yritä testiä uudelleen</string>
+    <string name="speed_running">Testi käynnissä…</string>
+
+    <string name="speed_banner_gateway">Yhdyskäytävätesti: liikenne mitataan yhdistetyn yhdyskäytävän kautta.</string>
+    <string name="speed_banner_device">Laitetesti: tunneli on pois päältä, joten tämä mittaa laitteen omaa verkkopolkua.</string>
+    <string name="speed_banner_half_up">Tunneli ei ole yhdistetty. Tämä testi käyttää laitteen reittejä, jotka kulkevat VPN-liitäntään sen ollessa aktiivinen; se ei ole yhdyskäytävämittaus.</string>
+
+    <string name="speed_stage_ready">Valmis</string>
+    <string name="speed_stage_latency">Mitataan viivettä</string>
+    <string name="speed_stage_download">Lataus</string>
+    <string name="speed_stage_upload">Lähetys</string>
+    <string name="speed_stage_complete">Valmis</string>
+    <string name="speed_stage_failed">Epäonnistui</string>
+
+    <string name="speed_error_generic">Nopeustestissä tapahtui virhe</string>
+    <string name="speed_tunnel_latency_failed">Tunnelin viivepyyntö epäonnistui</string>
+    <string name="speed_latency_unreachable">Viivetestin päätepistettä ei tavoitettu</string>
+    <string name="speed_latency_no_response">Viivetestin päätepiste ei vastannut</string>
+    <string name="speed_tunnel_download_failed">Lataus tunnelin kautta epäonnistui</string>
+    <string name="speed_tunnel_upload_failed">Lähetys tunnelin kautta epäonnistui</string>
+    <string name="speed_download_no_data">Lataustesti ei palauttanut dataa</string>
+    <string name="speed_upload_no_data">Lähetystesti ei palauttanut dataa</string>
+    <string name="speed_download_http">Latauksen päätepiste palautti HTTP %1$s</string>
+    <string name="speed_upload_http">Lähetyksen päätepiste palautti HTTP %1$s</string>
+    <string name="speed_download_failed">Lataustesti epäonnistui: %1$s</string>
+    <string name="speed_upload_failed">Lähetystesti epäonnistui: %1$s</string>
+    <string name="speed_network_error">verkkovirhe</string>
+
+    <string name="speed_detail_gateway_download">lataus yhdyskäytävän kautta (Client.DialTCP)</string>
+    <string name="speed_detail_gateway_upload">lähetys yhdyskäytävän kautta (Client.DialTCP)</string>
+    <string name="speed_detail_device_download">lataus laitteen reittiä</string>
+    <string name="speed_detail_device_upload">lähetys laitteen reittiä</string>
+
+    <string name="speed_benchmark_incomplete">Testiä ei voitu suorittaa loppuun</string>
+    <string name="speed_finding_no_telemetry">Tunnelin reaaliaikaista telemetriaa ei ole. Hitaan tai epäonnistuneen yhdyskäytävätestin syytä ei voi selvittää.</string>
+    <string name="speed_finding_health_not_live">Tunnelin kuntotiedot eivät ole ajantasaisia (state=%1$s). Yhdyskäytävän nopeustestit epäonnistuvat.</string>
+    <string name="speed_finding_disco_stale">Yhdyskäytävä ei vastannut viimeisimpiin etsintäpingeihin. Näytetty RTT ja polku eivät ole ajan tasalla.</string>
+    <string name="speed_finding_derp">Liikenne välitetään DERPin kautta (alue %1$s). Viive on todennäköisesti suurempi kuin suoralla polulla.</string>
+    <string name="speed_finding_transport_unknown">Siirtopolku on tuntematon. Suoria ja välitettyjä polkuja ei voi erottaa toisistaan.</string>
+    <string name="speed_finding_tcp_only">Yhdyskäytävä käyttää tässä istunnossa vain TCP:tä. Muu kuin DNS-UDP-liikenne hylätään; DNS käyttää TCP:tä.</string>
+    <string name="speed_finding_high_rtt">Tunnelin RTT on %1$s ms. Polku on hidas tai välityspalvelin on kaukana.</string>
+    <string name="speed_finding_drops">Datatason pudotukset: malformed=%1$s, mtu=%2$s, queue=%3$s, policy=%4$s, link=%5$s, udpbuf=%6$s</string>
+    <string name="speed_finding_exit_audit_failed">Poistumisosoitteen tarkistus epäonnistui: %1$s</string>
+    <string name="speed_finding_ipv6_off">Yhdyskäytävän IPv6-liikenne ulos on pois päältä. IPv6-kohteet käyttävät tunneloitua IPv4:ää.</string>
+    <string name="speed_finding_not_connected">Tunneli ei ollut yhdistetty. Tämä testi käytti laitteen reittejä, jotka kulkevat VPN-liitäntään sen ollessa aktiivinen; se ei ole yhdyskäytävämittaus</string>
+    <string name="speed_finding_retest">Testaa uudelleen fyysistä polkua pitkin (katkaise yhteys ensin) vertaillaksesi yhdyskäytävän ja laitteen verkkoja.</string>
+</resources>

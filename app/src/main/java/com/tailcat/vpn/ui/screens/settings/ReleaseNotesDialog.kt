@@ -20,10 +20,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.tailcat.vpn.R
 import com.tailcat.vpn.core.update.ReleaseNotes
+import com.tailcat.vpn.ui.text.ltr
 import com.tailcat.vpn.ui.theme.BgDark
 import com.tailcat.vpn.ui.theme.TextPrimary
 import com.tailcat.vpn.ui.theme.TextSecondary
@@ -35,8 +38,10 @@ internal fun ReleaseNotesDialog(
     notes: String,
     onDismiss: () -> Unit
 ) {
-    val readable = remember(notes) {
-        ReleaseNotes.readable(notes).ifBlank { "This release has no description." }
+    // The release body comes from GitHub and is shown as published (not translated).
+    val noDescription = stringResource(R.string.update_no_description)
+    val readable = remember(notes, noDescription) {
+        ReleaseNotes.readable(notes).ifBlank { noDescription }
     }
 
     Dialog(
@@ -53,16 +58,16 @@ internal fun ReleaseNotesDialog(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            "Release notes",
+                            stringResource(R.string.update_release_notes),
                             style = MaterialTheme.typography.titleMedium.copy(color = TextPrimary)
                         )
                         Text(
-                            version,
+                            ltr(version),
                             style = MaterialTheme.typography.bodySmall.copy(color = TextSecondary)
                         )
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, "Close", tint = TextPrimary)
+                        Icon(Icons.Default.Close, stringResource(R.string.common_close), tint = TextPrimary)
                     }
                 }
                 SelectionContainer(modifier = Modifier.fillMaxSize()) {

@@ -29,12 +29,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tailcat.vpn.BuildConfig
+import com.tailcat.vpn.R
 import com.tailcat.vpn.core.update.LatestRelease
+import com.tailcat.vpn.ui.text.asString
+import com.tailcat.vpn.ui.text.ltr
 import com.tailcat.vpn.ui.theme.AccentMint
 import com.tailcat.vpn.ui.theme.BorderSubtle
 import com.tailcat.vpn.ui.theme.SurfaceElevated
@@ -65,14 +69,15 @@ internal fun SettingsUpdatesCard(
         if (release == null) showNotes = false
     }
 
+    val installedVersion = ltr(BuildConfig.VERSION_NAME)
     val rowValue = when (val s = state) {
-        is UpdateState.Idle -> "Check"
-        is UpdateState.Checking -> "Checking…"
-        is UpdateState.UpToDate -> "Up to date"
-        is UpdateState.Available -> s.release.normalizedVersion()
-        is UpdateState.Downloading -> "${(s.fraction * 100).toInt()}%"
-        is UpdateState.Ready -> "Install"
-        is UpdateState.Error -> "Retry"
+        is UpdateState.Idle -> stringResource(R.string.update_row_check)
+        is UpdateState.Checking -> stringResource(R.string.update_row_checking)
+        is UpdateState.UpToDate -> stringResource(R.string.update_row_up_to_date)
+        is UpdateState.Available -> ltr(s.release.normalizedVersion())
+        is UpdateState.Downloading -> stringResource(R.string.update_percent, (s.fraction * 100).toInt())
+        is UpdateState.Ready -> stringResource(R.string.update_install)
+        is UpdateState.Error -> stringResource(R.string.common_retry)
     }
     val rowValueColor = when (state) {
         is UpdateState.Available, is UpdateState.Ready, is UpdateState.UpToDate -> AccentMint
@@ -81,8 +86,8 @@ internal fun SettingsUpdatesCard(
     }
 
     SettingsNavRow(
-        title = "App updates",
-        subtitle = "GitHub Releases · v${BuildConfig.VERSION_NAME}",
+        title = stringResource(R.string.update_title),
+        subtitle = stringResource(R.string.update_row_subtitle, installedVersion),
         value = rowValue,
         valueColor = rowValueColor,
         onClick = { showSheet = true }
@@ -111,7 +116,7 @@ internal fun SettingsUpdatesCard(
                     .padding(bottom = 28.dp)
             ) {
                 Text(
-                    text = "App updates",
+                    text = stringResource(R.string.update_title),
                     style = MaterialTheme.typography.titleMedium,
                     color = TextPrimary
                 )
@@ -120,7 +125,7 @@ internal fun SettingsUpdatesCard(
                 when (val s = state) {
                     is UpdateState.Idle -> {
                         Text(
-                            text = "Installed v${BuildConfig.VERSION_NAME} · GitHub Releases",
+                            text = stringResource(R.string.update_installed_version, installedVersion),
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondary
                         )
@@ -132,7 +137,7 @@ internal fun SettingsUpdatesCard(
                                 shape = TailcatShapes.Control,
                                 contentPadding = ActionButtonPadding,
                                 modifier = Modifier.weight(1.35f).height(44.dp)
-                            ) { ActionLabel("Check for update") }
+                            ) { ActionLabel(stringResource(R.string.update_check_for_update)) }
                             OutlinedButton(
                                 onClick = { viewModel.openReleasePage(context) },
                                 colors = TailcatButtons.outlined(),
@@ -140,7 +145,7 @@ internal fun SettingsUpdatesCard(
                                 shape = TailcatShapes.Control,
                                 contentPadding = ActionButtonPadding,
                                 modifier = Modifier.weight(0.9f).height(44.dp)
-                            ) { ActionLabel("Releases") }
+                            ) { ActionLabel(stringResource(R.string.update_releases)) }
                         }
                     }
                     is UpdateState.Checking -> {
@@ -151,12 +156,12 @@ internal fun SettingsUpdatesCard(
                                 color = AccentMint
                             )
                             Spacer(Modifier.width(10.dp))
-                            Text("Checking GitHub releases…", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                            Text(stringResource(R.string.update_checking_github), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                         }
                     }
                     is UpdateState.UpToDate -> {
                         Text(
-                            text = "Up to date (v${s.current}).",
+                            text = stringResource(R.string.update_up_to_date_version, ltr(s.current)),
                             style = MaterialTheme.typography.bodySmall,
                             color = AccentMint
                         )
@@ -169,7 +174,7 @@ internal fun SettingsUpdatesCard(
                                 shape = TailcatShapes.Control,
                                 contentPadding = ActionButtonPadding,
                                 modifier = Modifier.weight(1.25f).height(44.dp)
-                            ) { ActionLabel("Check again") }
+                            ) { ActionLabel(stringResource(R.string.update_check_again)) }
                             OutlinedButton(
                                 onClick = { viewModel.openReleasePage(context) },
                                 colors = TailcatButtons.outlined(),
@@ -177,12 +182,16 @@ internal fun SettingsUpdatesCard(
                                 shape = TailcatShapes.Control,
                                 contentPadding = ActionButtonPadding,
                                 modifier = Modifier.weight(0.95f).height(44.dp)
-                            ) { ActionLabel("Releases") }
+                            ) { ActionLabel(stringResource(R.string.update_releases)) }
                         }
                     }
                     is UpdateState.Available -> {
                         Text(
-                            text = "Update available: ${s.release.normalizedVersion()} (installed v${BuildConfig.VERSION_NAME})",
+                            text = stringResource(
+                                R.string.update_available,
+                                ltr(s.release.normalizedVersion()),
+                                installedVersion
+                            ),
                             style = MaterialTheme.typography.bodySmall.copy(
                                 color = AccentMint,
                                 fontWeight = FontWeight.Medium
@@ -197,7 +206,7 @@ internal fun SettingsUpdatesCard(
                                 shape = TailcatShapes.Control,
                                 contentPadding = ActionButtonPadding,
                                 modifier = Modifier.weight(1f).height(44.dp)
-                            ) { ActionLabel("Download") }
+                            ) { ActionLabel(stringResource(R.string.update_download)) }
                             OutlinedButton(
                                 onClick = { viewModel.openReleasePage(context) },
                                 colors = TailcatButtons.outlined(),
@@ -205,7 +214,7 @@ internal fun SettingsUpdatesCard(
                                 shape = TailcatShapes.Control,
                                 contentPadding = ActionButtonPadding,
                                 modifier = Modifier.weight(1f).height(44.dp)
-                            ) { ActionLabel("GitHub") }
+                            ) { ActionLabel(stringResource(R.string.update_github)) }
                             OutlinedButton(
                                 onClick = { viewModel.resetUpdate() },
                                 colors = TailcatButtons.outlined(),
@@ -213,7 +222,7 @@ internal fun SettingsUpdatesCard(
                                 shape = TailcatShapes.Control,
                                 contentPadding = ActionButtonPadding,
                                 modifier = Modifier.weight(1f).height(44.dp)
-                            ) { ActionLabel("Dismiss") }
+                            ) { ActionLabel(stringResource(R.string.update_dismiss)) }
                         }
                     }
                     is UpdateState.Downloading -> {
@@ -225,7 +234,11 @@ internal fun SettingsUpdatesCard(
                         )
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            text = "Downloading ${s.release.normalizedVersion()}… ${(s.fraction * 100).toInt()}%",
+                            text = stringResource(
+                                R.string.update_downloading,
+                                ltr(s.release.normalizedVersion()),
+                                (s.fraction * 100).toInt()
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondary
                         )
@@ -233,13 +246,13 @@ internal fun SettingsUpdatesCard(
                     }
                     is UpdateState.Ready -> {
                         Text(
-                            text = "Update downloaded. Install ${s.release.normalizedVersion()}?",
+                            text = stringResource(R.string.update_ready, ltr(s.release.normalizedVersion())),
                             style = MaterialTheme.typography.bodySmall,
                             color = TextPrimary
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = "Android will request permission to install from this source if needed.",
+                            text = stringResource(R.string.update_install_permission_hint),
                             style = MaterialTheme.typography.bodySmall,
                             color = TextMuted
                         )
@@ -252,7 +265,7 @@ internal fun SettingsUpdatesCard(
                                 shape = TailcatShapes.Control,
                                 contentPadding = ActionButtonPadding,
                                 modifier = Modifier.weight(1f).height(44.dp)
-                            ) { ActionLabel("Install") }
+                            ) { ActionLabel(stringResource(R.string.update_install)) }
                             OutlinedButton(
                                 onClick = { viewModel.resetUpdate() },
                                 colors = TailcatButtons.outlined(),
@@ -260,12 +273,12 @@ internal fun SettingsUpdatesCard(
                                 shape = TailcatShapes.Control,
                                 contentPadding = ActionButtonPadding,
                                 modifier = Modifier.weight(1f).height(44.dp)
-                            ) { ActionLabel("Cancel") }
+                            ) { ActionLabel(stringResource(R.string.common_cancel)) }
                         }
                     }
                     is UpdateState.Error -> {
                         Text(
-                            text = s.message,
+                            text = s.message.asString(),
                             style = MaterialTheme.typography.bodySmall,
                             color = YellowWarning
                         )
@@ -278,7 +291,7 @@ internal fun SettingsUpdatesCard(
                                 shape = TailcatShapes.Control,
                                 contentPadding = ActionButtonPadding,
                                 modifier = Modifier.weight(1f).height(44.dp)
-                            ) { ActionLabel("Retry") }
+                            ) { ActionLabel(stringResource(R.string.common_retry)) }
                             OutlinedButton(
                                 onClick = { viewModel.openReleasePage(context) },
                                 colors = TailcatButtons.outlined(),
@@ -286,7 +299,7 @@ internal fun SettingsUpdatesCard(
                                 shape = TailcatShapes.Control,
                                 contentPadding = ActionButtonPadding,
                                 modifier = Modifier.weight(1f).height(44.dp)
-                            ) { ActionLabel("Releases") }
+                            ) { ActionLabel(stringResource(R.string.update_releases)) }
                         }
                     }
                 }
@@ -306,7 +319,7 @@ private fun ReleaseNotesAction(release: LatestRelease, onRead: () -> Unit) {
         shape = TailcatShapes.Control,
         modifier = Modifier.fillMaxWidth().height(42.dp)
     ) {
-        ActionLabel("Release notes")
+        ActionLabel(stringResource(R.string.update_release_notes))
     }
 }
 

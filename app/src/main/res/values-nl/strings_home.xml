@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="home_tab_connect">Verbinden</string>
+    <string name="home_tab_share">Delen</string>
+    <string name="home_tab_settings">Instellingen</string>
+
+    <string name="home_network_benchmark">Netwerkbenchmark</string>
+    <string name="home_alert_offline">Geen internetverbinding. Maak verbinding met wifi of mobiele data.</string>
+    <string name="home_alert_sharing">Exitnode deelt de verbinding van deze telefoon.</string>
+    <string name="home_alert_sharing_manage">Beheren</string>
+
+    <string name="home_vpn_permission_denied">VPN-toestemming is niet verleend. Er is geen verbinding gestart.</string>
+    <string name="home_vpn_permission_request_failed">Android kon geen VPN-toestemming aanvragen.</string>
+    <string name="home_refresh_ip_offline">Kan het IP-adres niet vernieuwen terwijl het apparaat offline is.</string>
+    <string name="home_profile_select_failed">Kan de gatewaykeuze niet opslaan. De vorige gateway blijft geselecteerd.</string>
+    <string name="home_gateway_changed">Gateway gewijzigd. Maak verbinding om de nieuwe tunnel te starten.</string>
+    <string name="home_gateway_updated">Gateway bijgewerkt. Verbreek de verbinding en maak opnieuw verbinding om het nieuwe token te gebruiken.</string>
+    <string name="home_profile_deleted">Gatewayprofiel verwijderd.</string>
+
+    <string name="home_add_gateway">Gateway toevoegen</string>
+    <string name="home_profile_selector_desc">Profiel, %1$s, Selecteren</string>
+    <string name="home_profile_selector_desc_empty">Profiel, Geen gateway gekoppeld, Selecteren</string>
+    <string name="home_profiles_title">Gatewayprofielen</string>
+    <string name="home_profiles_subtitle">Selecteer een opgeslagen gateway of koppel een nieuw token.</string>
+    <string name="home_profile_default_relay">Standaardrelay</string>
+    <string name="home_profile_subtitle_with_key">%1$s · sleutel %2$s</string>
+    <string name="home_profile_selected">Geselecteerd</string>
+    <string name="home_profile_show_qr">QR-code voor %1$s tonen</string>
+    <string name="home_profile_delete">%1$s verwijderen</string>
+
+    <string name="home_delete_profile_title">%1$s verwijderen?</string>
+    <string name="home_delete_profile_title_with_key">%1$s (%2$s) verwijderen?</string>
+    <string name="home_delete_profile_body">Het token wordt van dit apparaat verwijderd en kan hier niet worden hersteld. Een actieve verbinding met deze gateway wordt verbroken.</string>
+
+    <string name="home_pair_title">Gatewaytoken koppelen</string>
+    <string name="home_pair_intro">Plak een Tailcat-verbindingstoken (tc...) om een gatewayprofiel toe te voegen.</string>
+    <string name="home_pair_offline_icon">Offline-melding</string>
+    <string name="home_pair_offline_notice">Het apparaat is offline. Het token wordt lokaal opgeslagen; voor het verbinden is een internetverbinding nodig.</string>
+    <string name="home_pair_token_label">Verbindingstoken (tc...)</string>
+    <string name="home_pair_show_token">Token tonen</string>
+    <string name="home_pair_hide_token">Token verbergen</string>
+    <string name="home_pair_token_hint">Gemaakt door een exitgateway (bijvoorbeeld tailcat serve exit-node)</string>
+    <string name="home_pair_no_image_picker">Er is geen afbeeldingenkiezer beschikbaar. Plak het token.</string>
+    <string name="home_pair_reading_qr">QR lezen…</string>
+    <string name="home_pair_import_qr">QR-afbeelding importeren</string>
+    <string name="home_pair_show_qr">QR tonen</string>
+    <string name="home_pair_qr_hint">Selecteer een QR-afbeelding. Deze wordt op dit apparaat gedecodeerd; cameratoegang is niet nodig.</string>
+    <string name="home_pair_qr_import_failed">Kan de QR-afbeelding niet importeren.</string>
+    <string name="home_pair_qr_unreadable">De QR-afbeelding kan niet worden gelezen. Gebruik een andere afbeelding of plak het token.</string>
+    <string name="home_pair_name_label">Gatewaynaam (optioneel)</string>
+    <string name="home_pair_dns_label">IP van DNS-resolver</string>
+    <string name="home_pair_dns_forced_hint">Geforceerde resolver: alle DNS-query\'s in de tunnel gebruiken dit adres</string>
+    <string name="home_pair_dns_profile_hint">Profielresolver: DNS-query\'s volgen de bestemming in de tunnel</string>
+    <string name="home_pair_dns_profile_option">Profielresolver</string>
+    <string name="home_pair_dns_forced_option">Geforceerde resolver</string>
+    <string name="home_pair_invalid_profile">Ongeldig profiel</string>
+    <string name="home_pair_save">Opslaan en koppelen</string>
+
+    <string name="home_token_valid_icon">Geldig</string>
+    <string name="home_token_expired_icon">Verlopen</string>
+    <string name="home_token_reissue_icon">Opnieuw uitgeven vereist</string>
+    <string name="home_token_invalid_icon">Ongeldig</string>
+    <string name="home_token_summary">%1$s • Sleutel: %2$s</string>
+    <string name="home_token_summary_with_expiry">%1$s • Sleutel: %2$s • Verloopt: %3$s</string>
+    <string name="home_token_expired_on">Dit token is verlopen op %1$s. Vraag een nieuw token aan.</string>
+    <string name="home_token_legacy">Dit token gebruikt een verouderd formaat zonder disco-sleutel. De gateway moet een nieuw token uitgeven.</string>
+
+    <string name="home_qr_title">Gatewaytoken</string>
+    <string name="home_qr_title_named">Gatewaytoken: %1$s</string>
+    <string name="home_qr_warning">Wie deze code scant, krijgt het gatewaytoken te zien. Deel deze alleen met vertrouwde ontvangers.</string>
+    <string name="home_qr_too_large">Dit token is te groot om als QR-code te tonen.</string>
+
+    <string name="home_power_connect">VPN verbinden</string>
+    <string name="home_power_disconnect">VPN-verbinding verbreken</string>
+    <string name="home_state_disconnected">niet verbonden</string>
+    <string name="home_state_connecting">verbinden</string>
+    <string name="home_state_connected">verbonden</string>
+    <string name="home_state_reconnecting">opnieuw verbinden</string>
+    <string name="home_state_degraded">beperkt</string>
+
+    <string name="home_status_offline">Offline</string>
+    <string name="home_status_engine_unavailable">Engine niet beschikbaar</string>
+    <string name="home_status_connected">Verbonden</string>
+    <string name="home_status_connecting">Verbinden…</string>
+    <string name="home_status_reconnecting">Opnieuw verbinden…</string>
+    <string name="home_status_degraded">Beperkt</string>
+    <string name="home_status_not_connected">Niet verbonden</string>
+    <string name="home_subtitle_no_internet">Geen internetverbinding</string>
+    <string name="home_subtitle_vpn_disabled">VPN uitgeschakeld</string>
+    <string name="home_subtitle_tunnel_active">WireGuard-tunnel actief</string>
+    <string name="home_subtitle_establishing">Tunnel opzetten</string>
+    <string name="home_subtitle_restoring">Gatewaysessie herstellen</string>
+    <string name="home_gateway_not_responding">Gateway reageert niet</string>
+    <string name="home_subtitle_ready">Klaar om te verbinden</string>
+    <string name="home_subtitle_tap_to_pair">Tik om een gateway te koppelen</string>
+
+    <string name="home_transport_disconnected">Niet verbonden</string>
+    <string name="home_transport_direct_p2p">Direct P2P</string>
+    <string name="home_transport_derp_relay">DERP-relay</string>
+    <string name="home_region_id">Regio %1$s</string>
+    <string name="home_rtt_no_reply">geen antwoord</string>
+    <string name="home_rtt_no_reply_for">geen antwoord %1$s s</string>
+    <string name="home_rtt_silent_for">stil %1$s s</string>
+
+    <string name="home_route_this_device">Dit apparaat</string>
+    <string name="home_refresh_ip">IP vernieuwen</string>
+    <string name="home_route_no_gateway">Geen gateway</string>
+    <string name="home_route_pair_token">Koppel een tc…-token</string>
+    <string name="home_route_default_region">Standaard</string>
+    <string name="home_route_handshaking">Handshake…</string>
+    <string name="home_route_starting_tun">TUN starten</string>
+    <string name="home_exit_ip">Exit-IP</string>
+    <string name="home_device_ip">Apparaat-IP</string>
+    <string name="home_checking">Controleren…</string>
+    <string name="home_audit_failed">Controle mislukt</string>
+    <string name="home_pending">In afwachting</string>
+    <string name="home_egress_unavailable_cause">niet beschikbaar (%1$s)</string>
+    <string name="home_ip_not_checked">Niet gecontroleerd</string>
+    <string name="home_ip_unavailable">Niet beschikbaar</string>
+
+    <string name="home_details">Details</string>
+    <string name="home_show_details">Verbindingsdetails tonen</string>
+    <string name="home_policy_dns">DNS %1$s · %2$s</string>
+    <string name="home_policy_dns_forced">Geforceerd</string>
+    <string name="home_policy_dns_profile">Profiel</string>
+    <plurals name="home_policy_apps_bypass">
+        <item quantity="one">%d app omzeilt VPN</item>
+        <item quantity="other">%d apps omzeilen VPN</item>
+    </plurals>
+    <plurals name="home_policy_countries_blocked">
+        <item quantity="one">%d land geblokkeerd</item>
+        <item quantity="other">%d landen geblokkeerd</item>
+    </plurals>
+    <string name="home_policy_tcp_only">Alleen TCP</string>
+    <string name="home_policy_ipv4_only">Alleen IPv4</string>
+    <string name="home_policy_always_on">Altijd aan</string>
+
+    <string name="home_details_title">Verbindingsdetails</string>
+    <string name="home_detail_status">Status</string>
+    <string name="home_detail_transport">Transport</string>
+    <string name="home_detail_latency">Latentie (Disco)</string>
+    <string name="home_detail_downloaded">Gedownload</string>
+    <string name="home_detail_uploaded">Geüpload</string>
+    <plurals name="home_detail_mtu_bytes">
+        <item quantity="one">%1$s byte</item>
+        <item quantity="other">%1$s bytes</item>
+    </plurals>
+    <string name="home_detail_tunnel_ipv4">Tunnel-IPv4</string>
+    <string name="home_detail_tunnel_ipv6">Tunnel-IPv6</string>
+    <string name="home_detail_confirmed_exit_ip">Bevestigd exit-IP</string>
+    <string name="home_detail_dns_queries">Onversleutelde DNS-query\'s</string>
+    <string name="home_detail_policy_rejections">Weigeringen door beleid</string>
+</resources>

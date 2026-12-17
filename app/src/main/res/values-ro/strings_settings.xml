@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="settings_title">Setări</string>
+    <string name="settings_section_network">Rețea</string>
+    <string name="settings_section_diagnostics_app">Diagnosticare și aplicație</string>
+    <string name="settings_footer_copyright">OpenTailcat %1$s · Copyright © 2026 Omar Alaaeldein</string>
+    <string name="settings_footer_license">Apache License 2.0 · Tokenurile gateway-urilor sunt criptate pe acest dispozitiv.</string>
+
+    <string name="settings_split_tunnel_title">Aplicații excluse din tunel</string>
+    <string name="settings_split_tunnel_subtitle">Aplicațiile selectate ocolesc VPN-ul și se conectează direct</string>
+    <plurals name="settings_split_tunnel_count">
+        <item quantity="one">%d aplicație</item>
+        <item quantity="few">%d aplicații</item>
+        <item quantity="other">%d de aplicații</item>
+    </plurals>
+    <string name="settings_apps_search">Căutați aplicații</string>
+    <string name="settings_apps_intro">Aplicațiile selectate ocolesc VPN-ul și folosesc direct rețeaua dispozitivului. Modificările se aplică la următoarea pornire a tunelului. Tunelul nu este protejat împotriva scurgerilor cât timp există aplicații excluse.</string>
+    <string name="settings_apps_changed_while_active">Lista de excluderi s-a modificat cât timp tunelul era activ. Deconectați-vă și reconectați-vă pentru a o aplica.</string>
+    <string name="settings_changes_next_connection">Modificările se aplică la următoarea conexiune.</string>
+    <string name="settings_apps_loading">Se încarcă aplicațiile instalate…</string>
+    <string name="settings_apps_not_installed">%1$s (neinstalată)</string>
+    <string name="settings_apps_shared_uid">Partajează identitatea de rețea cu %1$s; excluderea uneia le exclude pe toate.</string>
+    <plurals name="settings_apps_shared_uid_more">
+        <item quantity="one">Partajează identitatea de rețea cu %1$s și încă %2$d; excluderea uneia le exclude pe toate.</item>
+        <item quantity="few">Partajează identitatea de rețea cu %1$s și încă %2$d; excluderea uneia le exclude pe toate.</item>
+        <item quantity="other">Partajează identitatea de rețea cu %1$s și încă %2$d; excluderea uneia le exclude pe toate.</item>
+    </plurals>
+    <string name="settings_apps_system_uid">Componentă de sistem (uid %1$s).</string>
+
+    <string name="settings_always_on_title">VPN activat permanent și blocare</string>
+
+    <string name="settings_dns_title">DNS-ul gateway-ului</string>
+    <string name="settings_dns_policy_forced_short">Forțat</string>
+    <string name="settings_dns_policy_profile_short">Profil</string>
+    <string name="settings_dns_no_gateway">Niciun gateway asociat</string>
+    <string name="settings_dns_pair_first">Mai întâi asociați un profil de gateway în fila Conectare.</string>
+    <string name="settings_dns_applies_to">Se aplică pentru %1$s.</string>
+    <string name="settings_dns_resolver_ip">IP-ul resolverului</string>
+    <string name="settings_dns_policy_profile">Resolverul profilului</string>
+    <string name="settings_dns_policy_forced">Resolver forțat</string>
+    <string name="settings_dns_save">Salvați DNS-ul profilului</string>
+    <string name="settings_dns_saved_reconnect">DNS salvat. Reconectați-vă pentru a aplica noul resolver.</string>
+    <string name="settings_dns_saved_for">DNS salvat pentru %1$s.</string>
+    <string name="settings_dns_save_failed">Setările DNS nu au putut fi salvate</string>
+
+    <string name="settings_defaults_title">Valori implicite pentru profiluri noi</string>
+    <string name="settings_defaults_subtitle">MTU și DNS pentru gateway-urile asociate de acum înainte</string>
+    <string name="settings_defaults_mtu_value">MTU %1$s</string>
+    <string name="settings_defaults_mtu_hint">%1$s este recomandat pentru rețele mobile și tuneluri imbricate.</string>
+    <string name="settings_defaults_mtu_label">MTU TUN (%1$s–%2$s)</string>
+    <string name="settings_defaults_mtu_error">Introduceți o valoare între %1$s și %2$s</string>
+    <string name="settings_defaults_dns_label">IP-ul resolverului DNS implicit</string>
+    <string name="settings_defaults_dns_hint">Se aplică la asocierea unui gateway nou (de ex. %1$s)</string>
+
+    <string name="settings_diagnostics_title">Rapoarte detaliate de eroare</string>
+    <string name="settings_diagnostics_subtitle">Înregistrează local IP-urile și releele de la următoarea conectare</string>
+
+    <string name="settings_engine_title">Motorul tunelului</string>
+    <string name="settings_engine_unavailable">Indisponibil</string>
+    <string name="settings_engine_preview">Previzualizare</string>
+    <string name="settings_engine_ready">Pregătit</string>
+    <string name="settings_engine_test_routing">Previzualizare de dezvoltare cu rutare de test</string>
+    <string name="settings_engine_leak_warning">Testele fizice de acceptanță privind scurgerile sunt încă în curs; această previzualizare nu este un VPN de confidențialitate consolidat.</string>
+    <string name="settings_engine_disabled">Conexiunile rămân dezactivate până când un motor nativ compatibil raportează un plan de date WireGuard și Magicsock funcțional.</string>
+
+    <string name="settings_licenses_title">Licențe open source</string>
+    <string name="settings_licenses_subtitle">Notificări terță parte pentru Go și Android</string>
+    <string name="settings_licenses_loading">Se încarcă…</string>
+    <string name="settings_licenses_load_failed">Notificările de licență nu au putut fi încărcate.</string>
+
+    <string name="country_filter_title">Filtru de țări</string>
+    <string name="country_filter_subtitle">Refuză traficul către intervale RIR offline</string>
+    <plurals name="country_blocked_count">
+        <item quantity="one">%d blocată</item>
+        <item quantity="few">%d blocate</item>
+        <item quantity="other">%d blocate</item>
+    </plurals>
+    <string name="country_search">Căutați țări</string>
+    <string name="country_intro">Conexiunile aplicațiilor către țările blocate sunt refuzate și eșuează imediat. Acest filtru funcționează în limita posibilităților: intervalele sunt atribuite țării în care un registru le-a alocat, așa că site-urile servite prin CDN-uri sau furnizori de cloud din alte țări nu sunt blocate. Lista se actualizează doar odată cu versiunile aplicației. Dacă resolverul DNS configurat se află într-o țară blocată, conexiunea nu va porni. Modificările se aplică la următoarea pornire a tunelului.</string>
+    <string name="country_changed_while_active">Lista de țări s-a modificat cât timp tunelul era activ. Deconectați-vă și reconectați-vă pentru a o aplica.</string>
+    <string name="country_selection_unreadable">Selecția de țări salvată nu poate fi citită. Conexiunile nu vor porni, iar selecția nu poate fi modificată până când nu poate fi citită din nou.</string>
+    <string name="country_data_unreadable_reinstall">Datele despre țări nu au putut fi citite. Reinstalați aplicația pentru a le restabili.</string>
+    <string name="country_data_unreadable_preserved">Datele despre țări nu au putut fi citite. Selecția este păstrată, dar conexiunile nu vor porni până când datele nu sunt restabilite sau selecția nu este ștearsă.</string>
+    <string name="country_loading">Se încarcă țările…</string>
+    <string name="country_blocking">Se blochează: %1$s</string>
+    <string name="country_clear">Ștergeți</string>
+    <plurals name="country_range_count">
+        <item quantity="one">%1$s interval</item>
+        <item quantity="few">%1$s intervale</item>
+        <item quantity="other">%1$s de intervale</item>
+    </plurals>
+
+    <string name="country_install_no_ranges">Nu există intervale IP incluse pentru țara blocată %1$s, așa că tunelul nu a pornit. Ștergeți lista de țări în Setări și selectați din nou.</string>
+    <string name="country_install_data_failed">Datele țărilor blocate nu au putut fi încărcate (%1$s), așa că tunelul nu a pornit. Ștergeți lista de țări în Setări sau reinstalați aplicația.</string>
+    <string name="country_install_rejected">Lista țărilor blocate a fost respinsă</string>
+
+    <string name="update_title">Actualizări ale aplicației</string>
+    <string name="update_row_subtitle">GitHub Releases · v%1$s</string>
+    <string name="update_row_check">Verificați</string>
+    <string name="update_row_checking">Se verifică…</string>
+    <string name="update_row_up_to_date">La zi</string>
+    <string name="update_percent">%1$d%%</string>
+    <string name="update_install">Instalați</string>
+    <string name="update_installed_version">Instalată v%1$s · GitHub Releases</string>
+    <string name="update_check_for_update">Căutați actualizări</string>
+    <string name="update_releases">Versiuni</string>
+    <string name="update_checking_github">Se verifică versiunile de pe GitHub…</string>
+    <string name="update_up_to_date_version">La zi (v%1$s).</string>
+    <string name="update_check_again">Verificați din nou</string>
+    <string name="update_available">Actualizare disponibilă: %1$s (instalată v%2$s)</string>
+    <string name="update_download">Descărcați</string>
+    <string name="update_dismiss">Ignorați</string>
+    <string name="update_downloading">Se descarcă %1$s… %2$d%%</string>
+    <string name="update_ready">Actualizare descărcată. Instalați %1$s?</string>
+    <string name="update_install_permission_hint">Dacă este necesar, Android va solicita permisiunea de a instala din această sursă.</string>
+    <string name="update_release_notes">Note de lansare</string>
+    <string name="update_no_description">Această versiune nu are descriere.</string>
+    <string name="update_downloaded">Actualizare descărcată.</string>
+    <string name="update_allow_install_source">Permiteți instalările din această sursă, apoi selectați din nou Instalați.</string>
+
+    <string name="update_error_check_failed">Căutarea actualizărilor nu a reușit.</string>
+    <string name="update_error_no_package_for_abi">Nu există niciun pachet de actualizare pentru arhitectura acestui dispozitiv (%1$s).</string>
+    <string name="update_error_download_failed">Descărcarea nu a reușit.</string>
+    <string name="update_error_file_missing">Fișierul descărcat lipsește.</string>
+    <string name="update_error_installer_failed">Programul de instalare nu a putut fi pornit.</string>
+    <string name="update_error_github_rate_limit">Limita de solicitări GitHub a fost atinsă sau accesul este blocat (HTTP %1$s)</string>
+    <string name="update_error_no_release">Nu s-a găsit nicio versiune publicată</string>
+    <string name="update_error_github_http">GitHub a returnat HTTP %1$s</string>
+    <string name="update_error_metadata_too_large">Răspunsul cu metadatele versiunii este prea mare</string>
+    <string name="update_error_download_too_large">Descărcarea este mai mare decât fișierul versiunii</string>
+    <string name="update_error_download_ended_early">Descărcarea s-a încheiat prematur</string>
+    <string name="update_error_sha256_mismatch">SHA-256 al APK-ului nu corespunde. Instalarea a fost refuzată.</string>
+    <string name="update_error_redirected_off_github">Descărcarea a fost redirecționată în afara GitHub</string>
+    <string name="update_error_redirect_no_location">Redirecționare a descărcării fără destinație</string>
+    <string name="update_error_download_http">Descărcarea nu a reușit: HTTP %1$s</string>
+    <string name="update_error_too_many_redirects">Prea multe redirecționări ale descărcării</string>
+    <string name="update_error_asset_name">Fișierul versiunii are un nume neașteptat.</string>
+    <string name="update_error_asset_size">Fișierul versiunii are o dimensiune neașteptată.</string>
+    <string name="update_error_asset_no_digest">Versiunea nu are rezumat SHA-256. Descărcarea a fost refuzată.</string>
+    <string name="update_error_asset_host">Fișierul versiunii nu este găzduit pe GitHub.</string>
+    <string name="update_error_not_apk">Fișierul descărcat nu este un APK valid</string>
+    <string name="update_error_different_app">APK-ul descărcat aparține altei aplicații</string>
+    <string name="update_error_not_newer">APK-ul descărcat nu este o versiune mai nouă</string>
+    <string name="update_error_version_mismatch">Versiunea APK-ului descărcat (%1$s) nu corespunde versiunii publicate (%2$s)</string>
+    <string name="update_error_signature_unverifiable">Semnătura APK-ului nu a putut fi verificată (%1$s)</string>
+    <string name="update_error_no_archive_signature">APK-ul descărcat nu are o semnătură lizibilă.</string>
+    <string name="update_error_no_installed_signature">Certificatul de semnare al acestei aplicații nu a putut fi citit.</string>
+    <string name="update_error_untrusted_key">APK-ul nu este semnat cu o cheie de lansare OpenTailcat de încredere.</string>
+    <string name="update_error_key_mismatch">APK-ul nu este semnat cu cheia acestei aplicații; instalarea ar eșua.</string>
+</resources>

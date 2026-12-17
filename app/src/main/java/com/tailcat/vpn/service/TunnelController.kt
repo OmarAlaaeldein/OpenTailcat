@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.VpnService
 import android.util.Log
 import androidx.core.content.ContextCompat
+import com.tailcat.vpn.R
 import com.tailcat.vpn.core.NetworkMonitor
 import com.tailcat.vpn.core.NetworkType
 import com.tailcat.vpn.core.ip.IpAuditor
@@ -14,6 +15,11 @@ import com.tailcat.vpn.core.token.TokenParser
 import com.tailcat.vpn.core.token.TokenValidationState
 import com.tailcat.vpn.data.PreferencesStorage
 import com.tailcat.vpn.data.ProfileRepository
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.UiTextException
+import com.tailcat.vpn.ui.text.pluralText
+import com.tailcat.vpn.ui.text.resolve
+import com.tailcat.vpn.ui.text.uiText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -55,14 +61,15 @@ class TunnelController(
     private val _tunnelState = MutableStateFlow(TunnelState.DISCONNECTED)
     val tunnelState: StateFlow<TunnelState> = _tunnelState.asStateFlow()
 
-    private val _tunnelEvents = MutableSharedFlow<String>(extraBufferCapacity = 1)
-    val tunnelEvents: SharedFlow<String> = _tunnelEvents.asSharedFlow()
+    /** Errors to show once (snackbar); resolved against the locale when shown. */
+    private val _tunnelEvents = MutableSharedFlow<UiText>(extraBufferCapacity = 1)
+    val tunnelEvents: SharedFlow<UiText> = _tunnelEvents.asSharedFlow()
 
     private val _networkMetrics = MutableStateFlow(NetworkMetrics())
     val networkMetrics: StateFlow<NetworkMetrics> = _networkMetrics.asStateFlow()
 
-    private val _lastError = MutableStateFlow<String?>(null)
-    val lastError: StateFlow<String?> = _lastError.asStateFlow()
+    private val _lastError = MutableStateFlow<UiText?>(null)
+    val lastError: StateFlow<UiText?> = _lastError.asStateFlow()
 
     // Reported by the running VPN service; null while it is not running.
     private val _alwaysOnStatus = MutableStateFlow<AlwaysOnStatus?>(null)
@@ -99,7 +106,7 @@ class TunnelController(
      * instead of tearing the VPN down for good.
      */
     @Volatile
-    var sessionFailureHandler: ((String) -> Unit)? = null
+    var sessionFailureHandler: ((UiText) -> Unit)? = null
 
     /** True from [onEngineConnected] until that session ends or fails. */
     @Volatile
@@ -203,25 +210,25 @@ class TunnelController(
      * every start path runs, including the service's Always-on start.
      */
     @Volatile
-    var startBlocker: (() -> String?)? = null
+    var startBlocker: (() -> UiText?)? = null
 
-    fun validateStartRequest(requireOnline: Boolean = true): String? {
+    fun validateStartRequest(requireOnline: Boolean = true): UiText? {
         startBlocker?.invoke()?.let { return it }
-        if (!profileRepository.reloadIfUnreadable()) return ProfileRepository.UNREADABLE_MESSAGE
+        if (!profileRepository.reloadIfUnreadable()) return ProfileRepository.UNREADABLE_TEXT
         val profile = profileRepository.activeProfile.value
-            ?: return "Add a gateway token before connecting."
+            ?: return uiText(R.string.vpn_start_no_token)
         if (requireOnline && !networkMonitor.isOnline) {
-            return "No validated internet connection is available."
+            return uiText(R.string.vpn_start_offline)
         }
 
         return when (val validation = TokenParser.validate(profile.token)) {
             is TokenValidationState.Valid -> {
                 if (tunnelEngine.availability.isAvailable) null else tunnelEngine.availability.message
             }
-            is TokenValidationState.Expired -> "The selected gateway token has expired."
-            is TokenValidationState.LegacyReissueRequired -> "This token uses a legacy schema without a separate disco key. The gateway must reissue it."
+            is TokenValidationState.Expired -> uiText(R.string.vpn_start_token_expired)
+            is TokenValidationState.LegacyReissueRequired -> uiText(R.string.vpn_start_token_legacy)
             is TokenValidationState.Invalid -> validation.reason
-            TokenValidationState.Empty -> "The selected gateway token is empty."
+            TokenValidationState.Empty -> uiText(R.string.vpn_start_token_empty)
         }
     }
 
@@ -263,7 +270,9 @@ class TunnelController(
             return runCatching {
                 // Automatic restoration has no Activity to obtain consent. Do not
                 // enqueue a foreground-service start until Android has granted it.
-                check(VpnService.prepare(context) == null) { TailcatVpnService.VPN_PERMISSION_REQUIRED }
+                if (VpnService.prepare(context) != null) {
+                    throw UiTextException(TailcatVpnService.VPN_PERMISSION_REQUIRED)
+                }
                 ipAuditJob?.cancel()
                 preferences.vpnWanted = true
                 _lastError.value = null
@@ -275,7 +284,7 @@ class TunnelController(
                 ContextCompat.startForegroundService(context, intent)
                 true
             }.getOrElse {
-                onVpnStartFailed(it.message ?: "Android could not start the VPN service.")
+                onVpnStartFailed(it.userFacingText(R.string.vpn_android_start_failed))
                 false
             }
         }
@@ -293,13 +302,13 @@ class TunnelController(
             action = TailcatVpnService.ACTION_STOP_VPN
         }
         runCatching { context.startService(intent) }
-            .onFailure { onVpnStartFailed(it.message ?: "Android could not stop the VPN service.") }
+            .onFailure { onVpnStartFailed(it.userFacingText(R.string.vpn_android_stop_failed)) }
     }
 
     fun onEngineConnected(initialMetrics: NetworkMetrics) {
         val now = unixNow()
-        require(EngineHealth.shouldConnect(initialMetrics, now)) {
-            "The VPN engine is not running."
+        if (!EngineHealth.shouldConnect(initialMetrics, now)) {
+            throw EngineException("The VPN engine is not running.", uiText(R.string.vpn_engine_not_running))
         }
         _lastError.value = null
         val generation = synchronized(stateLock) {
@@ -366,14 +375,17 @@ class TunnelController(
                     .onFailure {
                         consecutiveFailures++
                         if (consecutiveFailures >= MAX_TELEMETRY_FAILURES) {
-                            val base = "Lost contact with the VPN engine"
-                            val detail = it.message ?: "no detail"
                             onSessionFailed(
                                 generation,
                                 if (preferences.debugMode) {
-                                    "$base ($consecutiveFailures consecutive failure(s); last: $detail)"
+                                    pluralText(
+                                        R.plurals.vpn_lost_engine_debug,
+                                        consecutiveFailures,
+                                        consecutiveFailures,
+                                        it.userFacingText(R.string.vpn_no_detail)
+                                    )
                                 } else {
-                                    base
+                                    uiText(R.string.vpn_lost_engine)
                                 },
                                 "STATS_UNAVAILABLE"
                             )
@@ -394,7 +406,7 @@ class TunnelController(
      * reconnects with backoff (the notification stays up and names the
      * cause); otherwise the VPN stops as before.
      */
-    private fun onSessionFailed(generation: Long, cause: String, diagnostic: String) {
+    private fun onSessionFailed(generation: Long, cause: UiText, diagnostic: String) {
         val handler = synchronized(stateLock) {
             // A stop or a newer session already superseded this one.
             if (!sessionLive || sessionGeneration != generation) return
@@ -424,9 +436,13 @@ class TunnelController(
      * user still wants the VPN, so vpnWanted stays set; the error is shown
      * without a new event per attempt.
      */
-    fun onStartRetrying(message: String, retryInMs: Long) {
+    fun onStartRetrying(message: UiText, retryInMs: Long) {
         endSession(TunnelState.RECONNECTING)
-        _lastError.value = "${message.trimEnd('.')}. Retrying in ${retryInMs / 1000} s."
+        // The cause loses its final full stop so the retry sentence can follow
+        // it; that needs the resolved text. It is resolved again on the next
+        // attempt (at most 30 s later), so a locale change catches up then.
+        val cause = message.resolve(context).trimEnd(*SENTENCE_ENDINGS)
+        _lastError.value = uiText(R.string.vpn_start_retrying, cause, (retryInMs / 1000).toInt())
     }
 
     /**
@@ -435,7 +451,7 @@ class TunnelController(
      * the UI does not offer Connect while that shutdown is still running; a
      * Connect accepted then would be cancelled by it (TLA+ finding N1).
      */
-    fun onVpnStartFailed(message: String, serviceStopping: Boolean = false) {
+    fun onVpnStartFailed(message: UiText, serviceStopping: Boolean = false) {
         // Resume/process recreation must not retry a start Android has rejected.
         // A new explicit Connect request sets this again after UI consent.
         preferences.vpnWanted = false
@@ -444,7 +460,7 @@ class TunnelController(
         reportError(message)
     }
 
-    private fun reportError(message: String) {
+    private fun reportError(message: UiText) {
         _lastError.value = message
         _tunnelEvents.tryEmit(message)
     }
@@ -452,23 +468,25 @@ class TunnelController(
     /**
      * User-facing data-plane failure: always names the cause; with debug mode
      * on, appends a raw telemetry snapshot so failures are diagnosable from
-     * the banner alone. Debug output never changes routing or lockdown.
+     * the banner alone. Debug output never changes routing or lockdown. The
+     * snapshot is technical and stays in English.
      */
     private fun dataPlaneFailureMessage(
         reason: EngineHealth.TeardownReason,
         metrics: NetworkMetrics
-    ): String {
-        val base = "VPN data plane failed: ${EngineHealth.shortCause(reason)}"
-        if (!preferences.debugMode) return base
+    ): UiText {
+        val cause = EngineHealth.shortCause(reason)
+        if (!preferences.debugMode) return uiText(R.string.vpn_data_plane_failed, cause)
         val drops = metrics.dropCounters
         val healthAge = (unixNow() - metrics.healthUnixSec).coerceAtLeast(0L)
-        return base + " [debug state=${metrics.state}" +
+        val snapshot = "[debug state=${metrics.state}" +
             " transport=${metrics.transportType} tcpOnly=${metrics.tcpOnly} ipv6Egress=${metrics.ipv6Egress}" +
             " healthAge=${healthAge}s rtt=${metrics.rttLatencyMs}ms" +
             " dns=${metrics.dnsQueries} tcp=${metrics.tcpPackets} udp=${metrics.udpPackets}" +
             " drops=${drops.malformedIp}/${drops.mtuExceeded}/${drops.queueExhaustion}/${drops.policyRejections}" +
             "/${drops.linkQueueDrops}/${drops.udpBufferDrops}" +
             " egressErr=${metrics.egressAuditError ?: "-"}]"
+        return uiText(R.string.vpn_data_plane_failed_debug, cause, snapshot)
     }
 
     companion object {
@@ -477,5 +495,11 @@ class TunnelController(
         private const val MAX_TELEMETRY_FAILURES = 3
 
         fun unixNow(): Long = System.currentTimeMillis() / 1000L
+
+        /**
+         * Full stops trimmed from a failure before "Retrying in …": Latin,
+         * CJK, Urdu and Devanagari sentence endings.
+         */
+        private val SENTENCE_ENDINGS = charArrayOf('.', '。', '۔', '।')
     }
 }

@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Connect (home) screen: bottom navigation, top bar, gateway profile picker,
+    pairing dialog, connection overview and connection details.
+-->
+<resources>
+
+    <!-- Bottom navigation (MainActivity) -->
+    <!-- Bottom navigation tab label: the screen that connects the VPN. -->
+    <string name="home_tab_connect">Connect</string>
+    <!-- Bottom navigation tab label: the screen that shares this phone's connection. Noun/screen name. -->
+    <string name="home_tab_share">Share</string>
+    <!-- Bottom navigation tab label: the settings screen. -->
+    <string name="home_tab_settings">Settings</string>
+
+    <!-- Top bar and alerts (HomeTopBar) -->
+    <!-- Accessibility label of the top bar button that opens the speed test screen. -->
+    <string name="home_network_benchmark">Network benchmark</string>
+    <string name="home_alert_offline">No internet connection. Connect to Wi-Fi or mobile data.</string>
+    <string name="home_alert_sharing">Exit node is sharing this phone’s connection.</string>
+    <!-- Link-style action on the sharing banner that opens the Share screen. Verb. -->
+    <string name="home_alert_sharing_manage">Manage</string>
+
+    <!-- Snackbar messages (HomeScreen, HomeViewModel) -->
+    <string name="home_vpn_permission_denied">VPN permission was not granted. No connection was started.</string>
+    <string name="home_vpn_permission_request_failed">Android could not request VPN permission.</string>
+    <string name="home_refresh_ip_offline">Cannot refresh the IP address while the device is offline.</string>
+    <string name="home_profile_select_failed">Could not save the gateway selection. The previous gateway is still selected.</string>
+    <string name="home_gateway_changed">Gateway changed. Connect to start the new tunnel.</string>
+    <string name="home_gateway_updated">Gateway updated. Disconnect and reconnect to use the new token.</string>
+    <string name="home_profile_deleted">Gateway profile deleted.</string>
+
+    <!-- Gateway profile picker (ProfileSelector) -->
+    <!-- Button and pill label that opens the token pairing dialog. Verb phrase. -->
+    <string name="home_add_gateway">Add gateway</string>
+    <!-- Accessibility label of the gateway picker. %1$s is the selected gateway name. -->
+    <string name="home_profile_selector_desc">Profile, %1$s, Select</string>
+    <!-- Accessibility label of the gateway picker when no gateway has been paired yet. -->
+    <string name="home_profile_selector_desc_empty">Profile, No gateway paired, Select</string>
+    <string name="home_profiles_title">Gateway profiles</string>
+    <string name="home_profiles_subtitle">Select a saved gateway or pair a new token.</string>
+    <!-- Shown under a gateway that has no DERP region set: it uses the default relay. -->
+    <string name="home_profile_default_relay">Default relay</string>
+    <!-- Subtitle of a saved gateway. %1$s is the relay region (for example "Region 3"), %2$s is a short public key fingerprint such as "4a8f". -->
+    <string name="home_profile_subtitle_with_key">%1$s · key %2$s</string>
+    <!-- Accessibility label of the check mark next to the active gateway. Adjective. -->
+    <string name="home_profile_selected">Selected</string>
+    <!-- Accessibility label. %1$s is the gateway name. -->
+    <string name="home_profile_show_qr">Show QR code for %1$s</string>
+    <!-- Accessibility label of the delete button. %1$s is the gateway name. -->
+    <string name="home_profile_delete">Delete %1$s</string>
+
+    <!-- Delete confirmation (DeleteProfileDialog) -->
+    <!-- %1$s is the gateway name. -->
+    <string name="home_delete_profile_title">Delete %1$s?</string>
+    <!-- %1$s is the gateway name, %2$s is a short public key fingerprint such as "4a8f". -->
+    <string name="home_delete_profile_title_with_key">Delete %1$s (%2$s)?</string>
+    <string name="home_delete_profile_body">The token will be removed from this device and cannot be recovered here. An active connection to this gateway will be disconnected.</string>
+
+    <!-- Pairing dialog (AddProfileDialog) -->
+    <string name="home_pair_title">Pair gateway token</string>
+    <!-- "tc..." is the literal prefix of every connection token; keep it as is. -->
+    <string name="home_pair_intro">Paste a Tailcat connection token (tc...) to add a gateway profile.</string>
+    <!-- Accessibility label of the warning icon shown while the device is offline. -->
+    <string name="home_pair_offline_icon">Offline Notice</string>
+    <string name="home_pair_offline_notice">The device is offline. The token will be saved locally; an internet connection is required to connect.</string>
+    <!-- Text field label. "tc..." is the literal token prefix; keep it as is. -->
+    <string name="home_pair_token_label">Connection token (tc...)</string>
+    <!-- Accessibility label of the button that reveals the masked token. -->
+    <string name="home_pair_show_token">Show token</string>
+    <!-- Accessibility label of the button that masks the token again. -->
+    <string name="home_pair_hide_token">Hide token</string>
+    <!-- "tailcat serve exit-node" is a command name; keep it untranslated. -->
+    <string name="home_pair_token_hint">Generated by an exit gateway (for example, tailcat serve exit-node)</string>
+    <string name="home_pair_no_image_picker">No image picker is available. Paste the token.</string>
+    <!-- Button label while a QR image is being decoded. -->
+    <string name="home_pair_reading_qr">Reading QR…</string>
+    <!-- Button label: pick an image that contains a QR code. Verb phrase. -->
+    <string name="home_pair_import_qr">Import QR image</string>
+    <!-- Button label: display the token as a QR code. Verb phrase. -->
+    <string name="home_pair_show_qr">Show QR</string>
+    <string name="home_pair_qr_hint">Select a QR image. It is decoded on this device; camera access is not required.</string>
+    <string name="home_pair_qr_import_failed">Could not import the QR image.</string>
+    <string name="home_pair_qr_unreadable">The QR image could not be read. Use another image or paste the token.</string>
+    <string name="home_pair_name_label">Gateway name (optional)</string>
+    <string name="home_pair_dns_label">DNS resolver IP</string>
+    <string name="home_pair_dns_forced_hint">Forced resolver: all tunnel DNS queries use this address</string>
+    <string name="home_pair_dns_profile_hint">Profile resolver: DNS queries follow the tunnel destination</string>
+    <!-- DNS policy option: DNS queries go to the resolver the app sends them to, through the tunnel. -->
+    <string name="home_pair_dns_profile_option">Profile resolver</string>
+    <!-- DNS policy option: every DNS query is redirected to the address in the field. -->
+    <string name="home_pair_dns_forced_option">Forced resolver</string>
+    <string name="home_pair_invalid_profile">Invalid profile</string>
+    <!-- Confirm button of the pairing dialog. -->
+    <string name="home_pair_save">Save and pair</string>
+
+    <!-- Token preview in the pairing dialog -->
+    <!-- Accessibility label of the icon shown for a valid token. Adjective. -->
+    <string name="home_token_valid_icon">Valid</string>
+    <!-- Accessibility label of the icon shown for an expired token. Adjective. -->
+    <string name="home_token_expired_icon">Expired</string>
+    <!-- Accessibility label of the icon shown for a token that must be issued again. -->
+    <string name="home_token_reissue_icon">Reissue Required</string>
+    <!-- Accessibility label of the icon shown for an invalid token. Adjective. -->
+    <string name="home_token_invalid_icon">Invalid</string>
+    <!-- %1$s is the relay region (for example "DERP region 3"), %2$s is a shortened server key such as "a1b2c3...d4e5". -->
+    <string name="home_token_summary">%1$s • Key: %2$s</string>
+    <!-- %1$s is the relay region, %2$s is a shortened server key, %3$s is the expiry date and time. "Exp" abbreviates "Expires". -->
+    <string name="home_token_summary_with_expiry">%1$s • Key: %2$s • Exp: %3$s</string>
+    <!-- %1$s is the expiry date and time. -->
+    <string name="home_token_expired_on">This token expired on %1$s. Request a new token.</string>
+    <string name="home_token_legacy">This token uses a legacy format without a disco key. The gateway must issue a new token.</string>
+
+    <!-- Token QR dialog (TokenQrDialog) -->
+    <string name="home_qr_title">Gateway token</string>
+    <!-- %1$s is the gateway name. -->
+    <string name="home_qr_title_named">Gateway token: %1$s</string>
+    <string name="home_qr_warning">Scanning this code reveals the gateway token. Share it only with trusted recipients.</string>
+    <string name="home_qr_too_large">This token is too large to display as a QR code.</string>
+
+    <!-- Power ring (PowerToggleRing). The emulator CI scripts look for the English "Connect VPN" label. -->
+    <!-- Accessibility label of the big round button while the VPN is off. Verb phrase. -->
+    <string name="home_power_connect">Connect VPN</string>
+    <!-- Accessibility label of the big round button while the VPN is on or starting. Verb phrase. -->
+    <string name="home_power_disconnect">Disconnect VPN</string>
+    <!-- Accessibility state of the power button: the VPN is off. -->
+    <string name="home_state_disconnected">disconnected</string>
+    <!-- Accessibility state of the power button: the VPN is starting. -->
+    <string name="home_state_connecting">connecting</string>
+    <!-- Accessibility state of the power button: the VPN is on. -->
+    <string name="home_state_connected">connected</string>
+    <!-- Accessibility state of the power button: the VPN is restoring a lost session. -->
+    <string name="home_state_reconnecting">reconnecting</string>
+    <!-- Accessibility state of the power button: the VPN is on but the gateway is not answering. -->
+    <string name="home_state_degraded">degraded</string>
+
+    <!-- Connection status under the power ring (TelemetryDisplay) -->
+    <!-- Status: the device has no internet connection. -->
+    <string name="home_status_offline">Offline</string>
+    <string name="home_status_engine_unavailable">Engine unavailable</string>
+    <string name="home_status_connected">Connected</string>
+    <string name="home_status_connecting">Connecting…</string>
+    <string name="home_status_reconnecting">Reconnecting…</string>
+    <!-- Status: the tunnel is up but the gateway stopped answering. -->
+    <string name="home_status_degraded">Degraded</string>
+    <string name="home_status_not_connected">Not connected</string>
+    <string name="home_subtitle_no_internet">No internet connection</string>
+    <string name="home_subtitle_vpn_disabled">VPN disabled</string>
+    <string name="home_subtitle_tunnel_active">WireGuard tunnel active</string>
+    <!-- %1$s is the transport, for example "Direct P2P" or "DERP · Frankfurt". -->
+    <string name="home_subtitle_wireguard_via" translatable="false">WireGuard · %1$s</string>
+    <string name="home_subtitle_establishing">Establishing tunnel</string>
+    <string name="home_subtitle_restoring">Restoring gateway session</string>
+    <string name="home_gateway_not_responding">Gateway not responding</string>
+    <string name="home_subtitle_ready">Ready to connect</string>
+    <string name="home_subtitle_tap_to_pair">Tap to pair a gateway</string>
+
+    <!-- Transport and latency (TelemetryDisplay) -->
+    <!-- Transport shown when there is no session. -->
+    <string name="home_transport_disconnected">Disconnected</string>
+    <!-- Transport: packets go straight to the gateway, peer to peer. -->
+    <string name="home_transport_direct_p2p">Direct P2P</string>
+    <!-- Transport: packets go through a DERP relay server whose region is unknown. -->
+    <string name="home_transport_derp_relay">DERP relay</string>
+    <!-- %1$s is the DERP relay region name or code. -->
+    <string name="home_transport_derp_region" translatable="false">DERP · %1$s</string>
+    <!-- %1$s is a numeric relay region ID. -->
+    <string name="home_region_id">Region %1$s</string>
+    <!-- Latency text when the gateway stopped replying. -->
+    <string name="home_rtt_no_reply">no reply</string>
+    <!-- Latency text. %1$s is a number of seconds; "s" is the seconds unit, for example "no reply 45s". -->
+    <string name="home_rtt_no_reply_for">no reply %1$ss</string>
+    <!-- Short latency badge. %1$s is a number of seconds the gateway has been silent; "s" is the seconds unit, for example "silent 45s". -->
+    <string name="home_rtt_silent_for">silent %1$ss</string>
+
+    <!-- Route lines (ConnectionOverview) -->
+    <!-- Label of the first route hop: this phone. -->
+    <string name="home_route_this_device">This device</string>
+    <!-- Accessibility label of the button that looks up this device's public IP address again. -->
+    <string name="home_refresh_ip">Refresh IP</string>
+    <!-- Label of the gateway route hop when no gateway is paired. -->
+    <string name="home_route_no_gateway">No gateway</string>
+    <!-- Prompt to pair a gateway. "tc…" is the literal token prefix; keep it as is. -->
+    <string name="home_route_pair_token">Pair a tc… token</string>
+    <!-- Gateway route hop value when the gateway uses no specific relay region. -->
+    <string name="home_route_default_region">Default</string>
+    <string name="home_route_handshaking">Handshaking…</string>
+    <!-- Device route hop value while the VPN interface is being created. "TUN" is the virtual network interface; keep it as is. -->
+    <string name="home_route_starting_tun">Starting TUN</string>
+    <!-- Label: the public IP address traffic leaves from through the gateway. -->
+    <string name="home_exit_ip">Exit IP</string>
+    <!-- Label: this device's own public IP address. -->
+    <string name="home_device_ip">Device IP</string>
+    <string name="home_checking">Checking…</string>
+    <!-- The exit IP check through the tunnel failed. -->
+    <string name="home_audit_failed">Audit failed</string>
+    <!-- Exit route hop value while the tunnel is not running yet. Adjective: waiting. -->
+    <string name="home_pending">Pending</string>
+    <!-- %1$s is the error that stopped the exit IP check, in English from the engine. -->
+    <string name="home_egress_unavailable_cause">unavailable (%1$s)</string>
+    <!-- The device public IP address has not been looked up yet. -->
+    <string name="home_ip_not_checked">Not checked</string>
+    <!-- The device public IP address could not be looked up. -->
+    <string name="home_ip_unavailable">Unavailable</string>
+
+    <!-- Traffic bar and policy tags (ConnectionOverview) -->
+    <!-- Link-style label that opens the connection details sheet. Noun. -->
+    <string name="home_details">Details</string>
+    <string name="home_show_details">Show connection details</string>
+    <!-- Policy tag. %1$s is the DNS resolver IP address, %2$s is the DNS policy ("Forced" or "Profile"). -->
+    <string name="home_policy_dns">DNS %1$s · %2$s</string>
+    <!-- Short DNS policy name in a tag: all DNS queries are forced to one resolver. -->
+    <string name="home_policy_dns_forced">Forced</string>
+    <!-- Short DNS policy name in a tag: DNS queries follow the profile's resolver. -->
+    <string name="home_policy_dns_profile">Profile</string>
+    <plurals name="home_policy_apps_bypass">
+        <item quantity="one">%d app bypasses VPN</item>
+        <item quantity="other">%d apps bypass VPN</item>
+    </plurals>
+    <plurals name="home_policy_countries_blocked">
+        <item quantity="one">%d country blocked</item>
+        <item quantity="other">%d countries blocked</item>
+    </plurals>
+    <!-- Policy tag: the tunnel carries only TCP because UDP to the gateway failed. -->
+    <string name="home_policy_tcp_only">TCP-only</string>
+    <!-- Policy tag: the gateway has no IPv6 Internet access, so only IPv4 leaves the tunnel. -->
+    <string name="home_policy_ipv4_only">IPv4 only</string>
+    <!-- Policy tag: Android's always-on VPN setting is enabled for this app. -->
+    <string name="home_policy_always_on">Always-on</string>
+
+    <!-- Connection details sheet (ConnectionOverview) -->
+    <string name="home_details_title">Connection details</string>
+    <string name="home_detail_status">Status</string>
+    <!-- Row label: how packets reach the gateway (direct or relayed). -->
+    <string name="home_detail_transport">Transport</string>
+    <!-- Row label: round-trip time measured with Disco pings. "Disco" is a protocol name; keep it as is. -->
+    <string name="home_detail_latency">Latency (Disco)</string>
+    <!-- Row label: data received. -->
+    <string name="home_detail_downloaded">Downloaded</string>
+    <!-- Row label: data sent. -->
+    <string name="home_detail_uploaded">Uploaded</string>
+    <string name="home_detail_mtu" translatable="false">MTU</string>
+    <!-- MTU size. %1$s is a number of bytes. -->
+    <plurals name="home_detail_mtu_bytes">
+        <item quantity="one">%1$s byte</item>
+        <item quantity="other">%1$s bytes</item>
+    </plurals>
+    <!-- Row label: the VPN interface's own IPv4 address. -->
+    <string name="home_detail_tunnel_ipv4">Tunnel IPv4</string>
+    <!-- Row label: the VPN interface's own IPv6 address. -->
+    <string name="home_detail_tunnel_ipv6">Tunnel IPv6</string>
+    <string name="home_detail_confirmed_exit_ip">Confirmed exit IP</string>
+    <string name="home_detail_dns_queries">Unencrypted DNS queries</string>
+    <!-- Row label: packets refused by the tunnel's policy. -->
+    <string name="home_detail_policy_rejections">Policy rejections</string>
+</resources>

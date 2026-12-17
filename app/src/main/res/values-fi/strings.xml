@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_service_desc">OpenTailcatin VPN-yhteys</string>
+    <string name="vpn_channel_name">VPN:n tila</string>
+    <string name="vpn_channel_desc">Yhteyden tila ja liikennetilastot</string>
+    <string name="share_channel_name">Yhteyden jakaminen</string>
+    <string name="share_channel_desc">Näytetään, kun tämä puhelin jakaa yhteyttään</string>
+    <string name="share_alert_channel_name">Jakopyynnöt</string>
+    <string name="share_alert_channel_desc">Ilmoitukset, kun laite pyytää yhteyttä</string>
+
+    <string name="common_cancel">Peruuta</string>
+    <string name="common_close">Sulje</string>
+    <string name="common_delete">Poista</string>
+    <string name="common_retry">Yritä uudelleen</string>
+    <string name="common_back">Takaisin</string>
+    <string name="common_off">Pois päältä</string>
+    <string name="common_unknown">Tuntematon</string>
+    <string name="common_request_failed">Pyyntö epäonnistui.</string>
+
+    <plurals name="common_devices">
+        <item quantity="one">%d laite</item>
+        <item quantity="other">%d laitetta</item>
+    </plurals>
+</resources>

@@ -1,8 +1,14 @@
 package com.tailcat.vpn.core.speedtest
 
+import com.tailcat.vpn.R
 import com.tailcat.vpn.TailcatApplication
 import com.tailcat.vpn.core.model.NetworkMetrics
 import com.tailcat.vpn.core.model.TunnelState
+import com.tailcat.vpn.service.EngineException
+import com.tailcat.vpn.service.userFacingText
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.UiTextException
+import com.tailcat.vpn.ui.text.uiText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -85,20 +91,20 @@ class SpeedTestEngine(private val backend: SpeedTestBackend = AppSpeedTestBacken
 
     private suspend fun measure(run: Long, viaGateway: Boolean, initialTunnel: TunnelState) {
         var currentStage = SpeedTestStage.MEASURING_PING
-        var stageDetail: String? = null
+        var stageDetail: UiText? = null
         try {
             // Stage 1: latency and jitter of a whole HTTPS request.
             val pingSamples = mutableListOf<Long>()
-            var lastPingError: String? = null
+            var lastPingError: UiText? = null
             for (i in 1..5) {
                 currentCoroutineContext().ensureActive()
                 val ping = if (viaGateway) {
                     runCatching { backend.gatewayPingMs() }
-                        .onFailure { lastPingError = it.message ?: "Tunnel latency request failed" }
+                        .onFailure { lastPingError = it.userFacingText(R.string.speed_tunnel_latency_failed) }
                         .getOrDefault(-1L)
                 } else {
                     backend.devicePingMs().also { if (it <= 0L && lastPingError == null) {
-                        lastPingError = "Latency endpoint unreachable"
+                        lastPingError = uiText(R.string.speed_latency_unreachable)
                     } }
                 }
                 currentCoroutineContext().ensureActive()
@@ -114,8 +120,8 @@ class SpeedTestEngine(private val backend: SpeedTestBackend = AppSpeedTestBacken
                 delay(150)
             }
 
-            check(pingSamples.isNotEmpty()) {
-                lastPingError ?: "The latency endpoint did not respond"
+            if (pingSamples.isEmpty()) {
+                throw UiTextException(lastPingError ?: uiText(R.string.speed_latency_no_response))
             }
             val finalPing = pingSamples.average().toLong()
             val jitter = if (pingSamples.size > 1) {
@@ -127,7 +133,9 @@ class SpeedTestEngine(private val backend: SpeedTestBackend = AppSpeedTestBacken
 
             currentCoroutineContext().ensureActive()
             currentStage = SpeedTestStage.TESTING_DOWNLOAD
-            stageDetail = if (viaGateway) "gateway download via Client.DialTCP" else "device-route download"
+            stageDetail = uiText(
+                if (viaGateway) R.string.speed_detail_gateway_download else R.string.speed_detail_device_download
+            )
             publish(run) {
                 it.copy(
                     stage = SpeedTestStage.TESTING_DOWNLOAD,
@@ -150,13 +158,17 @@ class SpeedTestEngine(private val backend: SpeedTestBackend = AppSpeedTestBacken
             }
             val downloadSpeed = if (viaGateway) {
                 runCatching { backend.gatewayDownloadMbps(onDownload) }
-                    .getOrElse { throw IllegalStateException(it.message ?: "Tunnel download failed", it) }
-                    .also { mbps -> check(mbps > 0.0) { "Download test returned no data" } }
+                    .getOrElse { throw UiTextException(it.userFacingText(R.string.speed_tunnel_download_failed), it) }
+                    .also { mbps ->
+                        if (mbps <= 0.0) throw UiTextException(uiText(R.string.speed_download_no_data))
+                    }
             } else backend.deviceDownloadMbps(onDownload)
 
             currentCoroutineContext().ensureActive()
             currentStage = SpeedTestStage.TESTING_UPLOAD
-            stageDetail = if (viaGateway) "gateway upload via Client.DialTCP" else "device-route upload"
+            stageDetail = uiText(
+                if (viaGateway) R.string.speed_detail_gateway_upload else R.string.speed_detail_device_upload
+            )
             publish(run) {
                 it.copy(
                     stage = SpeedTestStage.TESTING_UPLOAD,
@@ -177,8 +189,10 @@ class SpeedTestEngine(private val backend: SpeedTestBackend = AppSpeedTestBacken
             }
             val uploadSpeed = if (viaGateway) {
                 runCatching { backend.gatewayUploadMbps(onUpload) }
-                    .getOrElse { throw IllegalStateException(it.message ?: "Tunnel upload failed", it) }
-                    .also { mbps -> check(mbps > 0.0) { "Upload test returned no data" } }
+                    .getOrElse { throw UiTextException(it.userFacingText(R.string.speed_tunnel_upload_failed), it) }
+                    .also { mbps ->
+                        if (mbps <= 0.0) throw UiTextException(uiText(R.string.speed_upload_no_data))
+                    }
             } else backend.deviceUploadMbps(onUpload)
 
             // Stage 4: Completed
@@ -217,11 +231,12 @@ class SpeedTestEngine(private val backend: SpeedTestBackend = AppSpeedTestBacken
             val failed = currentStage
             val metrics = snapshotMetrics(viaGateway)
             val tunnel = reportedTunnelState(viaGateway, initialTunnel)
+            val failure = failureText(e)
             val findings = SpeedTroubleshooter.diagnose(
                 tunnelState = tunnel,
                 metrics = metrics,
                 stage = SpeedTestStage.FAILED,
-                errorMessage = e.message,
+                errorMessage = failure,
                 viaGateway = viaGateway,
                 nowUnixSec = System.currentTimeMillis() / 1000L,
                 stageDetail = stageDetail
@@ -229,9 +244,9 @@ class SpeedTestEngine(private val backend: SpeedTestBackend = AppSpeedTestBacken
             publish(run) {
                 it.copy(
                     stage = SpeedTestStage.FAILED,
-                    errorMessage = SpeedTroubleshooter.sanitizeMessage(
-                        e.message ?: "Speed test encountered an error"
-                    ).ifBlank { "Speed test encountered an error" },
+                    errorMessage = failure?.let(SpeedTroubleshooter::sanitizeText)
+                        ?.takeUnless { text -> text is UiText.Raw && text.value.isBlank() }
+                        ?: uiText(R.string.speed_error_generic),
                     failedStage = failed,
                     stageDetail = stageDetail,
                     findings = findings,
@@ -240,6 +255,16 @@ class SpeedTestEngine(private val backend: SpeedTestBackend = AppSpeedTestBacken
                 )
             }
         }
+    }
+
+    /**
+     * What a failed run says: this app's own text, or the raw engine or
+     * system message; null when the error has no message at all.
+     */
+    private fun failureText(e: Throwable): UiText? = when {
+        e is UiTextException || e is EngineException -> e.userFacingText(R.string.speed_error_generic)
+        e.message.isNullOrBlank() -> null
+        else -> UiText.Raw(e.message.orEmpty())
     }
 
     private fun reportedTunnelState(viaGateway: Boolean, initialTunnel: TunnelState): TunnelState =
@@ -317,7 +342,8 @@ internal class AppSpeedTestBackend : SpeedTestBackend {
         }
         try {
             val buffer = ByteArray(32768)
-            check(conn.responseCode in 200..299) { "Download endpoint returned HTTP ${conn.responseCode}" }
+            val code = conn.responseCode
+            if (code !in 200..299) throw UiTextException(uiText(R.string.speed_download_http, code.toString()))
             conn.inputStream.use { stream ->
                 startTime = System.currentTimeMillis()
                 while (System.currentTimeMillis() - startTime < testDurationMs) {
@@ -336,12 +362,15 @@ internal class AppSpeedTestBackend : SpeedTestBackend {
         } catch (error: CancellationException) {
             throw error
         } catch (e: Exception) {
-            throw IllegalStateException("Download test failed: ${e.message ?: "network error"}", e)
+            throw UiTextException(
+                uiText(R.string.speed_download_failed, e.userFacingText(R.string.speed_network_error)),
+                e
+            )
         } finally {
             conn.disconnect()
         }
 
-        check(totalBytesRead > 0L) { "Download test returned no data" }
+        if (totalBytesRead <= 0L) throw UiTextException(uiText(R.string.speed_download_no_data))
         return SpeedTestEngine.measuredMbps(totalBytesRead, System.currentTimeMillis() - startTime)
     }
 
@@ -375,17 +404,21 @@ internal class AppSpeedTestBackend : SpeedTestBackend {
                 }
                 stream.flush()
             }
-            check(conn.responseCode in 200..299) { "Upload endpoint returned HTTP ${conn.responseCode}" }
+            val code = conn.responseCode
+            if (code !in 200..299) throw UiTextException(uiText(R.string.speed_upload_http, code.toString()))
             conn.inputStream?.use { /* drain/close */ }
         } catch (error: CancellationException) {
             throw error
         } catch (e: Exception) {
-            throw IllegalStateException("Upload test failed: ${e.message ?: "network error"}", e)
+            throw UiTextException(
+                uiText(R.string.speed_upload_failed, e.userFacingText(R.string.speed_network_error)),
+                e
+            )
         } finally {
             conn.disconnect()
         }
 
-        check(totalBytesSent > 0L) { "Upload test returned no data" }
+        if (totalBytesSent <= 0L) throw UiTextException(uiText(R.string.speed_upload_no_data))
         return SpeedTestEngine.measuredMbps(totalBytesSent, System.currentTimeMillis() - startTime)
     }
 }

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_service_desc">اتصال VPN من OpenTailcat</string>
+    <string name="vpn_channel_name">حالة شبكة VPN</string>
+    <string name="vpn_channel_desc">حالة الاتصال وإحصاءات حركة البيانات</string>
+    <string name="share_channel_name">مشاركة الاتصال</string>
+    <string name="share_channel_desc">يظهر أثناء مشاركة هذا الهاتف لاتصاله</string>
+    <string name="share_alert_channel_name">طلبات المشاركة</string>
+    <string name="share_alert_channel_desc">تنبيهات عندما يطلب جهاز الاتصال</string>
+
+    <string name="common_cancel">إلغاء</string>
+    <string name="common_close">إغلاق</string>
+    <string name="common_delete">حذف</string>
+    <string name="common_retry">إعادة المحاولة</string>
+    <string name="common_back">رجوع</string>
+    <string name="common_off">غير مفعّل</string>
+    <string name="common_unknown">غير معروف</string>
+    <string name="common_request_failed">تعذّر تنفيذ الطلب.</string>
+
+    <plurals name="common_devices">
+        <item quantity="zero">لا أجهزة</item>
+        <item quantity="one">جهاز واحد</item>
+        <item quantity="two">جهازان</item>
+        <item quantity="few">%d أجهزة</item>
+        <item quantity="many">%d جهازًا</item>
+        <item quantity="other">%d جهاز</item>
+    </plurals>
+</resources>

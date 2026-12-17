@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_title">Bu telefonu paylaş</string>
+    <string name="share_no_limit">Sınırsız</string>
+    <string name="share_time_left">%1$s kaldı</string>
+
+    <string name="share_setup_intro">Misafirler bu telefonun IP adresi üzerinden çıkış yapar ve veri paketinizi ile pilinizi kullanır.</string>
+    <string name="share_blocked_vpn_connected">Önce VPN bağlantısını kesin. Paylaşım ve istemci VPN\'i aynı anda çalışamaz.</string>
+    <string name="share_duration_title">Süre</string>
+    <string name="share_duration_hint_timed">Süre dolunca otomatik durur</string>
+    <string name="share_duration_hint_no_limit">Elle durdurma · onay gerekir</string>
+    <string name="share_duration_15_min">15 dk</string>
+    <string name="share_duration_1_hour">1 saat</string>
+    <string name="share_duration_4_hours">4 saat</string>
+    <string name="share_duration_24_hours">24 saat</string>
+    <string name="share_duration_no_limit">Süre sınırı yok</string>
+    <string name="share_admission_title">Cihaz onayı</string>
+    <string name="share_admission_approval_title">Her cihazı onayla</string>
+    <string name="share_admission_approval_body">Yeni misafirler siz izin verene kadar beklemede kalır.</string>
+    <string name="share_admission_open_title">Onay gerekmez</string>
+    <string name="share_admission_open_body">Kodu bilen herkes, kodun süresi dolana kadar bağlanabilir.</string>
+    <string name="share_admission_open_needs_limit">Sızdırılan bir kodun süresiz çalışmaması için süre sınırı gerekir.</string>
+    <string name="share_relay_title">Röle</string>
+    <string name="share_relay_automatic">Otomatik</string>
+    <string name="share_relay_custom">Özel röle</string>
+    <string name="share_relay_automatic_body">Ölçülen gecikmeye göre en yakın herkese açık DERP rölesi.</string>
+    <string name="share_relay_hostname">Röle ana makine adı</string>
+    <string name="share_relay_derp_port">DERP bağlantı noktası</string>
+    <string name="share_relay_stun_port">STUN bağlantı noktası</string>
+    <string name="share_relay_custom_body">Geçerli TLS içeren, kendi barındırdığınız röle; davet koduna eklenir.</string>
+    <string name="share_setup_disclosure">Paylaşım sırasında cihazı şarjda veya ekranı açık tutun. Paylaşım etkinken Android\'in “VPN olmadan bağlantıları engelle” ayarını kapatın.</string>
+    <string name="share_start_sharing">Paylaşımı başlat</string>
+
+    <string name="share_relay_error_empty">Röle ana makine adını girin</string>
+    <string name="share_relay_error_url">URL veya host:port değil, yalnızca ana makine adı kullanın</string>
+    <string name="share_relay_error_invalid">Geçerli bir DNS ana makine adı girin</string>
+    <string name="share_relay_error_localhost">localhost röle olarak kullanılamaz</string>
+    <string name="share_relay_error_forbidden_host">Bu ana makine röle olarak kullanılamaz</string>
+    <string name="share_relay_error_ip">IP adresi değil, DNS adı kullanın</string>
+    <string name="share_relay_error_embedded_ip">Röle ana makine adı IP adresi içeremez</string>
+    <string name="share_relay_error_derp_port">DERP bağlantı noktası 1 ile 65535 arasında olmalıdır</string>
+    <string name="share_relay_error_stun_port">STUN bağlantı noktası 1 ile 65535 arasında olmalıdır</string>
+    <string name="share_config_error_relay_derp_port">Röle DERP bağlantı noktası 1 ile 65535 arasında olmalıdır</string>
+    <string name="share_config_error_relay_stun_port">Röle STUN bağlantı noktası 1 ile 65535 arasında olmalıdır</string>
+    <string name="share_config_error_no_limit_needs_approval">Süre sınırı olmadan paylaşım her cihaz için onay gerektirir</string>
+    <string name="share_config_error_ttl_range">Paylaşım süresi 1 saniye ile 24 saat arasında olmalıdır</string>
+    <string name="share_error_invalid_config">Geçersiz paylaşım yapılandırması.</string>
+
+    <string name="share_starting">Çıkış düğümü başlatılıyor ve röleye bağlanılıyor…</string>
+    <string name="share_code_copied">Davet kodu panoya kopyalandı</string>
+    <string name="share_pending_title">Onay bekleyenler</string>
+    <string name="share_pending_suspicious">Birden fazla cihaz erişim istiyor. Kod başkalarıyla paylaşılmış olabilir; yalnızca tanıdığınız cihazları onaylayın.</string>
+    <string name="share_approved_title">Onaylanan cihazlar</string>
+    <string name="share_no_devices_connected">Henüz bağlı cihaz yok.</string>
+    <string name="share_no_approved_devices">Henüz onaylanan cihaz yok. Yeni misafirler onay için yukarıda görünür.</string>
+    <string name="share_stop_sharing">Paylaşımı durdur</string>
+    <string name="share_stop_note">Durdurmak oturum anahtarlarını hemen siler; bu kod yeniden kullanılamaz.</string>
+    <string name="share_running">Çıkış düğümü çalışıyor</string>
+    <string name="share_qr_too_large">Kod, QR görüntüsü için çok büyük. Davet kodunu kopyala seçeneğini kullanın.</string>
+    <string name="share_copy_code">Davet kodunu kopyala</string>
+    <string name="share_open_access_warning">Açık erişim: Bu kodu bilen herkes, süre dolana kadar bağlantınızı kullanabilir.</string>
+    <string name="share_approval_note">Onay gerekir · Bu kod görünürken ekran görüntüsü alınamaz.</string>
+    <string name="share_stat_approved">Onaylı</string>
+    <string name="share_stat_transferred">Aktarılan</string>
+    <string name="share_stat_open_flows">Açık akışlar</string>
+    <plurals name="share_blocked_attempts">
+        <item quantity="one">Bu telefona veya yerel ağına erişmeye yönelik %1$d deneme engellendi.</item>
+        <item quantity="other">Bu telefona veya yerel ağına erişmeye yönelik %1$d deneme engellendi.</item>
+    </plurals>
+    <string name="share_requesting_connection">Bağlantı istiyor</string>
+    <string name="share_deny">Reddet</string>
+    <string name="share_approve">Onayla</string>
+    <string name="share_guest_no_flows">Onaylandı, etkin akış yok</string>
+    <plurals name="share_guest_open_flows">
+        <item quantity="one">%1$d açık</item>
+        <item quantity="other">%1$d açık</item>
+    </plurals>
+    <string name="share_guest_idle">Boşta</string>
+    <string name="share_remove">Kaldır</string>
+    <string name="share_code_no_longer_valid">Bu davet kodu artık geçerli değil.</string>
+    <string name="share_clip_label">OpenTailcat paylaşım kodu</string>
+
+    <string name="share_error_stop_sharing_first">Bağlanmadan önce paylaşımı durdurun. Paylaşım ve VPN aynı anda çalışamaz.</string>
+    <string name="share_error_still_stopping">Paylaşım hâlâ durduruluyor. Bağlanmadan önce biraz bekleyin.</string>
+    <string name="share_error_already_active">Paylaşım zaten etkin.</string>
+    <string name="share_error_disconnect_vpn_first">Önce VPN bağlantısını kesin. Paylaşım ve VPN aynı anda çalışamaz.</string>
+    <string name="share_error_start_failed">Paylaşım başlatılamadı.</string>
+    <string name="share_error_cancelled">Paylaşım iptal edildi.</string>
+    <string name="share_error_not_active">Paylaşım etkin değil.</string>
+    <string name="share_ended_lost_contact">Paylaşım motoruyla bağlantı kesildi. Paylaşım durduruldu.</string>
+    <string name="share_ended_vpn_connected">VPN bağlandığı için paylaşım durduruldu.</string>
+    <string name="share_ended_expired">Paylaşım süresi sona erdi. Kod artık geçerli değil.</string>
+    <string name="share_ended_stopped">Paylaşım durduruldu.</string>
+
+    <string name="share_engine_ready">Paylaşım motoru hazır</string>
+    <string name="share_engine_not_installed">Yerel motor bu derlemede yüklü değil</string>
+    <string name="share_engine_not_included">Paylaşım, bu derlemenin yerel motoruna dahil değil</string>
+    <string name="share_engine_not_included_sentence">Paylaşım, bu derlemenin yerel motoruna dahil değil.</string>
+    <string name="share_error_no_code">Paylaşım motoru kod döndürmedi</string>
+    <string name="share_error_no_status">Paylaşım motoru durum döndürmedi</string>
+    <string name="share_error_native_missing">Yerel motorda %1$s eksik</string>
+    <string name="share_error_engine_failed">Paylaşım motoru başarısız oldu</string>
+
+    <string name="share_notif_title">Bu telefon paylaşılıyor</string>
+    <string name="share_notif_starting">Başlatılıyor…</string>
+    <string name="share_notif_pending_title">Cihaz bağlantı isteği</string>
+    <string name="share_notif_pending_text">İsteği incelemek için OpenTailcat\'i açın.</string>
+    <string name="share_notif_summary">%1$s · %2$s · %3$s</string>
+    <plurals name="share_notif_waiting">
+        <item quantity="one">%1$d onay bekliyor</item>
+        <item quantity="other">%1$d onay bekliyor</item>
+    </plurals>
+    <string name="share_notif_no_devices">cihaz yok</string>
+    <string name="share_notif_no_time_limit">süre sınırı yok</string>
+    <string name="share_left_hours_minutes">%1$d sa %2$d dk</string>
+    <string name="share_left_minutes">%1$d dk</string>
+    <string name="share_left_seconds">%1$d sn</string>
+    <string name="share_notif_ended_expired_title">Paylaşım tamamlandı</string>
+    <string name="share_notif_ended_stopped_title">Paylaşım durduruldu</string>
+    <string name="share_notif_ended_failed_title">Paylaşım sürdürülemedi</string>
+    <string name="share_notif_ended_expired_text">Paylaşım süresi sona erdi. Kod artık geçerli değil.</string>
+    <string name="share_notif_ended_stopped_text">Paylaşım durduruldu. Kod artık geçerli değil.</string>
+    <string name="share_notif_failed_vpn">Paylaşmadan önce VPN bağlantısını kesin.</string>
+    <string name="share_notif_failed_lost_contact">Paylaşım motoruyla bağlantı kesildi. Ayrıntılar için OpenTailcat\'i açın.</string>
+    <string name="share_notif_failed_relay">Bir röleye ulaşılamadı. Ayrıntılar için OpenTailcat\'i açın.</string>
+    <string name="share_notif_failed_other">Paylaşım bir hata nedeniyle durdu. Ayrıntılar için OpenTailcat\'i açın.</string>
+</resources>

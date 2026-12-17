@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Client VPN strings: engine status, connection errors, the VPN notification,
+    Always-on status, and the network benchmark (speed test).
+
+    Numbers that are measurements (milliseconds, seconds of engine age, packet
+    counts, HTTP status codes, API versions) are passed as already formatted
+    text (%1$s) so they keep Latin digits in every language.
+-->
+<resources>
+
+    <!-- ============================================================== -->
+    <!-- VPN engine availability (shown in the Connect banner and Settings) -->
+    <!-- ============================================================== -->
+    <string name="vpn_engine_not_installed">VPN engine is not installed in this build</string>
+    <!-- Status line in Settings when the native engine loaded correctly. -->
+    <string name="vpn_engine_ready">VPN engine ready</string>
+    <string name="vpn_engine_unavailable">VPN engine is unavailable</string>
+    <string name="vpn_engine_invalid_capabilities">VPN engine returned invalid capabilities</string>
+    <!-- %1$s: comma-separated technical field names, keep them as they are. -->
+    <string name="vpn_engine_unknown_capabilities">VPN engine advertised unknown capability fields: %1$s</string>
+    <!-- %1$s: the engine's API version number; %2$s: the required version number (shown as v2). -->
+    <string name="vpn_engine_outdated">VPN engine API version %1$s is outdated (requires v%2$s); failing closed</string>
+    <!-- %1$s: comma-separated technical capability names (for example dataPlane, ipv6), keep them as they are. -->
+    <string name="vpn_engine_not_ready">VPN engine data plane is not production-ready (missing: %1$s)</string>
+    <!-- %1$s: the name of a native engine function, keep it as it is. -->
+    <string name="vpn_engine_missing_call">VPN engine is missing %1$s</string>
+    <string name="vpn_engine_operation_failed">VPN engine operation failed</string>
+    <!-- Telemetry: the live traffic and health statistics the engine reports. -->
+    <string name="vpn_engine_invalid_telemetry">Tunnel engine returned invalid telemetry</string>
+
+    <!-- ============================================================== -->
+    <!-- Why a connection cannot start (Connect banner and snackbar)      -->
+    <!-- ============================================================== -->
+    <string name="vpn_start_no_token">Add a gateway token before connecting.</string>
+    <string name="vpn_start_offline">No validated internet connection is available.</string>
+    <string name="vpn_start_token_expired">The selected gateway token has expired.</string>
+    <!-- A disco key is a technical key of the connection protocol. -->
+    <string name="vpn_start_token_legacy">This token uses a legacy schema without a separate disco key. The gateway must reissue it.</string>
+    <string name="vpn_start_token_empty">The selected gateway token is empty.</string>
+    <string name="vpn_permission_required">VPN permission is required before the connection can start.</string>
+    <string name="vpn_no_profile_selected">No gateway profile is selected.</string>
+    <string name="vpn_android_start_failed">Android could not start the VPN service.</string>
+    <string name="vpn_android_stop_failed">Android could not stop the VPN service.</string>
+
+    <!-- ============================================================== -->
+    <!-- Connection failures and retries                                  -->
+    <!-- ============================================================== -->
+    <string name="vpn_engine_failed_to_start">The VPN engine failed to start.</string>
+    <string name="vpn_engine_not_running">The VPN engine is not running.</string>
+    <string name="vpn_engine_not_live_after_attach">The VPN engine did not become live after attaching the interface.</string>
+    <string name="vpn_interface_establish_failed">Android could not establish the VPN interface.</string>
+    <string name="vpn_country_filter_unreadable">The saved country filter cannot be read, so the tunnel did not start.</string>
+    <!-- %1$s: why the DNS server address is invalid (a full sentence or phrase). -->
+    <string name="vpn_invalid_dns_resolver">Invalid DNS resolver in the profile: %1$s</string>
+    <!-- Fallback reason when no detail is known; lower case because it follows a colon. -->
+    <string name="vpn_unknown_error">unknown error</string>
+    <!--
+        %1$s: why the last attempt failed, with its final full stop removed (it may be
+        an untranslated message from the network engine). %2$d: seconds until the next attempt.
+        Keep the separator after %1$s that ends a sentence in your language.
+    -->
+    <string name="vpn_start_retrying">%1$s. Retrying in %2$d s.</string>
+    <string name="vpn_lost_engine">Lost contact with the VPN engine</string>
+    <!--
+        Shown only with debug mode on. %1$d: number of failed reads in a row;
+        %2$s: the last error, often an untranslated technical message.
+    -->
+    <plurals name="vpn_lost_engine_debug">
+        <item quantity="one">Lost contact with the VPN engine (%1$d consecutive failure(s); last: %2$s)</item>
+        <item quantity="other">Lost contact with the VPN engine (%1$d consecutive failure(s); last: %2$s)</item>
+    </plurals>
+    <!-- Placeholder when an error has no message; lower case because it follows a colon. -->
+    <string name="vpn_no_detail">no detail</string>
+    <!-- The data plane is the part of the VPN that carries traffic. %1$s: a short cause, see vpn_cause_*. -->
+    <string name="vpn_data_plane_failed">VPN data plane failed: %1$s</string>
+    <!-- Debug mode variant. %1$s: a short cause; %2$s: an English technical snapshot in [brackets], keep it last. -->
+    <string name="vpn_data_plane_failed_debug">VPN data plane failed: %1$s %2$s</string>
+
+    <!-- Short lower-case causes that follow "VPN data plane failed:". -->
+    <string name="vpn_cause_healthy">tunnel healthy</string>
+    <!-- A packet pump is the engine loop that moves packets in and out of the VPN interface. -->
+    <string name="vpn_cause_pump_failed">engine packet pump failed</string>
+    <!-- %1$s: technical detail from the engine, usually untranslated. -->
+    <string name="vpn_cause_pump_failed_detail">engine packet pump failed: %1$s</string>
+    <!-- %1$s: number of seconds, written directly before the unit "s" (for example 12s); %2$s: a technical engine state such as RUNNING. -->
+    <string name="vpn_cause_health_stale">no fresh engine health for %1$ss (state %2$s)</string>
+    <!-- %1$s: number of seconds, written directly before the unit "s" (for example 60s). -->
+    <string name="vpn_cause_gateway_lost">gateway not responding for %1$ss</string>
+
+    <!-- ============================================================== -->
+    <!-- VPN status notification                                          -->
+    <!-- ============================================================== -->
+    <!-- %1$s: the gateway profile name the user chose. -->
+    <string name="vpn_notification_connecting">Connecting to %1$s</string>
+    <!-- %1$s: the gateway profile name the user chose. -->
+    <string name="vpn_notification_connected">Connected to %1$s</string>
+    <string name="vpn_notification_reconnecting">Reconnecting</string>
+    <!-- Degraded: connected, but the gateway is not answering health checks. -->
+    <string name="vpn_notification_degraded">Tunnel degraded</string>
+    <string name="vpn_notification_disconnected">Disconnected</string>
+    <string name="vpn_notification_open">Open to manage the connection</string>
+    <!-- Notification action button (verb): ends the VPN connection. -->
+    <string name="vpn_notification_disconnect">Disconnect</string>
+    <!-- Transport path: a direct peer-to-peer connection to the gateway. -->
+    <string name="vpn_transport_direct">Direct P2P</string>
+    <!-- Transport path through a DERP relay server. %1$s: relay region number. -->
+    <string name="vpn_transport_derp">DERP Relay #%1$s</string>
+    <string name="vpn_transport_establishing">Establishing transport...</string>
+    <!-- %1$s: a transport path (see vpn_transport_*); %2$s: round-trip time in milliseconds, written directly before "ms". -->
+    <string name="vpn_transport_with_rtt">%1$s (%2$sms)</string>
+    <!-- %1$s: transport path; %2$s: download rate; %3$s: upload rate (for example 8.0 Mb/s). -->
+    <string name="vpn_notification_traffic" translatable="false">%1$s | ⬇ %2$s  ⬆ %3$s</string>
+
+    <!-- ============================================================== -->
+    <!-- Always-on VPN status (Settings)                                  -->
+    <!-- "Always-on VPN" and "Block connections without VPN" are Android  -->
+    <!-- system setting names: use Android's own wording in your language. -->
+    <!-- ============================================================== -->
+    <string name="vpn_lockdown_status_unsupported">Status: Android 8–9 do not report Always-on state to apps. Check Android VPN settings.</string>
+    <string name="vpn_lockdown_status_unknown">Status: known only while the VPN is connected.</string>
+    <string name="vpn_lockdown_status_protected">Status: Always-on VPN with ‘Block connections without VPN’ is ON for this app.</string>
+    <string name="vpn_lockdown_status_no_lockdown">Status: Always-on VPN is on, but ‘Block connections without VPN’ is off: apps use the device network whenever the VPN is reconnecting.</string>
+    <string name="vpn_lockdown_status_off">Status: Always-on VPN is off for this app.</string>
+
+    <!-- ============================================================== -->
+    <!-- Network benchmark screen                                         -->
+    <!-- ============================================================== -->
+    <string name="speed_title">Network benchmark</string>
+    <!-- Accessibility label of the copy button. -->
+    <string name="speed_copy_report">Copy diagnostic report</string>
+    <string name="speed_report_copied">Report copied to clipboard</string>
+    <!-- Clipboard label for the copied report (the report itself stays in English). -->
+    <string name="speed_report_clip_label">OpenTailcat diagnostic report</string>
+    <!-- Accessibility label (verb): clears the result. -->
+    <string name="speed_reset">Reset</string>
+    <!-- Metric title: time of a whole HTTPS request. -->
+    <string name="speed_https_latency">HTTPS latency</string>
+    <!-- Metric title: variation of the HTTPS request time. -->
+    <string name="speed_https_jitter">HTTPS jitter</string>
+    <!-- Metric title (noun): measured download speed. -->
+    <string name="speed_download">Download</string>
+    <!-- Metric title (noun): measured upload speed. -->
+    <string name="speed_upload">Upload</string>
+    <string name="speed_latency_note">Latency and jitter time a complete HTTPS request, not a network round trip.</string>
+    <string name="speed_start">Start speed test</string>
+    <string name="speed_test_again">Test again</string>
+    <string name="speed_retry_test">Retry test</string>
+    <string name="speed_running">Running benchmark…</string>
+
+    <!-- Banner stating which network path the benchmark measures. -->
+    <string name="speed_banner_gateway">Gateway benchmark: traffic is measured through the connected gateway.</string>
+    <string name="speed_banner_device">Device benchmark: the tunnel is off, so this measures the device\'s own network path.</string>
+    <string name="speed_banner_half_up">The tunnel is not connected. This run uses device routes, which enter the VPN interface while it is active; it is not a gateway measurement.</string>
+
+    <!-- Short status in the middle of the speed gauge. -->
+    <string name="speed_stage_ready">Ready</string>
+    <string name="speed_stage_latency">Measuring latency</string>
+    <!-- Gauge status while the download speed is being measured. -->
+    <string name="speed_stage_download">Download</string>
+    <!-- Gauge status while the upload speed is being measured. -->
+    <string name="speed_stage_upload">Upload</string>
+    <!-- Gauge status: the benchmark finished. -->
+    <string name="speed_stage_complete">Complete</string>
+    <!-- Gauge status: the benchmark failed. -->
+    <string name="speed_stage_failed">Failed</string>
+
+    <!-- Benchmark errors -->
+    <string name="speed_error_generic">Speed test encountered an error</string>
+    <string name="speed_tunnel_latency_failed">Tunnel latency request failed</string>
+    <string name="speed_latency_unreachable">Latency endpoint unreachable</string>
+    <string name="speed_latency_no_response">The latency endpoint did not respond</string>
+    <string name="speed_tunnel_download_failed">Tunnel download failed</string>
+    <string name="speed_tunnel_upload_failed">Tunnel upload failed</string>
+    <string name="speed_download_no_data">Download test returned no data</string>
+    <string name="speed_upload_no_data">Upload test returned no data</string>
+    <!-- %1$s: an HTTP status code such as 503. -->
+    <string name="speed_download_http">Download endpoint returned HTTP %1$s</string>
+    <!-- %1$s: an HTTP status code such as 503. -->
+    <string name="speed_upload_http">Upload endpoint returned HTTP %1$s</string>
+    <!-- %1$s: the cause, often an untranslated system message. -->
+    <string name="speed_download_failed">Download test failed: %1$s</string>
+    <!-- %1$s: the cause, often an untranslated system message. -->
+    <string name="speed_upload_failed">Upload test failed: %1$s</string>
+    <!-- Fallback cause; lower case because it follows a colon. -->
+    <string name="speed_network_error">network error</string>
+
+    <!-- Which step failed. "Client.DialTCP" is a code name: keep it as it is. -->
+    <string name="speed_detail_gateway_download">gateway download via Client.DialTCP</string>
+    <string name="speed_detail_gateway_upload">gateway upload via Client.DialTCP</string>
+    <string name="speed_detail_device_download">device-route download</string>
+    <string name="speed_detail_device_upload">device-route upload</string>
+
+    <!-- Troubleshooting findings listed under a benchmark result. -->
+    <string name="speed_benchmark_incomplete">The benchmark could not complete</string>
+    <!-- Telemetry: live traffic and health statistics from the tunnel. -->
+    <string name="speed_finding_no_telemetry">No live tunnel telemetry. A slow or failed gateway benchmark cannot be attributed.</string>
+    <!-- %1$s: a technical engine state such as STOPPED or unknown; keep "state=". -->
+    <string name="speed_finding_health_not_live">Tunnel health is not live (state=%1$s). Gateway speed tests will fail.</string>
+    <!-- RTT: round-trip time. -->
+    <string name="speed_finding_disco_stale">The gateway did not answer recent discovery pings. The shown RTT and path are not current.</string>
+    <!-- %1$s: a relay region code or number. -->
+    <string name="speed_finding_derp">Relaying through DERP (region %1$s). Expect higher latency than a direct path.</string>
+    <string name="speed_finding_transport_unknown">Transport path is unknown. Direct and relayed paths cannot be distinguished.</string>
+    <string name="speed_finding_tcp_only">The gateway is TCP-only for this session. Non-DNS UDP is dropped; DNS uses TCP.</string>
+    <!-- %1$s: round-trip time in milliseconds. -->
+    <string name="speed_finding_high_rtt">Tunnel RTT is %1$s ms. The path is slow or the relay is distant.</string>
+    <!-- Packet drop counters. Keep the technical keys (malformed=, mtu=, queue=, policy=, link=, udpbuf=) as they are. -->
+    <string name="speed_finding_drops">Data-plane drops: malformed=%1$s, mtu=%2$s, queue=%3$s, policy=%4$s, link=%5$s, udpbuf=%6$s</string>
+    <!-- %1$s: technical error from the exit-address check, usually untranslated. -->
+    <string name="speed_finding_exit_audit_failed">Exit-audit probe failed: %1$s</string>
+    <string name="speed_finding_ipv6_off">Gateway IPv6 egress is off. IPv6 destinations fall back to tunneled IPv4.</string>
+    <string name="speed_finding_not_connected">The tunnel was not connected. This run used device routes, which enter the VPN interface while it is active; it is not a gateway measurement</string>
+    <string name="speed_finding_retest">Re-test on the physical path (disconnect first) to compare the gateway and device networks.</string>
+</resources>

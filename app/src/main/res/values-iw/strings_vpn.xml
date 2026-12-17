@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_engine_not_installed">מנוע ה-VPN לא מותקן בגרסה הזו</string>
+    <string name="vpn_engine_ready">מנוע ה-VPN מוכן</string>
+    <string name="vpn_engine_unavailable">מנוע ה-VPN לא זמין</string>
+    <string name="vpn_engine_invalid_capabilities">מנוע ה-VPN החזיר יכולות לא תקינות</string>
+    <string name="vpn_engine_unknown_capabilities">מנוע ה-VPN דיווח על שדות יכולת לא מוכרים: %1$s</string>
+    <string name="vpn_engine_outdated">גרסת ה-API של מנוע ה-VPN היא %1$s ומיושנת (נדרשת v%2$s); החיבור נחסם</string>
+    <string name="vpn_engine_not_ready">מישור הנתונים של מנוע ה-VPN אינו מוכן לשימוש (חסר: %1$s)</string>
+    <string name="vpn_engine_missing_call">במנוע ה-VPN חסרה הפונקציה %1$s</string>
+    <string name="vpn_engine_operation_failed">פעולת מנוע ה-VPN נכשלה</string>
+    <string name="vpn_engine_invalid_telemetry">מנוע המנהרה החזיר נתוני טלמטריה לא תקינים</string>
+
+    <string name="vpn_start_no_token">יש להוסיף אסימון שער לפני ההתחברות.</string>
+    <string name="vpn_start_offline">אין חיבור אינטרנט מאומת זמין.</string>
+    <string name="vpn_start_token_expired">תוקף אסימון השער שנבחר פג.</string>
+    <string name="vpn_start_token_legacy">האסימון הזה משתמש בסכמה ישנה ללא מפתח disco נפרד. השער צריך להנפיק אותו מחדש.</string>
+    <string name="vpn_start_token_empty">אסימון השער שנבחר ריק.</string>
+    <string name="vpn_permission_required">נדרשת הרשאת VPN כדי להתחיל את החיבור.</string>
+    <string name="vpn_no_profile_selected">לא נבחר פרופיל שער.</string>
+    <string name="vpn_android_start_failed">מערכת Android לא הצליחה להפעיל את שירות ה-VPN.</string>
+    <string name="vpn_android_stop_failed">מערכת Android לא הצליחה לעצור את שירות ה-VPN.</string>
+
+    <string name="vpn_engine_failed_to_start">הפעלת מנוע ה-VPN נכשלה.</string>
+    <string name="vpn_engine_not_running">מנוע ה-VPN לא פועל.</string>
+    <string name="vpn_engine_not_live_after_attach">מנוע ה-VPN לא הפך לפעיל אחרי חיבור הממשק.</string>
+    <string name="vpn_interface_establish_failed">מערכת Android לא הצליחה ליצור את ממשק ה-VPN.</string>
+    <string name="vpn_country_filter_unreadable">לא ניתן לקרוא את סינון המדינות השמור, ולכן המנהרה לא הופעלה.</string>
+    <string name="vpn_invalid_dns_resolver">שרת DNS לא תקין בפרופיל: %1$s</string>
+    <string name="vpn_unknown_error">שגיאה לא ידועה</string>
+    <string name="vpn_start_retrying">%1$s. ניסיון חוזר בעוד %2$d שנ׳.</string>
+    <string name="vpn_lost_engine">הקשר עם מנוע ה-VPN אבד</string>
+    <plurals name="vpn_lost_engine_debug">
+        <item quantity="one">הקשר עם מנוע ה-VPN אבד (כשל רצוף %1$d; האחרון: %2$s)</item>
+        <item quantity="two">הקשר עם מנוע ה-VPN אבד (%1$d כשלים רצופים; האחרון: %2$s)</item>
+        <item quantity="other">הקשר עם מנוע ה-VPN אבד (%1$d כשלים רצופים; האחרון: %2$s)</item>
+    </plurals>
+    <string name="vpn_no_detail">אין פרטים</string>
+    <string name="vpn_data_plane_failed">מישור הנתונים של ה-VPN נכשל: %1$s</string>
+    <string name="vpn_data_plane_failed_debug">מישור הנתונים של ה-VPN נכשל: %1$s %2$s</string>
+
+    <string name="vpn_cause_healthy">המנהרה תקינה</string>
+    <string name="vpn_cause_pump_failed">משאבת החבילות של המנוע נכשלה</string>
+    <string name="vpn_cause_pump_failed_detail">משאבת החבילות של המנוע נכשלה: %1$s</string>
+    <string name="vpn_cause_health_stale">אין נתוני תקינות עדכניים מהמנוע כבר %1$s שנ׳ (מצב %2$s)</string>
+    <string name="vpn_cause_gateway_lost">השער לא מגיב כבר %1$s שנ׳</string>
+
+    <string name="vpn_notification_connecting">מתבצע חיבור אל %1$s</string>
+    <string name="vpn_notification_connected">מחובר אל %1$s</string>
+    <string name="vpn_notification_reconnecting">מתחבר מחדש</string>
+    <string name="vpn_notification_degraded">המנהרה לקויה</string>
+    <string name="vpn_notification_disconnected">מנותק</string>
+    <string name="vpn_notification_open">יש לפתוח כדי לנהל את החיבור</string>
+    <string name="vpn_notification_disconnect">ניתוק</string>
+    <string name="vpn_transport_direct">P2P ישיר</string>
+    <string name="vpn_transport_derp">ממסר DERP #%1$s</string>
+    <string name="vpn_transport_establishing">יצירת נתיב...</string>
+    <string name="vpn_transport_with_rtt">%1$s (%2$sms)</string>
+
+    <string name="vpn_lockdown_status_unsupported">מצב: Android 8–9 לא מדווחת לאפליקציות על מצב VPN פועל תמיד. יש לבדוק בהגדרות ה-VPN של Android.</string>
+    <string name="vpn_lockdown_status_unknown">מצב: ידוע רק כשה-VPN מחובר.</string>
+    <string name="vpn_lockdown_status_protected">מצב: VPN פועל תמיד עם „חסימת חיבורים ללא VPN” מופעל עבור האפליקציה הזו.</string>
+    <string name="vpn_lockdown_status_no_lockdown">מצב: VPN פועל תמיד מופעל, אבל „חסימת חיבורים ללא VPN” כבויה: אפליקציות משתמשות ברשת המכשיר בכל פעם שה-VPN מתחבר מחדש.</string>
+    <string name="vpn_lockdown_status_off">מצב: VPN פועל תמיד כבוי עבור האפליקציה הזו.</string>
+
+    <string name="speed_title">בדיקת ביצועי רשת</string>
+    <string name="speed_copy_report">העתקת דוח האבחון</string>
+    <string name="speed_report_copied">הדוח הועתק ללוח</string>
+    <string name="speed_report_clip_label">דוח אבחון של OpenTailcat</string>
+    <string name="speed_reset">איפוס</string>
+    <string name="speed_https_latency">זמן השהיה של HTTPS</string>
+    <string name="speed_https_jitter">ריצוד HTTPS</string>
+    <string name="speed_download">הורדה</string>
+    <string name="speed_upload">העלאה</string>
+    <string name="speed_latency_note">זמן ההשהיה והריצוד מודדים בקשת HTTPS שלמה, לא זמן הלוך ושוב ברשת.</string>
+    <string name="speed_start">התחלת בדיקת מהירות</string>
+    <string name="speed_test_again">בדיקה חוזרת</string>
+    <string name="speed_retry_test">ניסיון חוזר</string>
+    <string name="speed_running">הבדיקה מתבצעת…</string>
+
+    <string name="speed_banner_gateway">בדיקת שער: התעבורה נמדדת דרך השער המחובר.</string>
+    <string name="speed_banner_device">בדיקת מכשיר: המנהרה כבויה, ולכן נמדד נתיב הרשת של המכשיר עצמו.</string>
+    <string name="speed_banner_half_up">המנהרה לא מחוברת. הבדיקה הזו משתמשת בנתיבי המכשיר, שעוברים דרך ממשק ה-VPN כשהוא פעיל; זו אינה מדידה של השער.</string>
+
+    <string name="speed_stage_ready">מוכן</string>
+    <string name="speed_stage_latency">מדידת זמן השהיה</string>
+    <string name="speed_stage_download">הורדה</string>
+    <string name="speed_stage_upload">העלאה</string>
+    <string name="speed_stage_complete">הושלם</string>
+    <string name="speed_stage_failed">נכשל</string>
+
+    <string name="speed_error_generic">אירעה שגיאה בבדיקת המהירות</string>
+    <string name="speed_tunnel_latency_failed">בקשת זמן ההשהיה במנהרה נכשלה</string>
+    <string name="speed_latency_unreachable">נקודת הקצה למדידת זמן השהיה אינה נגישה</string>
+    <string name="speed_latency_no_response">נקודת הקצה למדידת זמן השהיה לא הגיבה</string>
+    <string name="speed_tunnel_download_failed">ההורדה במנהרה נכשלה</string>
+    <string name="speed_tunnel_upload_failed">ההעלאה במנהרה נכשלה</string>
+    <string name="speed_download_no_data">בדיקת ההורדה לא החזירה נתונים</string>
+    <string name="speed_upload_no_data">בדיקת ההעלאה לא החזירה נתונים</string>
+    <string name="speed_download_http">נקודת הקצה להורדה החזירה HTTP %1$s</string>
+    <string name="speed_upload_http">נקודת הקצה להעלאה החזירה HTTP %1$s</string>
+    <string name="speed_download_failed">בדיקת ההורדה נכשלה: %1$s</string>
+    <string name="speed_upload_failed">בדיקת ההעלאה נכשלה: %1$s</string>
+    <string name="speed_network_error">שגיאת רשת</string>
+
+    <string name="speed_detail_gateway_download">הורדה דרך השער באמצעות Client.DialTCP</string>
+    <string name="speed_detail_gateway_upload">העלאה דרך השער באמצעות Client.DialTCP</string>
+    <string name="speed_detail_device_download">הורדה בנתיב המכשיר</string>
+    <string name="speed_detail_device_upload">העלאה בנתיב המכשיר</string>
+
+    <string name="speed_benchmark_incomplete">לא ניתן היה להשלים את הבדיקה</string>
+    <string name="speed_finding_no_telemetry">אין טלמטריה חיה מהמנהרה. לא ניתן לקבוע את הסיבה לבדיקת שער איטית או כושלת.</string>
+    <string name="speed_finding_health_not_live">תקינות המנהרה אינה פעילה (state=%1$s). בדיקות מהירות דרך השער ייכשלו.</string>
+    <string name="speed_finding_disco_stale">השער לא ענה לפינגים האחרונים של גילוי עמיתים. ה-RTT והנתיב המוצגים אינם עדכניים.</string>
+    <string name="speed_finding_derp">התעבורה עוברת דרך ממסר DERP (אזור %1$s). צפוי זמן השהיה גבוה יותר מאשר בנתיב ישיר.</string>
+    <string name="speed_finding_transport_unknown">נתיב התעבורה לא ידוע. אי אפשר להבחין בין נתיב ישיר לנתיב דרך ממסר.</string>
+    <string name="speed_finding_tcp_only">השער פועל ב-TCP בלבד בסשן הזה. תעבורת UDP שאינה DNS נזרקת; DNS משתמש ב-TCP.</string>
+    <string name="speed_finding_high_rtt">ה-RTT של המנהרה הוא %1$s ms. הנתיב איטי או שהממסר רחוק.</string>
+    <string name="speed_finding_drops">חבילות שנזרקו במישור הנתונים: malformed=%1$s, mtu=%2$s, queue=%3$s, policy=%4$s, link=%5$s, udpbuf=%6$s</string>
+    <string name="speed_finding_exit_audit_failed">בדיקת כתובת היציאה נכשלה: %1$s</string>
+    <string name="speed_finding_ipv6_off">יציאת IPv6 בשער כבויה. יעדי IPv6 עוברים ל-IPv4 דרך המנהרה.</string>
+    <string name="speed_finding_not_connected">המנהרה לא הייתה מחוברת. הבדיקה הזו השתמשה בנתיבי המכשיר, שעוברים דרך ממשק ה-VPN כשהוא פעיל; זו אינה מדידה של השער</string>
+    <string name="speed_finding_retest">כדי להשוות בין רשת השער לרשת המכשיר, יש לבדוק שוב בנתיב הפיזי (לאחר ניתוק).</string>
+</resources>

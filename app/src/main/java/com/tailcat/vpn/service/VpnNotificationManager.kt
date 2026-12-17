@@ -13,6 +13,8 @@ import com.tailcat.vpn.core.model.NetworkMetrics
 import com.tailcat.vpn.core.model.TunnelState
 import com.tailcat.vpn.ui.DisconnectActivity
 import com.tailcat.vpn.ui.MainActivity
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.resolve
 
 class VpnNotificationManager(private val context: Context) {
 
@@ -36,7 +38,7 @@ class VpnNotificationManager(private val context: Context) {
         state: TunnelState,
         profileName: String,
         metrics: NetworkMetrics,
-        detail: String? = null
+        detail: UiText? = null
     ): Notification {
         val openIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -62,20 +64,21 @@ class VpnNotificationManager(private val context: Context) {
         )
 
         val title = when (state) {
-            TunnelState.CONNECTING -> "Connecting to $profileName"
-            TunnelState.CONNECTED -> "Connected to $profileName"
-            TunnelState.RECONNECTING -> "Reconnecting"
-            TunnelState.DEGRADED -> "Tunnel degraded"
-            TunnelState.DISCONNECTED -> "Disconnected"
+            TunnelState.CONNECTING -> context.getString(R.string.vpn_notification_connecting, profileName)
+            TunnelState.CONNECTED -> context.getString(R.string.vpn_notification_connected, profileName)
+            TunnelState.RECONNECTING -> context.getString(R.string.vpn_notification_reconnecting)
+            TunnelState.DEGRADED -> context.getString(R.string.vpn_notification_degraded)
+            TunnelState.DISCONNECTED -> context.getString(R.string.vpn_notification_disconnected)
         }
+        val detailText = detail?.resolve(context)
 
         // Live rates from TUN pump accounting (txRateKbps/rxRateKbps). Do not use
         // metrics.txBytes/rxBytes — those alias WireGuard peer counters and stay 0
         // without a Client.Status API (see AGENTS.md Phase 7).
         val content = if (state == TunnelState.CONNECTED) {
-            TrafficFormat.connectedNotificationContent(metrics)
+            TrafficFormat.connectedNotificationContent(metrics).resolve(context)
         } else {
-            detail ?: "Open to manage the connection"
+            detailText ?: context.getString(R.string.vpn_notification_open)
         }
 
         val isActive = state != TunnelState.DISCONNECTED
@@ -90,11 +93,15 @@ class VpnNotificationManager(private val context: Context) {
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-        if (detail != null && state != TunnelState.CONNECTED) {
-            builder.setStyle(NotificationCompat.BigTextStyle().bigText(detail))
+        if (detailText != null && state != TunnelState.CONNECTED) {
+            builder.setStyle(NotificationCompat.BigTextStyle().bigText(detailText))
         }
         if (isActive) {
-            builder.addAction(R.drawable.ic_vpn_status, "Disconnect", stopPendingIntent)
+            builder.addAction(
+                R.drawable.ic_vpn_status,
+                context.getString(R.string.vpn_notification_disconnect),
+                stopPendingIntent
+            )
         }
         return builder.build()
     }

@@ -23,12 +23,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.tailcat.vpn.R
 import com.tailcat.vpn.TailcatApplication
 import com.tailcat.vpn.core.geo.CountryInfo
 import com.tailcat.vpn.core.model.TunnelState
+import com.tailcat.vpn.ui.text.ltr
 import com.tailcat.vpn.ui.theme.AccentMint
 import com.tailcat.vpn.ui.theme.TailcatButtons
 import com.tailcat.vpn.ui.theme.TailcatShapes
@@ -40,7 +44,9 @@ import com.tailcat.vpn.ui.theme.panel
 /**
  * Country filter: checked countries' IP ranges are refused by the tunnel.
  * [countries] is null while the bundled data loads; [loadFailed] means it could
- * not be read. A previously saved selection is kept either way.
+ * not be read. A previously saved selection is kept either way. Country names
+ * come from the platform's locale data ([CountryInfo.name]), not from string
+ * resources.
  */
 @Composable
 internal fun CountryBlockTab(
@@ -79,7 +85,7 @@ internal fun CountryBlockTab(
             value = query,
             onValueChange = onQueryChange,
             singleLine = true,
-            placeholder = { Text("Search countries", color = TextMuted) },
+            placeholder = { Text(stringResource(R.string.country_search), color = TextMuted) },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 10.dp)
@@ -94,12 +100,7 @@ internal fun CountryBlockTab(
                 val tunnelState by app.tunnelController.tunnelState.collectAsStateWithLifecycle()
                 val applied by app.tunnelController.appliedBlockedCountries.collectAsStateWithLifecycle()
                 Text(
-                    "Connections from apps to blocked countries are refused and fail immediately. " +
-                        "This filter is best effort: ranges are attributed to the country where a " +
-                        "registry allocated them, so sites served from CDNs or cloud providers in " +
-                        "other countries are not blocked. The list updates only with app releases. " +
-                        "If the configured DNS resolver is in a blocked country, the connection will " +
-                        "not start. Changes apply the next time the tunnel starts.",
+                    stringResource(R.string.country_intro),
                     style = MaterialTheme.typography.bodyMedium.copy(color = TextSecondary),
                     modifier = Modifier.padding(bottom = 12.dp, top = 6.dp)
                 )
@@ -107,39 +108,37 @@ internal fun CountryBlockTab(
                     applied != null && blocked != applied
                 ) {
                     Text(
-                        "The country list changed while the tunnel is active. Disconnect and reconnect to apply it.",
+                        stringResource(R.string.country_changed_while_active),
                         style = MaterialTheme.typography.bodySmall.copy(color = YellowWarning),
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
                 } else if (tunnelState != TunnelState.DISCONNECTED) {
                     Text(
-                        "Changes take effect on the next connection.",
+                        stringResource(R.string.settings_changes_next_connection),
                         style = MaterialTheme.typography.bodySmall.copy(color = TextMuted),
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
                 }
                 if (selectionUnreadable) {
                     Text(
-                        "The saved country selection cannot be read. Connections will not start, " +
-                            "and the selection cannot be changed, until it can be read again.",
+                        stringResource(R.string.country_selection_unreadable),
                         style = MaterialTheme.typography.bodySmall.copy(color = YellowWarning),
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
                 }
                 if (loadFailed) {
                     Text(
-                        "The country data could not be read. " +
-                            if (blocked.isEmpty()) {
-                                "Reinstall the app to restore it."
-                            } else {
-                                "The selection is preserved, but connections will not start until the data is restored or the selection is cleared."
-                            },
+                        if (blocked.isEmpty()) {
+                            stringResource(R.string.country_data_unreadable_reinstall)
+                        } else {
+                            stringResource(R.string.country_data_unreadable_preserved)
+                        },
                         style = MaterialTheme.typography.bodySmall.copy(color = YellowWarning),
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
                 } else if (countries == null) {
                     Text(
-                        "Loading countries…",
+                        stringResource(R.string.country_loading),
                         style = MaterialTheme.typography.bodySmall.copy(color = TextMuted),
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
@@ -153,12 +152,12 @@ internal fun CountryBlockTab(
                             .padding(bottom = 8.dp)
                     ) {
                         Text(
-                            "Blocking: " + blockedNames.joinToString(),
+                            stringResource(R.string.country_blocking, blockedNames.joinToString()),
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.weight(1f)
                         )
                         TextButton(onClick = { onBlockedChange(emptySet()) }) {
-                            Text("Clear", color = AccentMint)
+                            Text(stringResource(R.string.country_clear), color = AccentMint)
                         }
                     }
                 }
@@ -187,8 +186,15 @@ internal fun CountryBlockTab(
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(item.name, style = MaterialTheme.typography.bodyLarge)
+                        // The count uses the locale's digits and grouping, like any count;
+                        // the ISO code is a technical value.
+                        val ranges = pluralStringResource(
+                            R.plurals.country_range_count,
+                            item.prefixCount,
+                            "%,d".format(item.prefixCount)
+                        )
                         Text(
-                            "${item.code} · ${"%,d".format(item.prefixCount)} ranges",
+                            "${ltr(item.code)} · $ranges",
                             style = MaterialTheme.typography.labelMedium.copy(color = TextMuted)
                         )
                     }

@@ -11,7 +11,10 @@ import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
+import com.tailcat.vpn.R
 import com.tailcat.vpn.TailcatApplication
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.toUiText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -43,7 +46,7 @@ class ExitNodeService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
     private var wakeLockGeneration = 0L
     private var renewWakeLockAtMs = Long.MAX_VALUE
-    @Volatile private var lastNotificationText = ExitNodeNotificationText.STARTING
+    @Volatile private var lastNotificationText: UiText = ExitNodeNotificationText.STARTING
     @Volatile private var userStopped = false
     /**
      * Identifies the session allowed to end this instance. [finish] is called
@@ -112,7 +115,9 @@ class ExitNodeService : Service() {
             }
             ExitNodeConfig(ttl, admission, relay)
         }.getOrElse {
-            controller.fail(it.message ?: "Invalid sharing configuration.")
+            controller.fail(
+                (it as? InvalidExitNodeConfigException)?.text ?: it.toUiText(R.string.share_error_invalid_config)
+            )
             finish(generation)
             return
         }
@@ -148,7 +153,7 @@ class ExitNodeService : Service() {
         }
 
         var lastPending = 0
-        var lastText = ""
+        var lastText: UiText? = null
         // A newer start replaces this session; stop polling for the old one
         // instead of running a second loop beside it.
         while (scope.isActive && controller.isActive && generation == startGeneration) {
@@ -195,7 +200,7 @@ class ExitNodeService : Service() {
         finish(++startGeneration)
     }
 
-    private fun enterForeground(text: String) {
+    private fun enterForeground(text: UiText) {
         val notification = notifications.ongoing(text)
         if (Build.VERSION.SDK_INT >= 34) {
             startForeground(

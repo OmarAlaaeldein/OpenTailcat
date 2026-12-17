@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="home_tab_connect">Yhdistä</string>
+    <string name="home_tab_share">Jaa</string>
+    <string name="home_tab_settings">Asetukset</string>
+
+    <string name="home_network_benchmark">Verkkotesti</string>
+    <string name="home_alert_offline">Ei internetyhteyttä. Yhdistä Wi-Fi-verkkoon tai mobiilidataan.</string>
+    <string name="home_alert_sharing">Poistumissolmu jakaa tämän puhelimen yhteyttä.</string>
+    <string name="home_alert_sharing_manage">Hallinnoi</string>
+
+    <string name="home_vpn_permission_denied">VPN-lupaa ei myönnetty. Yhteyttä ei muodostettu.</string>
+    <string name="home_vpn_permission_request_failed">Android ei voinut pyytää VPN-lupaa.</string>
+    <string name="home_refresh_ip_offline">IP-osoitetta ei voi päivittää, kun laite on offline-tilassa.</string>
+    <string name="home_profile_select_failed">Yhdyskäytävän valintaa ei voitu tallentaa. Edellinen yhdyskäytävä on yhä valittuna.</string>
+    <string name="home_gateway_changed">Yhdyskäytävä vaihdettu. Muodosta uusi tunneli yhdistämällä.</string>
+    <string name="home_gateway_updated">Yhdyskäytävä päivitetty. Katkaise yhteys ja yhdistä uudelleen, jotta uusi tunnus otetaan käyttöön.</string>
+    <string name="home_profile_deleted">Yhdyskäytäväprofiili poistettu.</string>
+
+    <string name="home_add_gateway">Lisää yhdyskäytävä</string>
+    <string name="home_profile_selector_desc">Profiili, %1$s, Valitse</string>
+    <string name="home_profile_selector_desc_empty">Profiili, Ei pariliitettyä yhdyskäytävää, Valitse</string>
+    <string name="home_profiles_title">Yhdyskäytäväprofiilit</string>
+    <string name="home_profiles_subtitle">Valitse tallennettu yhdyskäytävä tai pariliitä uusi tunnus.</string>
+    <string name="home_profile_default_relay">Oletusvälityspalvelin</string>
+    <string name="home_profile_subtitle_with_key">%1$s · avain %2$s</string>
+    <string name="home_profile_selected">Valittu</string>
+    <string name="home_profile_show_qr">Näytä QR-koodi: %1$s</string>
+    <string name="home_profile_delete">Poista %1$s</string>
+
+    <string name="home_delete_profile_title">Poistetaanko %1$s?</string>
+    <string name="home_delete_profile_title_with_key">Poistetaanko %1$s (%2$s)?</string>
+    <string name="home_delete_profile_body">Tunnus poistetaan tältä laitteelta, eikä sitä voi palauttaa täällä. Aktiivinen yhteys tähän yhdyskäytävään katkaistaan.</string>
+
+    <string name="home_pair_title">Pariliitä yhdyskäytävän tunnus</string>
+    <string name="home_pair_intro">Lisää yhdyskäytäväprofiili liittämällä Tailcat-yhteystunnus (tc...).</string>
+    <string name="home_pair_offline_icon">Offline-ilmoitus</string>
+    <string name="home_pair_offline_notice">Laite on offline-tilassa. Tunnus tallennetaan paikallisesti; yhdistäminen edellyttää internetyhteyttä.</string>
+    <string name="home_pair_token_label">Yhteystunnus (tc...)</string>
+    <string name="home_pair_show_token">Näytä tunnus</string>
+    <string name="home_pair_hide_token">Piilota tunnus</string>
+    <string name="home_pair_token_hint">Poistumisyhdyskäytävän luoma (esimerkiksi tailcat serve exit-node)</string>
+    <string name="home_pair_no_image_picker">Kuvanvalitsinta ei ole saatavilla. Liitä tunnus.</string>
+    <string name="home_pair_reading_qr">Luetaan QR-koodia…</string>
+    <string name="home_pair_import_qr">Tuo QR-kuva</string>
+    <string name="home_pair_show_qr">Näytä QR</string>
+    <string name="home_pair_qr_hint">Valitse QR-kuva. Se puretaan tällä laitteella; kameran käyttöoikeutta ei tarvita.</string>
+    <string name="home_pair_qr_import_failed">QR-kuvaa ei voitu tuoda.</string>
+    <string name="home_pair_qr_unreadable">QR-kuvaa ei voitu lukea. Käytä toista kuvaa tai liitä tunnus.</string>
+    <string name="home_pair_name_label">Yhdyskäytävän nimi (valinnainen)</string>
+    <string name="home_pair_dns_label">DNS-palvelimen IP-osoite</string>
+    <string name="home_pair_dns_forced_hint">Pakotettu DNS-palvelin: kaikki tunnelin DNS-kyselyt käyttävät tätä osoitetta</string>
+    <string name="home_pair_dns_profile_hint">Profiilin DNS-palvelin: DNS-kyselyt seuraavat tunnelin kohdetta</string>
+    <string name="home_pair_dns_profile_option">Profiilin DNS-palvelin</string>
+    <string name="home_pair_dns_forced_option">Pakotettu DNS-palvelin</string>
+    <string name="home_pair_invalid_profile">Virheellinen profiili</string>
+    <string name="home_pair_save">Tallenna ja pariliitä</string>
+
+    <string name="home_token_valid_icon">Kelvollinen</string>
+    <string name="home_token_expired_icon">Vanhentunut</string>
+    <string name="home_token_reissue_icon">Uusi tunnus tarvitaan</string>
+    <string name="home_token_invalid_icon">Virheellinen</string>
+    <string name="home_token_summary">%1$s • Avain: %2$s</string>
+    <string name="home_token_summary_with_expiry">%1$s • Avain: %2$s • Vanh.: %3$s</string>
+    <string name="home_token_expired_on">Tämä tunnus vanheni %1$s. Pyydä uusi tunnus.</string>
+    <string name="home_token_legacy">Tämä tunnus käyttää vanhaa muotoa ilman disco-avainta. Yhdyskäytävän on myönnettävä uusi tunnus.</string>
+
+    <string name="home_qr_title">Yhdyskäytävän tunnus</string>
+    <string name="home_qr_title_named">Yhdyskäytävän tunnus: %1$s</string>
+    <string name="home_qr_warning">Tämän koodin skannaaminen paljastaa yhdyskäytävän tunnuksen. Jaa se vain luotetuille vastaanottajille.</string>
+    <string name="home_qr_too_large">Tunnus on liian suuri näytettäväksi QR-koodina.</string>
+
+    <string name="home_power_connect">Yhdistä VPN</string>
+    <string name="home_power_disconnect">Katkaise VPN-yhteys</string>
+    <string name="home_state_disconnected">ei yhdistetty</string>
+    <string name="home_state_connecting">yhdistetään</string>
+    <string name="home_state_connected">yhdistetty</string>
+    <string name="home_state_reconnecting">yhdistetään uudelleen</string>
+    <string name="home_state_degraded">heikentynyt</string>
+
+    <string name="home_status_offline">Offline</string>
+    <string name="home_status_engine_unavailable">Moottori ei käytettävissä</string>
+    <string name="home_status_connected">Yhdistetty</string>
+    <string name="home_status_connecting">Yhdistetään…</string>
+    <string name="home_status_reconnecting">Yhdistetään uudelleen…</string>
+    <string name="home_status_degraded">Heikentynyt</string>
+    <string name="home_status_not_connected">Ei yhdistetty</string>
+    <string name="home_subtitle_no_internet">Ei internetyhteyttä</string>
+    <string name="home_subtitle_vpn_disabled">VPN poistettu käytöstä</string>
+    <string name="home_subtitle_tunnel_active">WireGuard-tunneli aktiivinen</string>
+    <string name="home_subtitle_establishing">Muodostetaan tunnelia</string>
+    <string name="home_subtitle_restoring">Palautetaan yhdyskäytäväistuntoa</string>
+    <string name="home_gateway_not_responding">Yhdyskäytävä ei vastaa</string>
+    <string name="home_subtitle_ready">Valmis yhdistämään</string>
+    <string name="home_subtitle_tap_to_pair">Pariliitä yhdyskäytävä napauttamalla</string>
+
+    <string name="home_transport_disconnected">Ei yhteyttä</string>
+    <string name="home_transport_direct_p2p">Suora P2P</string>
+    <string name="home_transport_derp_relay">DERP-välityspalvelin</string>
+    <string name="home_region_id">Alue %1$s</string>
+    <string name="home_rtt_no_reply">ei vastausta</string>
+    <string name="home_rtt_no_reply_for">ei vastausta %1$ss</string>
+    <string name="home_rtt_silent_for">hiljaa %1$ss</string>
+
+    <string name="home_route_this_device">Tämä laite</string>
+    <string name="home_refresh_ip">Päivitä IP-osoite</string>
+    <string name="home_route_no_gateway">Ei yhdyskäytävää</string>
+    <string name="home_route_pair_token">Pariliitä tc…-tunnus</string>
+    <string name="home_route_default_region">Oletus</string>
+    <string name="home_route_handshaking">Kättelee…</string>
+    <string name="home_route_starting_tun">Käynnistetään TUN</string>
+    <string name="home_exit_ip">Poistumis-IP</string>
+    <string name="home_device_ip">Laitteen IP</string>
+    <string name="home_checking">Tarkistetaan…</string>
+    <string name="home_audit_failed">Tarkistus epäonnistui</string>
+    <string name="home_pending">Odottaa</string>
+    <string name="home_egress_unavailable_cause">ei käytettävissä (%1$s)</string>
+    <string name="home_ip_not_checked">Ei tarkistettu</string>
+    <string name="home_ip_unavailable">Ei käytettävissä</string>
+
+    <string name="home_details">Tiedot</string>
+    <string name="home_show_details">Näytä yhteyden tiedot</string>
+    <string name="home_policy_dns">DNS %1$s · %2$s</string>
+    <string name="home_policy_dns_forced">Pakotettu</string>
+    <string name="home_policy_dns_profile">Profiili</string>
+    <plurals name="home_policy_apps_bypass">
+        <item quantity="one">%d sovellus ohittaa VPN:n</item>
+        <item quantity="other">%d sovellusta ohittaa VPN:n</item>
+    </plurals>
+    <plurals name="home_policy_countries_blocked">
+        <item quantity="one">%d maa estetty</item>
+        <item quantity="other">%d maata estetty</item>
+    </plurals>
+    <string name="home_policy_tcp_only">Vain TCP</string>
+    <string name="home_policy_ipv4_only">Vain IPv4</string>
+    <string name="home_policy_always_on">Aina päällä</string>
+
+    <string name="home_details_title">Yhteyden tiedot</string>
+    <string name="home_detail_status">Tila</string>
+    <string name="home_detail_transport">Siirtotapa</string>
+    <string name="home_detail_latency">Viive (Disco)</string>
+    <string name="home_detail_downloaded">Ladattu</string>
+    <string name="home_detail_uploaded">Lähetetty</string>
+    <plurals name="home_detail_mtu_bytes">
+        <item quantity="one">%1$s tavu</item>
+        <item quantity="other">%1$s tavua</item>
+    </plurals>
+    <string name="home_detail_tunnel_ipv4">Tunnelin IPv4</string>
+    <string name="home_detail_tunnel_ipv6">Tunnelin IPv6</string>
+    <string name="home_detail_confirmed_exit_ip">Vahvistettu poistumis-IP</string>
+    <string name="home_detail_dns_queries">Salaamattomat DNS-kyselyt</string>
+    <string name="home_detail_policy_rejections">Käytännön hylkäämät</string>
+</resources>

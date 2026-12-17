@@ -1,7 +1,10 @@
 package com.tailcat.vpn.service
 
+import com.tailcat.vpn.R
 import com.tailcat.vpn.core.model.NetworkMetrics
 import com.tailcat.vpn.core.model.TransportType
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.uiText
 
 object EngineHealth {
     /**
@@ -90,13 +93,17 @@ object EngineHealth {
         return TeardownReason.Healthy
     }
 
-    /** Short user-facing cause for a teardown reason (no raw telemetry). */
-    fun shortCause(reason: TeardownReason): String = when (reason) {
-        TeardownReason.Healthy -> "tunnel healthy"
+    /**
+     * Short user-facing cause for a teardown reason (no raw telemetry). The
+     * engine detail and state stay untranslated; ages keep Latin digits.
+     */
+    fun shortCause(reason: TeardownReason): UiText = when (reason) {
+        TeardownReason.Healthy -> uiText(R.string.vpn_cause_healthy)
         is TeardownReason.PumpFailed ->
-            if (reason.detail.isNullOrBlank()) "engine packet pump failed"
-            else "engine packet pump failed: ${reason.detail}"
-        is TeardownReason.HealthStale -> "no fresh engine health for ${reason.ageSec}s (state ${reason.state})"
-        is TeardownReason.GatewayLost -> "gateway not responding for ${reason.ageSec}s"
+            if (reason.detail.isNullOrBlank()) uiText(R.string.vpn_cause_pump_failed)
+            else uiText(R.string.vpn_cause_pump_failed_detail, reason.detail)
+        is TeardownReason.HealthStale ->
+            uiText(R.string.vpn_cause_health_stale, reason.ageSec.toString(), reason.state)
+        is TeardownReason.GatewayLost -> uiText(R.string.vpn_cause_gateway_lost, reason.ageSec.toString())
     }
 }

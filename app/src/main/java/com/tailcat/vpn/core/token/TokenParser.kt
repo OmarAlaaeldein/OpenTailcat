@@ -1,5 +1,10 @@
 package com.tailcat.vpn.core.token
 
+import androidx.annotation.StringRes
+import com.tailcat.vpn.R
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.pluralText
+import com.tailcat.vpn.ui.text.uiText
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.charset.CharacterCodingException
@@ -50,12 +55,15 @@ data class ParsedToken(
     val rawToken: String,
     val classification: TokenClassification,
     val errorCode: TokenErrorCode = TokenErrorCode.ERR_NONE,
+    /** English diagnostic matching the Go parser; for logs and tests, not for display. */
     val errorMessage: String? = null,
     val serverPublicKeyHex: String = "",
     val serverDiscoKeyHex: String? = null,
     val derpRegionId: Int? = null,
     val hasEmbeddedRegion: Boolean = false,
-    val expiresAtUnixSec: Long? = null
+    val expiresAtUnixSec: Long? = null,
+    /** The reason in [errorMessage], for the user. Not part of equality. */
+    val errorText: UiText? = null
 ) {
     val isExpired: Boolean
         get() = expiresAtUnixSec != null && (System.currentTimeMillis() / 1000L >= expiresAtUnixSec)
@@ -81,11 +89,12 @@ data class ParsedToken(
      * Region IDs refer to the DERP map the engine fetches at connect time; the
      * app has no reliable city names for them, so it shows the ID only.
      */
-    val regionDisplayName: String
+    val regionLabel: UiText
         get() = when {
-            hasEmbeddedRegion -> "Embedded DERP map"
-            derpRegionId == null -> "Default DERP"
-            else -> "DERP region $derpRegionId"
+            hasEmbeddedRegion -> uiText(R.string.token_region_embedded)
+            derpRegionId == null -> uiText(R.string.token_region_default)
+            // A technical ID: passed as text so it keeps Latin digits.
+            else -> uiText(R.string.token_region_id, derpRegionId.toString())
         }
 
     override fun equals(other: Any?): Boolean {
@@ -111,7 +120,7 @@ sealed class TokenValidationState {
     data class Valid(val parsed: ParsedToken) : TokenValidationState()
     data class Expired(val parsed: ParsedToken, val expiredDate: String) : TokenValidationState()
     data class LegacyReissueRequired(val parsed: ParsedToken) : TokenValidationState()
-    data class Invalid(val reason: String, val errorCode: TokenErrorCode = TokenErrorCode.ERR_NONE) : TokenValidationState()
+    data class Invalid(val reason: UiText, val errorCode: TokenErrorCode = TokenErrorCode.ERR_NONE) : TokenValidationState()
     object Empty : TokenValidationState()
 }
 
@@ -137,6 +146,8 @@ object TokenParser {
                 if (parsed.isExpired) {
                     TokenValidationState.Expired(
                         parsed = parsed,
+                        // Unreachable: an expired token always has exp. Kept as
+                        // a String by contract (TokenValidationState.Expired).
                         expiredDate = parsed.expirationFormatted ?: "in the past"
                     )
                 } else {
@@ -146,6 +157,7 @@ object TokenParser {
             TokenClassification.EXPIRED -> {
                 TokenValidationState.Expired(
                     parsed = parsed,
+                    // Unreachable for the same reason as above.
                     expiredDate = parsed.expirationFormatted ?: "in the past"
                 )
             }
@@ -154,7 +166,9 @@ object TokenParser {
             }
             TokenClassification.INVALID -> {
                 TokenValidationState.Invalid(
-                    reason = parsed.errorMessage ?: "Invalid token format",
+                    reason = parsed.errorText
+                        ?: parsed.errorMessage?.let { UiText.Raw(it) }
+                        ?: uiText(R.string.token_invalid_format),
                     errorCode = parsed.errorCode
                 )
             }
@@ -171,7 +185,8 @@ object TokenParser {
                 rawToken = input,
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_TOKEN_LENGTH,
-                errorMessage = "token cannot be empty"
+                errorMessage = "token cannot be empty",
+                errorText = uiText(R.string.token_err_empty)
             )
         }
 
@@ -180,7 +195,8 @@ object TokenParser {
                 rawToken = input,
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_TOKEN_LENGTH,
-                errorMessage = "token exceeds maximum length"
+                errorMessage = "token exceeds maximum length",
+                errorText = uiText(R.string.token_err_too_long)
             )
         }
 
@@ -190,7 +206,8 @@ object TokenParser {
                 rawToken = input,
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_WHITESPACE,
-                errorMessage = "token must not contain leading or trailing whitespace"
+                errorMessage = "token must not contain leading or trailing whitespace",
+                errorText = uiText(R.string.token_err_edge_whitespace)
             )
         }
 
@@ -203,7 +220,8 @@ object TokenParser {
                     rawToken = input,
                     classification = TokenClassification.INVALID,
                     errorCode = TokenErrorCode.ERR_WHITESPACE,
-                    errorMessage = "token must not contain interior whitespace; remove line breaks or spaces introduced when pasting"
+                    errorMessage = "token must not contain interior whitespace; remove line breaks or spaces introduced when pasting",
+                    errorText = uiText(R.string.token_err_interior_whitespace)
                 )
             }
         }
@@ -214,7 +232,8 @@ object TokenParser {
                 rawToken = input,
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_INVALID_PREFIX,
-                errorMessage = "token must start with exact lowercase \"tc\" prefix"
+                errorMessage = "token must start with exact lowercase \"tc\" prefix",
+                errorText = uiText(R.string.token_err_prefix)
             )
         }
 
@@ -224,7 +243,8 @@ object TokenParser {
                 rawToken = input,
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_TOKEN_LENGTH,
-                errorMessage = "token payload cannot be empty"
+                errorMessage = "token payload cannot be empty",
+                errorText = uiText(R.string.token_err_empty_payload)
             )
         }
 
@@ -235,7 +255,8 @@ object TokenParser {
                     rawToken = input,
                     classification = TokenClassification.INVALID,
                     errorCode = TokenErrorCode.ERR_BASE64_PADDED,
-                    errorMessage = "Base64URL padding '=' is forbidden; upstream requires unpadded base64.RawURLEncoding"
+                    errorMessage = "Base64URL padding '=' is forbidden; upstream requires unpadded base64.RawURLEncoding",
+                    errorText = uiText(R.string.token_err_base64_padded)
                 )
             }
             val valid = (c in 'A'..'Z') || (c in 'a'..'z') || (c in '0'..'9') || c == '-' || c == '_'
@@ -244,7 +265,8 @@ object TokenParser {
                     rawToken = input,
                     classification = TokenClassification.INVALID,
                     errorCode = TokenErrorCode.ERR_BASE64_CHAR,
-                    errorMessage = "invalid character in Base64URL token payload"
+                    errorMessage = "invalid character in Base64URL token payload",
+                    errorText = uiText(R.string.token_err_base64_char)
                 )
             }
         }
@@ -254,7 +276,8 @@ object TokenParser {
                 rawToken = input,
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_BASE64_DECODE,
-                errorMessage = "invalid unpadded Base64URL length (mod 4 is 1)"
+                errorMessage = "invalid unpadded Base64URL length (mod 4 is 1)",
+                errorText = uiText(R.string.token_err_base64_length)
             )
         }
 
@@ -270,7 +293,8 @@ object TokenParser {
                 rawToken = input,
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_BASE64_DECODE,
-                errorMessage = "invalid Base64URL encoding"
+                errorMessage = "invalid Base64URL encoding",
+                errorText = uiText(R.string.token_err_base64_decode)
             )
         }
 
@@ -279,7 +303,8 @@ object TokenParser {
                 rawToken = input,
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_CBOR_TOO_LARGE,
-                errorMessage = "CBOR payload exceeds maximum size"
+                errorMessage = "CBOR payload exceeds maximum size",
+                errorText = uiText(R.string.token_err_cbor_too_large)
             )
         }
 
@@ -291,14 +316,16 @@ object TokenParser {
                 rawToken = input,
                 classification = TokenClassification.INVALID,
                 errorCode = e.code,
-                errorMessage = e.message
+                errorMessage = e.message,
+                errorText = e.text
             )
         } catch (e: Exception) {
             return ParsedToken(
                 rawToken = input,
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_CBOR_MALFORMED,
-                errorMessage = e.message ?: "CBOR malformed"
+                errorMessage = e.message ?: "CBOR malformed",
+                errorText = e.message?.let { UiText.Raw(it) } ?: uiText(R.string.token_err_cbor_malformed)
             )
         }
 
@@ -319,7 +346,8 @@ object TokenParser {
                     rawToken = input,
                     classification = TokenClassification.INVALID,
                     errorCode = TokenErrorCode.ERR_UNKNOWN_FIELD,
-                    errorMessage = "unknown token field"
+                    errorMessage = "unknown token field",
+                    errorText = uiText(R.string.token_err_unknown_field)
                 )
             }
 
@@ -330,7 +358,8 @@ object TokenParser {
                             rawToken = input,
                             classification = TokenClassification.INVALID,
                             errorCode = TokenErrorCode.ERR_INVALID_NODE_KEY,
-                            errorMessage = "node public key 'p' must be exactly $PUBLIC_KEY_SIZE_BYTES bytes"
+                            errorMessage = "node public key 'p' must be exactly $PUBLIC_KEY_SIZE_BYTES bytes",
+                            errorText = pluralText(R.plurals.token_err_node_key_size, PUBLIC_KEY_SIZE_BYTES)
                         )
                     }
                     if (v.all { it == 0.toByte() }) {
@@ -338,7 +367,8 @@ object TokenParser {
                             rawToken = input,
                             classification = TokenClassification.INVALID,
                             errorCode = TokenErrorCode.ERR_INVALID_NODE_KEY,
-                            errorMessage = "node public key cannot be all zero bytes"
+                            errorMessage = "node public key cannot be all zero bytes",
+                            errorText = uiText(R.string.token_err_node_key_zero)
                         )
                     }
                     pubKeyBytes = v
@@ -349,7 +379,8 @@ object TokenParser {
                             rawToken = input,
                             classification = TokenClassification.INVALID,
                             errorCode = TokenErrorCode.ERR_INVALID_DISCO_KEY,
-                            errorMessage = "disco public key 'k' must be exactly $PUBLIC_KEY_SIZE_BYTES bytes"
+                            errorMessage = "disco public key 'k' must be exactly $PUBLIC_KEY_SIZE_BYTES bytes",
+                            errorText = pluralText(R.plurals.token_err_disco_key_size, PUBLIC_KEY_SIZE_BYTES)
                         )
                     }
                     if (v.all { it == 0.toByte() }) {
@@ -357,7 +388,8 @@ object TokenParser {
                             rawToken = input,
                             classification = TokenClassification.INVALID,
                             errorCode = TokenErrorCode.ERR_INVALID_DISCO_KEY,
-                            errorMessage = "disco public key cannot be all zero bytes"
+                            errorMessage = "disco public key cannot be all zero bytes",
+                            errorText = uiText(R.string.token_err_disco_key_zero)
                         )
                     }
                     discoKeyBytes = v
@@ -368,7 +400,8 @@ object TokenParser {
                             rawToken = input,
                             classification = TokenClassification.INVALID,
                             errorCode = TokenErrorCode.ERR_INVALID_PRESHARED_KEY,
-                            errorMessage = "preshared key 'q' must be exactly $PUBLIC_KEY_SIZE_BYTES bytes"
+                            errorMessage = "preshared key 'q' must be exactly $PUBLIC_KEY_SIZE_BYTES bytes",
+                            errorText = pluralText(R.plurals.token_err_psk_size, PUBLIC_KEY_SIZE_BYTES)
                         )
                     }
                     if (v.all { it == 0.toByte() }) {
@@ -376,7 +409,8 @@ object TokenParser {
                             rawToken = input,
                             classification = TokenClassification.INVALID,
                             errorCode = TokenErrorCode.ERR_INVALID_PRESHARED_KEY,
-                            errorMessage = "preshared key cannot be all zero bytes"
+                            errorMessage = "preshared key cannot be all zero bytes",
+                            errorText = uiText(R.string.token_err_psk_zero)
                         )
                     }
                 }
@@ -388,7 +422,8 @@ object TokenParser {
                             rawToken = input,
                             classification = TokenClassification.INVALID,
                             errorCode = TokenErrorCode.ERR_INVALID_REGION_ID,
-                            errorMessage = "region ID 'i' must be a positive integer"
+                            errorMessage = "region ID 'i' must be a positive integer",
+                            errorText = uiText(R.string.token_err_region_id_type)
                         )
                     }
                     if (num !in 1..65535) {
@@ -396,7 +431,8 @@ object TokenParser {
                             rawToken = input,
                             classification = TokenClassification.INVALID,
                             errorCode = TokenErrorCode.ERR_INVALID_REGION_ID,
-                            errorMessage = "region ID 'i' must be in range 1..65535"
+                            errorMessage = "region ID 'i' must be in range 1..65535",
+                            errorText = uiText(R.string.token_err_region_id_range)
                         )
                     }
                     regionIdNum = num
@@ -416,7 +452,8 @@ object TokenParser {
                                     rawToken = input,
                                     classification = TokenClassification.INVALID,
                                     errorCode = TokenErrorCode.ERR_INVALID_REGION_ID,
-                                    errorMessage = "numeric legacy region 'r' out of range"
+                                    errorMessage = "numeric legacy region 'r' out of range",
+                                    errorText = uiText(R.string.token_err_legacy_region_range)
                                 )
                             }
                             regionIdNum = num
@@ -428,7 +465,8 @@ object TokenParser {
                                     rawToken = input,
                                     classification = TokenClassification.INVALID,
                                     errorCode = TokenErrorCode.ERR_INVALID_STRUCTURED_REGION,
-                                    errorMessage = "embedded region array 'r' cannot be empty"
+                                    errorMessage = "embedded region array 'r' cannot be empty",
+                                    errorText = uiText(R.string.token_err_region_array_empty)
                                 )
                             }
                             try {
@@ -440,7 +478,10 @@ object TokenParser {
                                     rawToken = input,
                                     classification = TokenClassification.INVALID,
                                     errorCode = TokenErrorCode.ERR_INVALID_STRUCTURED_REGION,
-                                    errorMessage = e.message ?: "Invalid structured region"
+                                    errorMessage = e.message ?: "Invalid structured region",
+                                    errorText = (e as? EmbeddedRegionException)?.text
+                                        ?: e.message?.let { UiText.Raw(it) }
+                                        ?: uiText(R.string.token_err_structured_region)
                                 )
                             }
                         }
@@ -449,7 +490,8 @@ object TokenParser {
                                 rawToken = input,
                                 classification = TokenClassification.INVALID,
                                 errorCode = TokenErrorCode.ERR_INVALID_REGION_TYPE,
-                                errorMessage = "region 'r' must be an integer (legacy) or array of DERP regions"
+                                errorMessage = "region 'r' must be an integer (legacy) or array of DERP regions",
+                                errorText = uiText(R.string.token_err_region_type)
                             )
                         }
                     }
@@ -462,7 +504,8 @@ object TokenParser {
                             rawToken = input,
                             classification = TokenClassification.INVALID,
                             errorCode = TokenErrorCode.ERR_INVALID_EXPIRATION,
-                            errorMessage = "expiration timestamp must be an integer"
+                            errorMessage = "expiration timestamp must be an integer",
+                            errorText = uiText(R.string.token_err_exp_type)
                         )
                     }
                     if (num !in 1..MAX_UNIX_TIMESTAMP_SEC) {
@@ -470,7 +513,8 @@ object TokenParser {
                             rawToken = input,
                             classification = TokenClassification.INVALID,
                             errorCode = TokenErrorCode.ERR_INVALID_EXPIRATION,
-                            errorMessage = "expiration timestamp out of range"
+                            errorMessage = "expiration timestamp out of range",
+                            errorText = uiText(R.string.token_err_exp_range)
                         )
                     }
                     expSec = num
@@ -483,7 +527,8 @@ object TokenParser {
                             rawToken = input,
                             classification = TokenClassification.INVALID,
                             errorCode = TokenErrorCode.ERR_INVALID_ISSUED_AT,
-                            errorMessage = "issued-at timestamp must be an integer"
+                            errorMessage = "issued-at timestamp must be an integer",
+                            errorText = uiText(R.string.token_err_iat_type)
                         )
                     }
                     if (num !in 1..MAX_UNIX_TIMESTAMP_SEC) {
@@ -491,7 +536,8 @@ object TokenParser {
                             rawToken = input,
                             classification = TokenClassification.INVALID,
                             errorCode = TokenErrorCode.ERR_INVALID_ISSUED_AT,
-                            errorMessage = "issued-at timestamp out of range"
+                            errorMessage = "issued-at timestamp out of range",
+                            errorText = uiText(R.string.token_err_iat_range)
                         )
                     }
                     iatSec = num
@@ -504,7 +550,8 @@ object TokenParser {
                 rawToken = input,
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_MISSING_NODE_KEY,
-                errorMessage = "missing required node public key 'p'"
+                errorMessage = "missing required node public key 'p'",
+                errorText = uiText(R.string.token_err_missing_node_key)
             )
         }
 
@@ -513,7 +560,8 @@ object TokenParser {
                 rawToken = input,
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_EXP_BEFORE_IAT,
-                errorMessage = "expiration timestamp cannot be earlier than issued-at timestamp"
+                errorMessage = "expiration timestamp cannot be earlier than issued-at timestamp",
+                errorText = uiText(R.string.token_err_exp_before_iat)
             )
         }
 
@@ -523,7 +571,8 @@ object TokenParser {
                 rawToken = input,
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_SYNTHETIC_DISCO_KEY,
-                errorMessage = "synthetic disco key equal to node public key is forbidden"
+                errorMessage = "synthetic disco key equal to node public key is forbidden",
+                errorText = uiText(R.string.token_err_synthetic_disco)
             )
         }
 
@@ -554,7 +603,8 @@ object TokenParser {
         if (candidate.isExpired) {
             return candidate.copy(
                 classification = TokenClassification.EXPIRED,
-                errorMessage = "connection token has expired"
+                errorMessage = "connection token has expired",
+                errorText = uiText(R.string.token_err_expired)
             )
         }
 
@@ -564,12 +614,14 @@ object TokenParser {
                 return candidate.copy(
                     classification = TokenClassification.INVALID,
                     errorCode = TokenErrorCode.ERR_INVALID_REGION_TYPE,
-                    errorMessage = "official tokens with disco key must use 'i' or structured 'r', not numeric 'r'"
+                    errorMessage = "official tokens with disco key must use 'i' or structured 'r', not numeric 'r'",
+                    errorText = uiText(R.string.token_err_numeric_r_with_disco)
                 )
             }
             return candidate.copy(
                 classification = TokenClassification.LEGACY_REISSUE_REQUIRED,
-                errorMessage = "legacy numeric-r token schema lacks separate disco key; reissue required"
+                errorMessage = "legacy numeric-r token schema lacks separate disco key; reissue required",
+                errorText = uiText(R.string.token_err_legacy_reissue)
             )
         }
 
@@ -578,7 +630,8 @@ object TokenParser {
             return candidate.copy(
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_MISSING_DISCO_KEY,
-                errorMessage = "official token missing required disco key 'k'"
+                errorMessage = "official token missing required disco key 'k'",
+                errorText = uiText(R.string.token_err_missing_disco_key)
             )
         }
 
@@ -587,7 +640,8 @@ object TokenParser {
             return candidate.copy(
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_MISSING_REGION,
-                errorMessage = "missing region specification (neither 'i' nor valid 'r' present)"
+                errorMessage = "missing region specification (neither 'i' nor valid 'r' present)",
+                errorText = uiText(R.string.token_err_missing_region)
             )
         }
 
@@ -604,12 +658,24 @@ object TokenParser {
             return candidate.copy(
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_CBOR_MALFORMED,
-                errorMessage = "embedded DERP field has an invalid upstream wire type"
+                errorMessage = "embedded DERP field has an invalid upstream wire type",
+                errorText = uiText(R.string.token_err_derp_wire_type)
             )
         }
 
         return candidate.copy(classification = finalClassification)
     }
+
+    /**
+     * An embedded-region rejection that also carries the user-facing reason.
+     * It stays an IllegalArgumentException so the structured-region catch
+     * classifies it exactly as before.
+     */
+    private class EmbeddedRegionException(message: String, val text: UiText) : IllegalArgumentException(message)
+
+    /** [label] is "hostname", "IPv4" or "IPv6"; only "hostname" is translated. */
+    private fun derpEndpointText(@StringRes id: Int, label: String): UiText =
+        uiText(id, if (label == "hostname") uiText(R.string.token_derp_label_hostname) else UiText.Raw(label))
 
     private val allowedEmbeddedRegionFields = setOf("i", "c", "m", "N")
     private val allowedEmbeddedNodeFields = setOf("n", "i", "h", "t", "4", "6", "s", "d")
@@ -619,13 +685,13 @@ object TokenParser {
         for (ri in regionsList.indices) {
             val item = regionsList[ri]
             if (item !is Map<*, *>) {
-                throw IllegalArgumentException("embedded region entry must be a map")
+                throw EmbeddedRegionException("embedded region entry must be a map", uiText(R.string.token_err_region_entry_not_map))
             }
             for (key in item.keys) {
                 val name = key as? String
-                    ?: throw IllegalArgumentException("embedded region has unknown field")
+                    ?: throw EmbeddedRegionException("embedded region has unknown field", uiText(R.string.token_err_region_unknown_field))
                 if (name !in allowedEmbeddedRegionFields) {
-                    throw IllegalArgumentException("embedded region has unknown field")
+                    throw EmbeddedRegionException("embedded region has unknown field", uiText(R.string.token_err_region_unknown_field))
                 }
             }
             val idVal = item["i"]
@@ -637,10 +703,10 @@ object TokenParser {
             } else when (idVal) {
                 is Long -> idVal
                 is Int -> idVal.toLong()
-                else -> throw IllegalArgumentException("invalid region ID in embedded region")
+                else -> throw EmbeddedRegionException("invalid region ID in embedded region", uiText(R.string.token_err_region_id_invalid_type))
             }
             if (rIdLong !in 1L..65535L) {
-                throw IllegalArgumentException("embedded region has invalid region ID")
+                throw EmbeddedRegionException("embedded region has invalid region ID", uiText(R.string.token_err_region_id_invalid))
             }
             val rId = rIdLong.toInt()
             if (ri == 0) {
@@ -649,25 +715,25 @@ object TokenParser {
             val nodesVal = item["N"]
             if (nodesVal is List<*>) {
                 if (nodesVal.isEmpty()) {
-                    throw IllegalArgumentException("embedded region has empty nodes array")
+                    throw EmbeddedRegionException("embedded region has empty nodes array", uiText(R.string.token_err_region_nodes_empty))
                 }
                 for (nItem in nodesVal) {
                     if (nItem !is Map<*, *>) {
-                        throw IllegalArgumentException("embedded DERP node must be a map")
+                        throw EmbeddedRegionException("embedded DERP node must be a map", uiText(R.string.token_err_node_not_map))
                     }
                     if (nItem.containsKey("x")) {
-                        throw IllegalArgumentException("embedded DERP node InsecureForTests is forbidden")
+                        throw EmbeddedRegionException("embedded DERP node InsecureForTests is forbidden", uiText(R.string.token_err_node_insecure))
                     }
                     for (key in nItem.keys) {
                         val name = key as? String
-                            ?: throw IllegalArgumentException("embedded DERP node has unknown field")
+                            ?: throw EmbeddedRegionException("embedded DERP node has unknown field", uiText(R.string.token_err_node_unknown_field))
                         if (name !in allowedEmbeddedNodeFields) {
-                            throw IllegalArgumentException("embedded DERP node has unknown field")
+                            throw EmbeddedRegionException("embedded DERP node has unknown field", uiText(R.string.token_err_node_unknown_field))
                         }
                     }
                     val host = nItem["h"] as? String
                     if (host.isNullOrEmpty()) {
-                        throw IllegalArgumentException("embedded DERP node missing required HostName 'h'")
+                        throw EmbeddedRegionException("embedded DERP node missing required HostName 'h'", uiText(R.string.token_err_node_missing_host))
                     }
                     rejectUnsafeDerpEndpoint("hostname", host)
                     val ipv4 = nItem["4"] as? String
@@ -726,25 +792,25 @@ object TokenParser {
     private fun rejectUnsafeDerpEndpoint(label: String, value: String) {
         if (value.isEmpty()) return
         if (value.any { it.code > 0x7f }) {
-            throw IllegalArgumentException("embedded DERP $label contains non-ASCII characters")
+            throw EmbeddedRegionException("embedded DERP $label contains non-ASCII characters", derpEndpointText(R.string.token_err_endpoint_non_ascii, label))
         }
         if (value == "none") {
             if (label == "IPv4" || label == "IPv6") return
-            throw IllegalArgumentException("embedded DERP $label cannot be \"none\"")
+            throw EmbeddedRegionException("embedded DERP $label cannot be \"none\"", derpEndpointText(R.string.token_err_endpoint_none, label))
         }
         val lower = asciiLower(value).trimEnd('.')
         if (lower == "localhost" || lower.endsWith(".localhost") || lower == "ip6-localhost" ||
             lower == "metadata.google.internal" || lower == "metadata.internal"
         ) {
-            throw IllegalArgumentException("embedded DERP $label is a loopback name")
+            throw EmbeddedRegionException("embedded DERP $label is a loopback name", derpEndpointText(R.string.token_err_endpoint_loopback_name, label))
         }
         val ip = literalIpBytes(value)
         if (ip == null) {
             if (value.contains(':')) {
-                throw IllegalArgumentException("embedded DERP $label contains ':' without being a valid IP")
+                throw EmbeddedRegionException("embedded DERP $label contains ':' without being a valid IP", derpEndpointText(R.string.token_err_endpoint_colon, label))
             }
             if (hostnameHasEmbeddedIp(value)) {
-                throw IllegalArgumentException("embedded DERP $label embeds an IP address")
+                throw EmbeddedRegionException("embedded DERP $label embeds an IP address", derpEndpointText(R.string.token_err_endpoint_embeds_ip, label))
             }
             return
         }
@@ -761,16 +827,16 @@ object TokenParser {
             val b2 = bytes[2].toInt() and 0xff
             val b3 = bytes[3].toInt() and 0xff
             if (b0 == 127) {
-                throw IllegalArgumentException("embedded DERP $label is a loopback address")
+                throw EmbeddedRegionException("embedded DERP $label is a loopback address", derpEndpointText(R.string.token_err_endpoint_loopback, label))
             }
             if (b0 == 0 && b1 == 0 && b2 == 0 && b3 == 0) {
-                throw IllegalArgumentException("embedded DERP $label is unspecified")
+                throw EmbeddedRegionException("embedded DERP $label is unspecified", derpEndpointText(R.string.token_err_endpoint_unspecified, label))
             }
             if (b0 == 169 && b1 == 254) {
-                throw IllegalArgumentException("embedded DERP $label is a link-local address")
+                throw EmbeddedRegionException("embedded DERP $label is a link-local address", derpEndpointText(R.string.token_err_endpoint_link_local, label))
             }
             if ((b0 and 0xf0) == 0xe0) {
-                throw IllegalArgumentException("embedded DERP $label is a multicast address")
+                throw EmbeddedRegionException("embedded DERP $label is a multicast address", derpEndpointText(R.string.token_err_endpoint_multicast, label))
             }
             return
         }
@@ -778,30 +844,30 @@ object TokenParser {
             val b0 = bytes[0].toInt() and 0xff
             val b1 = bytes[1].toInt() and 0xff
             if ((0 until 15).all { bytes[it] == 0.toByte() } && bytes[15] == 1.toByte()) {
-                throw IllegalArgumentException("embedded DERP $label is a loopback address")
+                throw EmbeddedRegionException("embedded DERP $label is a loopback address", derpEndpointText(R.string.token_err_endpoint_loopback, label))
             }
             if (bytes.all { it == 0.toByte() }) {
-                throw IllegalArgumentException("embedded DERP $label is unspecified")
+                throw EmbeddedRegionException("embedded DERP $label is unspecified", derpEndpointText(R.string.token_err_endpoint_unspecified, label))
             }
             if (b0 == 0xfe && (b1 and 0xc0) == 0x80) {
-                throw IllegalArgumentException("embedded DERP $label is a link-local address")
+                throw EmbeddedRegionException("embedded DERP $label is a link-local address", derpEndpointText(R.string.token_err_endpoint_link_local, label))
             }
             if (b0 == 0xff) {
                 if ((b1 and 0x0f) == 0x02) {
-                    throw IllegalArgumentException("embedded DERP $label is a link-local address")
+                    throw EmbeddedRegionException("embedded DERP $label is a link-local address", derpEndpointText(R.string.token_err_endpoint_link_local, label))
                 }
-                throw IllegalArgumentException("embedded DERP $label is a multicast address")
+                throw EmbeddedRegionException("embedded DERP $label is a multicast address", derpEndpointText(R.string.token_err_endpoint_multicast, label))
             }
             // Deprecated IPv4-compatible IPv6 ::/96
             if ((0 until 12).all { bytes[it] == 0.toByte() }) {
-                throw IllegalArgumentException("embedded DERP $label uses deprecated IPv4-compatible IPv6")
+                throw EmbeddedRegionException("embedded DERP $label uses deprecated IPv4-compatible IPv6", derpEndpointText(R.string.token_err_endpoint_ipv4_compatible, label))
             }
             // RFC 8215 local-use NAT64 64:ff9b:1::/48
             if (b0 == 0x00 && b1 == 0x64 &&
                 bytes[2] == 0xff.toByte() && bytes[3] == 0x9b.toByte() &&
                 bytes[4] == 0x00.toByte() && bytes[5] == 0x01.toByte()
             ) {
-                throw IllegalArgumentException("embedded DERP $label uses local-use NAT64")
+                throw EmbeddedRegionException("embedded DERP $label uses local-use NAT64", derpEndpointText(R.string.token_err_endpoint_local_nat64, label))
             }
             // Well-known NAT64 64:ff9b::/96: validate the embedded IPv4 address
             if (b0 == 0x00 && b1 == 0x64 &&
@@ -943,7 +1009,15 @@ object TokenParser {
     }
 }
 
-class StrictCborException(val code: TokenErrorCode, override val message: String) : Exception(message)
+/**
+ * [message] is the English diagnostic, kept identical to the Go parser's for
+ * logs and tests; [text] is the same reason for the user, resolved in the UI.
+ */
+class StrictCborException(
+    val code: TokenErrorCode,
+    override val message: String,
+    val text: UiText = UiText.Raw(message)
+) : Exception(message)
 
 class StrictCborReader(private val data: ByteArray) {
     private var off = 0
@@ -951,12 +1025,12 @@ class StrictCborReader(private val data: ByteArray) {
     private fun remaining(): Int = data.size - off
 
     private fun readByte(): Int {
-        if (off >= data.size) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "unexpected EOF")
+        if (off >= data.size) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "unexpected EOF", uiText(R.string.token_cbor_eof))
         return data[off++].toInt() and 0xff
     }
 
     private fun readBytes(n: Int): ByteArray {
-        if (n < 0 || remaining() < n) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "unexpected EOF")
+        if (n < 0 || remaining() < n) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "unexpected EOF", uiText(R.string.token_cbor_eof))
         val res = data.copyOfRange(off, off + n)
         off += n
         return res
@@ -977,11 +1051,11 @@ class StrictCborReader(private val data: ByteArray) {
             info == 27 -> {
                 val b = readBytes(8)
                 val v = ByteBuffer.wrap(b).order(ByteOrder.BIG_ENDIAN).long
-                if (v < 0) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "length overflow")
+                if (v < 0) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "length overflow", uiText(R.string.token_cbor_length_overflow))
                 v
             }
-            info == 31 -> throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "indefinite-length CBOR is forbidden")
-            else -> throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "reserved length info: $info")
+            info == 31 -> throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "indefinite-length CBOR is forbidden", uiText(R.string.token_cbor_indefinite))
+            else -> throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "reserved length info: $info", uiText(R.string.token_cbor_reserved_info, info.toString()))
         }
     }
 
@@ -991,15 +1065,15 @@ class StrictCborReader(private val data: ByteArray) {
         val info = first and 0x1f
 
         if (major != 5) {
-            throw StrictCborException(TokenErrorCode.ERR_NOT_MAP, "expected top-level CBOR map (major 5), got $major")
+            throw StrictCborException(TokenErrorCode.ERR_NOT_MAP, "expected top-level CBOR map (major 5), got $major", uiText(R.string.token_cbor_not_map, major.toString()))
         }
         if (info == 31) {
-            throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "indefinite-length map forbidden")
+            throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "indefinite-length map forbidden", uiText(R.string.token_cbor_indefinite_map))
         }
 
         val numPairs = readLength(info)
         if (numPairs > 32) {
-            throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "too many map entries")
+            throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "too many map entries", uiText(R.string.token_cbor_too_many_entries))
         }
 
         val result = mutableMapOf<String, Any?>()
@@ -1010,14 +1084,14 @@ class StrictCborReader(private val data: ByteArray) {
             val kMajor = kHdr shr 5
             val kInfo = kHdr and 0x1f
             if (kMajor != 3) {
-                throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "map key must be text string")
+                throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "map key must be text string", uiText(R.string.token_cbor_key_not_text))
             }
             val kLen = readLength(kInfo)
-            if (kLen > 128) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "map key length exceeds limit")
+            if (kLen > 128) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "map key length exceeds limit", uiText(R.string.token_cbor_key_too_long))
             val kStr = String(readBytes(kLen.toInt()), Charsets.UTF_8)
 
             if (seenExactKeys.contains(kStr)) {
-                throw StrictCborException(TokenErrorCode.ERR_DUPLICATE_KEY, "duplicate map key in token")
+                throw StrictCborException(TokenErrorCode.ERR_DUPLICATE_KEY, "duplicate map key in token", uiText(R.string.token_cbor_duplicate_key))
             }
             seenExactKeys.add(kStr)
 
@@ -1025,7 +1099,7 @@ class StrictCborReader(private val data: ByteArray) {
             // reported before its value is decoded. (A key with invalid UTF-8
             // decodes with U+FFFD and is unknown, as it is in Go.)
             if (!TokenParser.ALLOWED_CANONICAL_FIELDS.contains(kStr)) {
-                throw StrictCborException(TokenErrorCode.ERR_UNKNOWN_FIELD, "unknown or alias token field")
+                throw StrictCborException(TokenErrorCode.ERR_UNKNOWN_FIELD, "unknown or alias token field", uiText(R.string.token_cbor_unknown_field))
             }
 
             val v = readStrictValue(0)
@@ -1033,7 +1107,7 @@ class StrictCborReader(private val data: ByteArray) {
         }
 
         if (remaining() > 0) {
-            throw StrictCborException(TokenErrorCode.ERR_TRAILING_DATA, "trailing ${remaining()} bytes after CBOR map")
+            throw StrictCborException(TokenErrorCode.ERR_TRAILING_DATA, "trailing ${remaining()} bytes after CBOR map", pluralText(R.plurals.token_cbor_trailing, remaining()))
         }
 
         return result
@@ -1043,7 +1117,7 @@ class StrictCborReader(private val data: ByteArray) {
      * RFC 8949 text strings are UTF-8. String(bytes, UTF_8) would silently
      * substitute U+FFFD, so a token Go rejects could be accepted here.
      */
-    private fun decodeUtf8Strict(bytes: ByteArray, what: String): String =
+    private fun decodeUtf8Strict(bytes: ByteArray, what: String, messageText: UiText): String =
         try {
             Charsets.UTF_8.newDecoder()
                 .onMalformedInput(CodingErrorAction.REPORT)
@@ -1051,17 +1125,17 @@ class StrictCborReader(private val data: ByteArray) {
                 .decode(ByteBuffer.wrap(bytes))
                 .toString()
         } catch (e: CharacterCodingException) {
-            throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "$what is not valid UTF-8")
+            throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "$what is not valid UTF-8", messageText)
         }
 
     private fun readStrictValue(depth: Int): Any? {
-        if (depth > 16) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "recursion depth exceeded")
+        if (depth > 16) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "recursion depth exceeded", uiText(R.string.token_cbor_depth))
 
         val hdr = readByte()
         val major = hdr shr 5
         val info = hdr and 0x1f
 
-        if (info == 31) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "indefinite-length items forbidden")
+        if (info == 31) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "indefinite-length items forbidden", uiText(R.string.token_cbor_indefinite_items))
 
         return when (major) {
             0 -> {
@@ -1080,17 +1154,17 @@ class StrictCborReader(private val data: ByteArray) {
             }
             2 -> {
                 val len = readLength(info)
-                if (len > 65536) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "byte string too long")
+                if (len > 65536) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "byte string too long", uiText(R.string.token_cbor_bytes_too_long))
                 readBytes(len.toInt())
             }
             3 -> {
                 val len = readLength(info)
-                if (len > 65536) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "text string too long")
-                decodeUtf8Strict(readBytes(len.toInt()), "CBOR text string")
+                if (len > 65536) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "text string too long", uiText(R.string.token_cbor_text_too_long))
+                decodeUtf8Strict(readBytes(len.toInt()), "CBOR text string", uiText(R.string.token_cbor_invalid_utf8_text))
             }
             4 -> {
                 val numItems = readLength(info)
-                if (numItems > 256) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "array too large")
+                if (numItems > 256) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "array too large", uiText(R.string.token_cbor_array_too_large))
                 val list = ArrayList<Any?>(numItems.toInt())
                 for (i in 0 until numItems) {
                     list.add(readStrictValue(depth + 1))
@@ -1099,21 +1173,21 @@ class StrictCborReader(private val data: ByteArray) {
             }
             5 -> {
                 val numPairs = readLength(info)
-                if (numPairs > 256) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "nested map too large")
+                if (numPairs > 256) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "nested map too large", uiText(R.string.token_cbor_nested_map_too_large))
                 val map = mutableMapOf<String, Any?>()
                 val seen = mutableSetOf<String>()
                 for (i in 0 until numPairs) {
                     val kHdr = readByte()
                     val kMajor = kHdr shr 5
                     val kInfo = kHdr and 0x1f
-                    if (kMajor != 3) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "nested key must be text string")
+                    if (kMajor != 3) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "nested key must be text string", uiText(R.string.token_cbor_nested_key_not_text))
                     val kLen = readLength(kInfo)
-                    if (kLen > 128) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "nested map key exceeds maximum length")
-                    if (kLen > remaining().toLong()) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "nested key exceeds remaining CBOR bytes")
-                    val kStr = decodeUtf8Strict(readBytes(kLen.toInt()), "nested map key")
+                    if (kLen > 128) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "nested map key exceeds maximum length", uiText(R.string.token_cbor_nested_key_too_long))
+                    if (kLen > remaining().toLong()) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "nested key exceeds remaining CBOR bytes", uiText(R.string.token_cbor_nested_key_overrun))
+                    val kStr = decodeUtf8Strict(readBytes(kLen.toInt()), "nested map key", uiText(R.string.token_cbor_invalid_utf8_key))
                     // Go reports nested duplicates as malformed CBOR (only
                     // top-level duplicates have their own code); match it.
-                    if (seen.contains(kStr)) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "duplicate key in nested map")
+                    if (seen.contains(kStr)) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "duplicate key in nested map", uiText(R.string.token_cbor_nested_duplicate))
                     seen.add(kStr)
                     map[kStr] = readStrictValue(depth + 1)
                 }
@@ -1124,11 +1198,11 @@ class StrictCborReader(private val data: ByteArray) {
                     20 -> false
                     21 -> true
                     22 -> null
-                    25, 26, 27 -> throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "floating-point numbers forbidden")
-                    else -> throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "unsupported simple value: $info")
+                    25, 26, 27 -> throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "floating-point numbers forbidden", uiText(R.string.token_cbor_float))
+                    else -> throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "unsupported simple value: $info", uiText(R.string.token_cbor_simple_value, info.toString()))
                 }
             }
-            else -> throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "unsupported major type: $major")
+            else -> throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "unsupported major type: $major", uiText(R.string.token_cbor_major_type, major.toString()))
         }
     }
 }

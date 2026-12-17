@@ -29,6 +29,7 @@ import com.tailcat.vpn.ui.theme.TailcatText
 import com.tailcat.vpn.ui.theme.TextMuted
 import com.tailcat.vpn.ui.theme.TextPrimary
 import com.tailcat.vpn.ui.theme.TextSecondary
+import com.tailcat.vpn.ui.text.ltrContent
 
 @Composable
 internal fun SettingsSectionLabel(title: String, modifier: Modifier = Modifier) {
@@ -56,6 +57,7 @@ internal fun SettingsNavRow(
     subtitleColor: Color = TextMuted,
     value: String? = null,
     valueColor: Color = TextSecondary,
+    /** Monospaced technical value (IP address, MTU), laid out left to right in every locale. */
     monoValue: Boolean = false,
     onClick: () -> Unit
 ) {
@@ -94,7 +96,7 @@ internal fun SettingsNavRow(
                 Text(
                     text = value,
                     style = if (monoValue) {
-                        TailcatText.MonoSmall.copy(color = valueColor)
+                        TailcatText.MonoSmall.ltrContent().copy(color = valueColor)
                     } else {
                         MaterialTheme.typography.bodySmall.copy(color = valueColor)
                     },

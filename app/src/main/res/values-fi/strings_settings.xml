@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="settings_title">Asetukset</string>
+    <string name="settings_section_network">Verkko</string>
+    <string name="settings_section_diagnostics_app">Diagnostiikka ja sovellus</string>
+    <string name="settings_footer_copyright">OpenTailcat %1$s · Copyright © 2026 Omar Alaaeldein</string>
+    <string name="settings_footer_license">Apache License 2.0 · Yhdyskäytävien tunnukset salataan tällä laitteella.</string>
+
+    <string name="settings_split_tunnel_title">Tunnelin ohittavat sovellukset</string>
+    <string name="settings_split_tunnel_subtitle">Valitut sovellukset ohittavat VPN:n ja yhdistävät suoraan</string>
+    <plurals name="settings_split_tunnel_count">
+        <item quantity="one">%d sovellus</item>
+        <item quantity="other">%d sovellusta</item>
+    </plurals>
+    <string name="settings_apps_search">Hae sovelluksia</string>
+    <string name="settings_apps_intro">Valitut sovellukset ohittavat VPN:n ja käyttävät suoraan laitteen verkkoa. Muutokset tulevat voimaan, kun tunneli käynnistetään seuraavan kerran. Tunneli ei ole vuodoton, kun jokin sovellus on ohitettu.</string>
+    <string name="settings_apps_changed_while_active">Ohitusluettelo muuttui tunnelin ollessa aktiivinen. Ota muutos käyttöön katkaisemalla yhteys ja yhdistämällä uudelleen.</string>
+    <string name="settings_changes_next_connection">Muutokset tulevat voimaan seuraavassa yhteydessä.</string>
+    <string name="settings_apps_loading">Ladataan asennettuja sovelluksia…</string>
+    <string name="settings_apps_not_installed">%1$s (ei asennettu)</string>
+    <string name="settings_apps_shared_uid">Jakaa verkkotunnisteensa näiden kanssa: %1$s. Yhden ohittaminen ohittaa ne kaikki.</string>
+    <plurals name="settings_apps_shared_uid_more">
+        <item quantity="one">Jakaa verkkotunnisteensa näiden kanssa: %1$s ja %2$d muu. Yhden ohittaminen ohittaa ne kaikki.</item>
+        <item quantity="other">Jakaa verkkotunnisteensa näiden kanssa: %1$s ja %2$d muuta. Yhden ohittaminen ohittaa ne kaikki.</item>
+    </plurals>
+    <string name="settings_apps_system_uid">Järjestelmäkomponentti (uid %1$s).</string>
+
+    <string name="settings_always_on_title">Aina päällä ja lukitus</string>
+
+    <string name="settings_dns_title">Yhdyskäytävän DNS</string>
+    <string name="settings_dns_policy_forced_short">Pakotettu</string>
+    <string name="settings_dns_policy_profile_short">Profiili</string>
+    <string name="settings_dns_no_gateway">Ei pariliitettyä yhdyskäytävää</string>
+    <string name="settings_dns_pair_first">Pariliitä ensin yhdyskäytäväprofiili Yhdistä-välilehdellä.</string>
+    <string name="settings_dns_applies_to">Koskee profiilia %1$s.</string>
+    <string name="settings_dns_resolver_ip">DNS-palvelimen IP</string>
+    <string name="settings_dns_policy_profile">Profiilin DNS-palvelin</string>
+    <string name="settings_dns_policy_forced">Pakotettu DNS-palvelin</string>
+    <string name="settings_dns_save">Tallenna profiilin DNS</string>
+    <string name="settings_dns_saved_reconnect">DNS tallennettu. Ota uusi DNS-palvelin käyttöön yhdistämällä uudelleen.</string>
+    <string name="settings_dns_saved_for">DNS tallennettu profiilille %1$s.</string>
+    <string name="settings_dns_save_failed">DNS-asetuksia ei voitu tallentaa</string>
+
+    <string name="settings_defaults_title">Uusien profiilien oletukset</string>
+    <string name="settings_defaults_subtitle">MTU ja DNS uusille pariliitetyille yhdyskäytäville</string>
+    <string name="settings_defaults_mtu_value">MTU %1$s</string>
+    <string name="settings_defaults_mtu_hint">%1$s on suositeltu arvo mobiiliverkoille ja sisäkkäisille tunneleille.</string>
+    <string name="settings_defaults_mtu_label">TUN-MTU (%1$s–%2$s)</string>
+    <string name="settings_defaults_mtu_error">Anna arvo väliltä %1$s–%2$s</string>
+    <string name="settings_defaults_dns_label">Oletus-DNS-palvelimen IP</string>
+    <string name="settings_defaults_dns_hint">Käytetään uutta yhdyskäytävää pariliitettäessä (esim. %1$s)</string>
+
+    <string name="settings_diagnostics_title">Yksityiskohtaiset virheraportit</string>
+    <string name="settings_diagnostics_subtitle">Kirjaa IP-osoitteet ja välityspalvelimet paikallisesti seuraavasta yhteydestä alkaen</string>
+
+    <string name="settings_engine_title">Tunnelimoottori</string>
+    <string name="settings_engine_unavailable">Ei käytettävissä</string>
+    <string name="settings_engine_preview">Esiversio</string>
+    <string name="settings_engine_ready">Valmis</string>
+    <string name="settings_engine_test_routing">Testireitityksen kehitysesiversio</string>
+    <string name="settings_engine_leak_warning">Fyysiset vuotojen hyväksyntätestit ovat vielä kesken; tämä esiversio ei ole vahvistettu yksityisyys-VPN.</string>
+    <string name="settings_engine_disabled">Yhteydet pysyvät pois käytöstä, kunnes yhteensopiva natiivimoottori ilmoittaa toimivasta WireGuard- ja Magicsock-datatasosta.</string>
+
+    <string name="settings_licenses_title">Avoimen lähdekoodin lisenssit</string>
+    <string name="settings_licenses_subtitle">Go- ja Android-kolmannen osapuolen ilmoitukset</string>
+    <string name="settings_licenses_loading">Ladataan…</string>
+    <string name="settings_licenses_load_failed">Lisenssi-ilmoituksia ei voitu ladata.</string>
+
+    <string name="country_filter_title">Maasuodatin</string>
+    <string name="country_filter_subtitle">Estää liikenteen offline-RIR-osoitealueille</string>
+    <plurals name="country_blocked_count">
+        <item quantity="one">%d estetty</item>
+        <item quantity="other">%d estetty</item>
+    </plurals>
+    <string name="country_search">Hae maita</string>
+    <string name="country_intro">Sovellusten yhteydet estettyihin maihin hylätään ja epäonnistuvat heti. Suodatin toimii parhaan kyvyn mukaan: osoitealueet kohdistetaan maahan, jossa rekisteri on ne myöntänyt, joten muissa maissa toimivien CDN-verkkojen tai pilvipalveluiden kautta tarjottuja sivustoja ei estetä. Luettelo päivittyy vain sovelluksen julkaisujen mukana. Jos määritetty DNS-palvelin on estetyssä maassa, yhteys ei käynnisty. Muutokset tulevat voimaan, kun tunneli käynnistetään seuraavan kerran.</string>
+    <string name="country_changed_while_active">Maaluettelo muuttui tunnelin ollessa aktiivinen. Ota muutos käyttöön katkaisemalla yhteys ja yhdistämällä uudelleen.</string>
+    <string name="country_selection_unreadable">Tallennettua maavalintaa ei voi lukea. Yhteydet eivät käynnisty eikä valintaa voi muuttaa, ennen kuin se voidaan taas lukea.</string>
+    <string name="country_data_unreadable_reinstall">Maatietoja ei voitu lukea. Palauta ne asentamalla sovellus uudelleen.</string>
+    <string name="country_data_unreadable_preserved">Maatietoja ei voitu lukea. Valinta säilytetään, mutta yhteydet eivät käynnisty, ennen kuin tiedot palautetaan tai valinta tyhjennetään.</string>
+    <string name="country_loading">Ladataan maita…</string>
+    <string name="country_blocking">Estetään: %1$s</string>
+    <string name="country_clear">Tyhjennä</string>
+    <plurals name="country_range_count">
+        <item quantity="one">%1$s osoitealue</item>
+        <item quantity="other">%1$s osoitealuetta</item>
+    </plurals>
+
+    <string name="country_install_no_ranges">Estetylle maalle %1$s ei ole mukana IP-osoitealueita, joten tunneli ei käynnistynyt. Tyhjennä maaluettelo Asetuksissa ja valitse uudelleen.</string>
+    <string name="country_install_data_failed">Estettyjen maiden tietoja ei voitu ladata (%1$s), joten tunneli ei käynnistynyt. Tyhjennä maaluettelo Asetuksissa tai asenna sovellus uudelleen.</string>
+    <string name="country_install_rejected">Estettyjen maiden luettelo hylättiin</string>
+
+    <string name="update_title">Sovelluspäivitykset</string>
+    <string name="update_row_subtitle">GitHub Releases · v%1$s</string>
+    <string name="update_row_check">Tarkista</string>
+    <string name="update_row_checking">Tarkistetaan…</string>
+    <string name="update_row_up_to_date">Ajan tasalla</string>
+    <string name="update_percent">%1$d %%</string>
+    <string name="update_install">Asenna</string>
+    <string name="update_installed_version">Asennettu v%1$s · GitHub Releases</string>
+    <string name="update_check_for_update">Tarkista päivitykset</string>
+    <string name="update_releases">Julkaisut</string>
+    <string name="update_checking_github">Tarkistetaan GitHub-julkaisuja…</string>
+    <string name="update_up_to_date_version">Ajan tasalla (v%1$s).</string>
+    <string name="update_check_again">Tarkista uudelleen</string>
+    <string name="update_available">Päivitys saatavilla: %1$s (asennettu v%2$s)</string>
+    <string name="update_download">Lataa</string>
+    <string name="update_dismiss">Hylkää</string>
+    <string name="update_downloading">Ladataan %1$s… %2$d %%</string>
+    <string name="update_ready">Päivitys ladattu. Asennetaanko %1$s?</string>
+    <string name="update_install_permission_hint">Android pyytää tarvittaessa lupaa asentaa tästä lähteestä.</string>
+    <string name="update_release_notes">Julkaisutiedot</string>
+    <string name="update_no_description">Tällä julkaisulla ei ole kuvausta.</string>
+    <string name="update_downloaded">Päivitys ladattu.</string>
+    <string name="update_allow_install_source">Salli asennukset tästä lähteestä ja valitse sitten uudelleen Asenna.</string>
+
+    <string name="update_error_check_failed">Päivitysten tarkistus epäonnistui.</string>
+    <string name="update_error_no_package_for_abi">Tämän laitteen arkkitehtuurille (%1$s) ei ole saatavilla päivityspakettia.</string>
+    <string name="update_error_download_failed">Lataus epäonnistui.</string>
+    <string name="update_error_file_missing">Ladattu tiedosto puuttuu.</string>
+    <string name="update_error_installer_failed">Asennusohjelmaa ei voitu käynnistää.</string>
+    <string name="update_error_github_rate_limit">GitHubin pyyntöraja täynnä tai pääsy estetty (HTTP %1$s)</string>
+    <string name="update_error_no_release">Julkaistua versiota ei löytynyt</string>
+    <string name="update_error_github_http">GitHub palautti HTTP %1$s</string>
+    <string name="update_error_metadata_too_large">Julkaisun metatietovastaus on liian suuri</string>
+    <string name="update_error_download_too_large">Lataus on suurempi kuin julkaisun tiedosto</string>
+    <string name="update_error_download_ended_early">Lataus päättyi ennenaikaisesti</string>
+    <string name="update_error_sha256_mismatch">APK:n SHA-256 ei täsmää. Asennus estettiin.</string>
+    <string name="update_error_redirected_off_github">Lataus ohjattiin GitHubin ulkopuolelle</string>
+    <string name="update_error_redirect_no_location">Latauksen uudelleenohjaukselta puuttuu kohde</string>
+    <string name="update_error_download_http">Lataus epäonnistui: HTTP %1$s</string>
+    <string name="update_error_too_many_redirects">Liian monta latauksen uudelleenohjausta</string>
+    <string name="update_error_asset_name">Julkaisun tiedostolla on odottamaton nimi.</string>
+    <string name="update_error_asset_size">Julkaisun tiedostolla on odottamaton koko.</string>
+    <string name="update_error_asset_no_digest">Julkaisulla ei ole SHA-256-tiivistettä. Lataus estettiin.</string>
+    <string name="update_error_asset_host">Julkaisun tiedostoa ei ole tallennettu GitHubiin.</string>
+    <string name="update_error_not_apk">Ladattu tiedosto ei ole kelvollinen APK</string>
+    <string name="update_error_different_app">Ladattu APK on eri sovellus</string>
+    <string name="update_error_not_newer">Ladattu APK ei ole uudempi versio</string>
+    <string name="update_error_version_mismatch">Ladatun APK:n versio (%1$s) ei vastaa julkaisua (%2$s)</string>
+    <string name="update_error_signature_unverifiable">APK:n allekirjoitusta ei voitu vahvistaa (%1$s)</string>
+    <string name="update_error_no_archive_signature">Ladatussa APK:ssa ei ole luettavaa allekirjoitusta.</string>
+    <string name="update_error_no_installed_signature">Tämän sovelluksen allekirjoitusvarmennetta ei voitu lukea.</string>
+    <string name="update_error_untrusted_key">APK:ta ei ole allekirjoitettu luotetulla OpenTailcat-julkaisuavaimella.</string>
+    <string name="update_error_key_mismatch">APK:ta ei ole allekirjoitettu tämän sovelluksen avaimella; asennus epäonnistuisi.</string>
+</resources>

@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="vpn_engine_not_installed">VPN-Engine ist in diesem Build nicht installiert</string>
+    <string name="vpn_engine_ready">VPN-Engine bereit</string>
+    <string name="vpn_engine_unavailable">VPN-Engine ist nicht verfügbar</string>
+    <string name="vpn_engine_invalid_capabilities">VPN-Engine hat ungültige Fähigkeiten zurückgegeben</string>
+    <string name="vpn_engine_unknown_capabilities">VPN-Engine meldet unbekannte Fähigkeitsfelder: %1$s</string>
+    <string name="vpn_engine_outdated">API-Version %1$s der VPN-Engine ist veraltet (erfordert v%2$s); Verbindungen bleiben gesperrt</string>
+    <string name="vpn_engine_not_ready">Datenebene der VPN-Engine ist nicht produktionsreif (fehlt: %1$s)</string>
+    <string name="vpn_engine_missing_call">In der VPN-Engine fehlt %1$s</string>
+    <string name="vpn_engine_operation_failed">Vorgang der VPN-Engine fehlgeschlagen</string>
+    <string name="vpn_engine_invalid_telemetry">Tunnel-Engine hat ungültige Telemetriedaten zurückgegeben</string>
+
+    <string name="vpn_start_no_token">Vor dem Verbinden ein Gateway-Token hinzufügen.</string>
+    <string name="vpn_start_offline">Keine validierte Internetverbindung verfügbar.</string>
+    <string name="vpn_start_token_expired">Das ausgewählte Gateway-Token ist abgelaufen.</string>
+    <string name="vpn_start_token_legacy">Dieses Token verwendet ein veraltetes Schema ohne separaten Disco-Schlüssel. Das Gateway muss es neu ausstellen.</string>
+    <string name="vpn_start_token_empty">Das ausgewählte Gateway-Token ist leer.</string>
+    <string name="vpn_permission_required">Die VPN-Berechtigung ist erforderlich, bevor die Verbindung starten kann.</string>
+    <string name="vpn_no_profile_selected">Kein Gateway-Profil ausgewählt.</string>
+    <string name="vpn_android_start_failed">Android konnte den VPN-Dienst nicht starten.</string>
+    <string name="vpn_android_stop_failed">Android konnte den VPN-Dienst nicht beenden.</string>
+
+    <string name="vpn_engine_failed_to_start">Die VPN-Engine konnte nicht gestartet werden.</string>
+    <string name="vpn_engine_not_running">Die VPN-Engine läuft nicht.</string>
+    <string name="vpn_engine_not_live_after_attach">Die VPN-Engine wurde nach dem Anbinden der Schnittstelle nicht aktiv.</string>
+    <string name="vpn_interface_establish_failed">Android konnte die VPN-Schnittstelle nicht einrichten.</string>
+    <string name="vpn_country_filter_unreadable">Der gespeicherte Länderfilter kann nicht gelesen werden, daher wurde der Tunnel nicht gestartet.</string>
+    <string name="vpn_invalid_dns_resolver">Ungültiger DNS-Resolver im Profil: %1$s</string>
+    <string name="vpn_unknown_error">unbekannter Fehler</string>
+    <string name="vpn_start_retrying">%1$s. Neuer Versuch in %2$d s.</string>
+    <string name="vpn_lost_engine">Verbindung zur VPN-Engine verloren</string>
+    <plurals name="vpn_lost_engine_debug">
+        <item quantity="one">Verbindung zur VPN-Engine verloren (%1$d Fehler in Folge; zuletzt: %2$s)</item>
+        <item quantity="other">Verbindung zur VPN-Engine verloren (%1$d Fehler in Folge; zuletzt: %2$s)</item>
+    </plurals>
+    <string name="vpn_no_detail">keine Details</string>
+    <string name="vpn_data_plane_failed">Datenebene des VPN fehlgeschlagen: %1$s</string>
+    <string name="vpn_data_plane_failed_debug">Datenebene des VPN fehlgeschlagen: %1$s %2$s</string>
+
+    <string name="vpn_cause_healthy">Tunnel in Ordnung</string>
+    <string name="vpn_cause_pump_failed">Paketpumpe der Engine fehlgeschlagen</string>
+    <string name="vpn_cause_pump_failed_detail">Paketpumpe der Engine fehlgeschlagen: %1$s</string>
+    <string name="vpn_cause_health_stale">seit %1$s s keine aktuellen Zustandsdaten der Engine (Status %2$s)</string>
+    <string name="vpn_cause_gateway_lost">Gateway antwortet seit %1$s s nicht</string>
+
+    <string name="vpn_notification_connecting">Verbindung mit %1$s wird hergestellt</string>
+    <string name="vpn_notification_connected">Verbunden mit %1$s</string>
+    <string name="vpn_notification_reconnecting">Wird neu verbunden</string>
+    <string name="vpn_notification_degraded">Tunnel eingeschränkt</string>
+    <string name="vpn_notification_disconnected">Getrennt</string>
+    <string name="vpn_notification_open">Öffnen, um die Verbindung zu verwalten</string>
+    <string name="vpn_notification_disconnect">Trennen</string>
+    <string name="vpn_transport_direct">Direkt P2P</string>
+    <string name="vpn_transport_derp">DERP-Relay #%1$s</string>
+    <string name="vpn_transport_establishing">Transport wird aufgebaut…</string>
+    <string name="vpn_transport_with_rtt">%1$s (%2$s ms)</string>
+
+    <string name="vpn_lockdown_status_unsupported">Status: Android 8–9 teilt Apps den Status von „Durchgehend aktives VPN“ nicht mit. Die VPN-Einstellungen von Android prüfen.</string>
+    <string name="vpn_lockdown_status_unknown">Status: nur bekannt, während das VPN verbunden ist.</string>
+    <string name="vpn_lockdown_status_protected">Status: „Durchgehend aktives VPN“ mit „Verbindungen ohne VPN blockieren“ ist für diese App AN.</string>
+    <string name="vpn_lockdown_status_no_lockdown">Status: „Durchgehend aktives VPN“ ist an, aber „Verbindungen ohne VPN blockieren“ ist aus: Apps nutzen das Netzwerk des Geräts, während das VPN neu verbindet.</string>
+    <string name="vpn_lockdown_status_off">Status: „Durchgehend aktives VPN“ ist für diese App aus.</string>
+
+    <string name="speed_title">Netzwerk-Benchmark</string>
+    <string name="speed_copy_report">Diagnosebericht kopieren</string>
+    <string name="speed_report_copied">Bericht in die Zwischenablage kopiert</string>
+    <string name="speed_report_clip_label">OpenTailcat-Diagnosebericht</string>
+    <string name="speed_reset">Zurücksetzen</string>
+    <string name="speed_https_latency">HTTPS-Latenz</string>
+    <string name="speed_https_jitter">HTTPS-Jitter</string>
+    <string name="speed_download">Download</string>
+    <string name="speed_upload">Upload</string>
+    <string name="speed_latency_note">Latenz und Jitter messen eine vollständige HTTPS-Anfrage, keinen Netzwerk-Roundtrip.</string>
+    <string name="speed_start">Geschwindigkeitstest starten</string>
+    <string name="speed_test_again">Erneut testen</string>
+    <string name="speed_retry_test">Test wiederholen</string>
+    <string name="speed_running">Benchmark läuft…</string>
+
+    <string name="speed_banner_gateway">Gateway-Benchmark: Der Datenverkehr wird über das verbundene Gateway gemessen.</string>
+    <string name="speed_banner_device">Geräte-Benchmark: Der Tunnel ist aus, daher wird der eigene Netzwerkpfad des Geräts gemessen.</string>
+    <string name="speed_banner_half_up">Der Tunnel ist nicht verbunden. Dieser Durchlauf nutzt Geräterouten, die bei aktiver VPN-Schnittstelle in diese führen; es ist keine Gateway-Messung.</string>
+
+    <string name="speed_stage_ready">Bereit</string>
+    <string name="speed_stage_latency">Latenz wird gemessen</string>
+    <string name="speed_stage_download">Download</string>
+    <string name="speed_stage_upload">Upload</string>
+    <string name="speed_stage_complete">Abgeschlossen</string>
+    <string name="speed_stage_failed">Fehlgeschlagen</string>
+
+    <string name="speed_error_generic">Beim Geschwindigkeitstest ist ein Fehler aufgetreten</string>
+    <string name="speed_tunnel_latency_failed">Latenzanfrage über den Tunnel fehlgeschlagen</string>
+    <string name="speed_latency_unreachable">Latenz-Endpunkt nicht erreichbar</string>
+    <string name="speed_latency_no_response">Der Latenz-Endpunkt hat nicht geantwortet</string>
+    <string name="speed_tunnel_download_failed">Download über den Tunnel fehlgeschlagen</string>
+    <string name="speed_tunnel_upload_failed">Upload über den Tunnel fehlgeschlagen</string>
+    <string name="speed_download_no_data">Downloadtest hat keine Daten geliefert</string>
+    <string name="speed_upload_no_data">Uploadtest hat keine Daten geliefert</string>
+    <string name="speed_download_http">Download-Endpunkt hat HTTP %1$s zurückgegeben</string>
+    <string name="speed_upload_http">Upload-Endpunkt hat HTTP %1$s zurückgegeben</string>
+    <string name="speed_download_failed">Downloadtest fehlgeschlagen: %1$s</string>
+    <string name="speed_upload_failed">Uploadtest fehlgeschlagen: %1$s</string>
+    <string name="speed_network_error">Netzwerkfehler</string>
+
+    <string name="speed_detail_gateway_download">Gateway-Download über Client.DialTCP</string>
+    <string name="speed_detail_gateway_upload">Gateway-Upload über Client.DialTCP</string>
+    <string name="speed_detail_device_download">Download über Geräteroute</string>
+    <string name="speed_detail_device_upload">Upload über Geräteroute</string>
+
+    <string name="speed_benchmark_incomplete">Der Benchmark konnte nicht abgeschlossen werden</string>
+    <string name="speed_finding_no_telemetry">Keine Live-Telemetrie vom Tunnel. Ein langsamer oder fehlgeschlagener Gateway-Benchmark kann keiner Ursache zugeordnet werden.</string>
+    <string name="speed_finding_health_not_live">Tunnelzustand ist nicht aktiv (state=%1$s). Gateway-Geschwindigkeitstests werden fehlschlagen.</string>
+    <string name="speed_finding_disco_stale">Das Gateway hat auf die letzten Discovery-Pings nicht geantwortet. Die angezeigte RTT und der Pfad sind nicht aktuell.</string>
+    <string name="speed_finding_derp">Weiterleitung über DERP (Region %1$s). Mit höherer Latenz als bei einem direkten Pfad rechnen.</string>
+    <string name="speed_finding_transport_unknown">Transportpfad unbekannt. Direkte und weitergeleitete Pfade können nicht unterschieden werden.</string>
+    <string name="speed_finding_tcp_only">Das Gateway ist in dieser Sitzung nur per TCP erreichbar. UDP außer DNS wird verworfen; DNS nutzt TCP.</string>
+    <string name="speed_finding_high_rtt">Die Tunnel-RTT beträgt %1$s ms. Der Pfad ist langsam oder das Relay weit entfernt.</string>
+    <string name="speed_finding_drops">Verworfene Pakete in der Datenebene: malformed=%1$s, mtu=%2$s, queue=%3$s, policy=%4$s, link=%5$s, udpbuf=%6$s</string>
+    <string name="speed_finding_exit_audit_failed">Prüfung der Exit-Adresse fehlgeschlagen: %1$s</string>
+    <string name="speed_finding_ipv6_off">IPv6-Ausgang des Gateways ist aus. IPv6-Ziele weichen auf getunneltes IPv4 aus.</string>
+    <string name="speed_finding_not_connected">Der Tunnel war nicht verbunden. Dieser Durchlauf nutzte Geräterouten, die bei aktiver VPN-Schnittstelle in diese führen; es ist keine Gateway-Messung</string>
+    <string name="speed_finding_retest">Auf dem physischen Pfad erneut testen (vorher trennen), um Gateway- und Gerätenetzwerk zu vergleichen.</string>
+</resources>

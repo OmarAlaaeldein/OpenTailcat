@@ -1,5 +1,8 @@
 package com.tailcat.vpn.core.qr
 
+import com.tailcat.vpn.R
+import com.tailcat.vpn.ui.text.UiTextException
+import com.tailcat.vpn.ui.text.uiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -24,8 +27,11 @@ class QrImageImporterTest {
     @Test
     fun theTotalPixelCountIsCappedNotOnlyEachSide() {
         QrImageImporter.checkSourceSize(8192, 6144)
-        assertThrows(IllegalArgumentException::class.java) { QrImageImporter.checkSourceSize(16384, 16384) }
-        assertThrows(IllegalArgumentException::class.java) { QrImageImporter.checkSourceSize(16385, 10) }
-        assertThrows(IllegalArgumentException::class.java) { QrImageImporter.checkSourceSize(0, 10) }
+        val tooManyPixels = assertThrows(UiTextException::class.java) { QrImageImporter.checkSourceSize(16384, 16384) }
+        assertEquals(uiText(R.string.qr_too_many_pixels), tooManyPixels.text)
+        val tooWide = assertThrows(UiTextException::class.java) { QrImageImporter.checkSourceSize(16385, 10) }
+        assertEquals(uiText(R.string.qr_unsupported_image), tooWide.text)
+        val empty = assertThrows(UiTextException::class.java) { QrImageImporter.checkSourceSize(0, 10) }
+        assertEquals(uiText(R.string.qr_unsupported_image), empty.text)
     }
 }

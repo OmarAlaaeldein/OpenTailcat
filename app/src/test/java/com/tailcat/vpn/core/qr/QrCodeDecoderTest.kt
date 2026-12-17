@@ -2,6 +2,10 @@ package com.tailcat.vpn.core.qr
 
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
+import com.tailcat.vpn.R
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.UiTextException
+import com.tailcat.vpn.ui.text.uiText
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -33,13 +37,17 @@ class QrCodeDecoderTest {
             pixels[(y + 16) * 576 + x + 16] = left[y * 256 + x]
             pixels[(y + 16) * 576 + x + 304] = right[y * 256 + x]
         }
-        val error = assertThrows(IllegalArgumentException::class.java) { QrCodeDecoder.decode(pixels, 576, 288) }
-        assertTrue(error.message.orEmpty().contains("exactly one"))
+        val error = assertThrows(UiTextException::class.java) { QrCodeDecoder.decode(pixels, 576, 288) }
+        assertEquals(uiText(R.string.qr_exactly_one), error.text)
+        // The error never carries decoded contents.
+        assertFalse(error.text is UiText.Raw)
         assertFalse(error.message.orEmpty().contains("synthetic"))
     }
 
     @Test fun blankAndInvalidImagesAreRejected() {
-        assertThrows(IllegalArgumentException::class.java) { QrCodeDecoder.decode(IntArray(256 * 256) { -1 }, 256, 256) }
-        assertThrows(IllegalArgumentException::class.java) { QrCodeDecoder.decode(IntArray(1), Int.MAX_VALUE, Int.MAX_VALUE) }
+        val blank = assertThrows(UiTextException::class.java) { QrCodeDecoder.decode(IntArray(256 * 256) { -1 }, 256, 256) }
+        assertEquals(uiText(R.string.qr_not_found), blank.text)
+        val invalid = assertThrows(UiTextException::class.java) { QrCodeDecoder.decode(IntArray(1), Int.MAX_VALUE, Int.MAX_VALUE) }
+        assertEquals(uiText(R.string.qr_invalid_dimensions), invalid.text)
     }
 }

@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Validation messages: connection tokens, DNS resolver addresses, QR image
+    import and saved gateway profiles.
+
+    Many token messages describe a malformed token in technical terms. Keep
+    the quoted field letters ('p', 'k', 'q', 'i', 'r', 'h'), "tc", "none",
+    Base64URL, base64.RawURLEncoding, CBOR, UTF-8, HostName, InsecureForTests,
+    NAT64 and every IP address or prefix (such as 10.0.0.0/8 or 2001:db8::/32)
+    exactly as written.
+-->
+<resources>
+
+    <!-- ==================== Connection token (TokenParser) ==================== -->
+
+    <!-- Shown when a token is rejected and no more specific reason is known. -->
+    <string name="token_invalid_format">Invalid token format</string>
+
+    <!-- DERP region shown in the token preview. -->
+    <!-- The token carries its own map of DERP relay servers. -->
+    <string name="token_region_embedded">Embedded DERP map</string>
+    <!-- The token names no DERP relay region, so the default one is used. -->
+    <string name="token_region_default">Default DERP</string>
+    <!-- %1$s is a numeric DERP region ID, for example 1 or 302. -->
+    <string name="token_region_id">DERP region %1$s</string>
+
+    <!-- Token string checks. -->
+    <string name="token_err_empty">token cannot be empty</string>
+    <string name="token_err_too_long">token exceeds maximum length</string>
+    <string name="token_err_edge_whitespace">token must not contain leading or trailing whitespace</string>
+    <string name="token_err_interior_whitespace">token must not contain interior whitespace; remove line breaks or spaces introduced when pasting</string>
+    <!-- "tc" is the literal prefix every token starts with; keep it as is. -->
+    <string name="token_err_prefix">token must start with exact lowercase \"tc\" prefix</string>
+    <!-- The payload is the part of the token after "tc". -->
+    <string name="token_err_empty_payload">token payload cannot be empty</string>
+    <string name="token_err_base64_padded">Base64URL padding \'=\' is forbidden; upstream requires unpadded base64.RawURLEncoding</string>
+    <string name="token_err_base64_char">invalid character in Base64URL token payload</string>
+    <!-- "mod 4 is 1": the payload length divided by 4 leaves a remainder of 1. -->
+    <string name="token_err_base64_length">invalid unpadded Base64URL length (mod 4 is 1)</string>
+    <string name="token_err_base64_decode">invalid Base64URL encoding</string>
+    <string name="token_err_cbor_too_large">CBOR payload exceeds maximum size</string>
+    <string name="token_err_cbor_malformed">CBOR malformed</string>
+
+    <!-- Token field checks. -->
+    <string name="token_err_unknown_field">unknown token field</string>
+    <plurals name="token_err_node_key_size">
+        <item quantity="one">node public key \'p\' must be exactly %1$d bytes</item>
+        <item quantity="other">node public key \'p\' must be exactly %1$d bytes</item>
+    </plurals>
+    <string name="token_err_node_key_zero">node public key cannot be all zero bytes</string>
+    <!-- "disco key": the key Tailcat uses for its peer discovery protocol. -->
+    <plurals name="token_err_disco_key_size">
+        <item quantity="one">disco public key \'k\' must be exactly %1$d bytes</item>
+        <item quantity="other">disco public key \'k\' must be exactly %1$d bytes</item>
+    </plurals>
+    <string name="token_err_disco_key_zero">disco public key cannot be all zero bytes</string>
+    <plurals name="token_err_psk_size">
+        <item quantity="one">preshared key \'q\' must be exactly %1$d bytes</item>
+        <item quantity="other">preshared key \'q\' must be exactly %1$d bytes</item>
+    </plurals>
+    <string name="token_err_psk_zero">preshared key cannot be all zero bytes</string>
+    <string name="token_err_region_id_type">region ID \'i\' must be a positive integer</string>
+    <string name="token_err_region_id_range">region ID \'i\' must be in range 1..65535</string>
+    <string name="token_err_legacy_region_range">numeric legacy region \'r\' out of range</string>
+    <string name="token_err_region_array_empty">embedded region array \'r\' cannot be empty</string>
+    <string name="token_err_structured_region">Invalid structured region</string>
+    <string name="token_err_region_type">region \'r\' must be an integer (legacy) or array of DERP regions</string>
+    <string name="token_err_exp_type">expiration timestamp must be an integer</string>
+    <string name="token_err_exp_range">expiration timestamp out of range</string>
+    <string name="token_err_iat_type">issued-at timestamp must be an integer</string>
+    <string name="token_err_iat_range">issued-at timestamp out of range</string>
+    <string name="token_err_missing_node_key">missing required node public key \'p\'</string>
+    <string name="token_err_exp_before_iat">expiration timestamp cannot be earlier than issued-at timestamp</string>
+    <!-- "synthetic": a disco key made by copying the node key. -->
+    <string name="token_err_synthetic_disco">synthetic disco key equal to node public key is forbidden</string>
+    <string name="token_err_expired">connection token has expired</string>
+    <string name="token_err_numeric_r_with_disco">official tokens with disco key must use \'i\' or structured \'r\', not numeric \'r\'</string>
+    <!-- "reissue": the gateway must create a new token. -->
+    <string name="token_err_legacy_reissue">legacy numeric-r token schema lacks separate disco key; reissue required</string>
+    <string name="token_err_missing_disco_key">official token missing required disco key \'k\'</string>
+    <string name="token_err_missing_region">missing region specification (neither \'i\' nor valid \'r\' present)</string>
+    <!-- "wire type": the encoded data type of a field. -->
+    <string name="token_err_derp_wire_type">embedded DERP field has an invalid upstream wire type</string>
+
+    <!-- Embedded DERP map checks. -->
+    <string name="token_err_region_entry_not_map">embedded region entry must be a map</string>
+    <string name="token_err_region_unknown_field">embedded region has unknown field</string>
+    <string name="token_err_region_id_invalid_type">invalid region ID in embedded region</string>
+    <string name="token_err_region_id_invalid">embedded region has invalid region ID</string>
+    <!-- A "node" is one DERP relay server in the embedded map. -->
+    <string name="token_err_region_nodes_empty">embedded region has empty nodes array</string>
+    <string name="token_err_node_not_map">embedded DERP node must be a map</string>
+    <!-- InsecureForTests is a field name; keep it as is. -->
+    <string name="token_err_node_insecure">embedded DERP node InsecureForTests is forbidden</string>
+    <string name="token_err_node_unknown_field">embedded DERP node has unknown field</string>
+    <!-- HostName 'h' is a field name; keep it as is. -->
+    <string name="token_err_node_missing_host">embedded DERP node missing required HostName \'h\'</string>
+
+    <!-- Which address of a DERP relay server a message below is about. The
+         other two cases are the untranslated words IPv4 and IPv6. -->
+    <string name="token_derp_label_hostname">hostname</string>
+    <!-- In the messages below, %1$s is the address kind: "hostname" (translated
+         above), IPv4 or IPv6. -->
+    <string name="token_err_endpoint_non_ascii">embedded DERP %1$s contains non-ASCII characters</string>
+    <!-- "none" is a literal value; keep it as is. -->
+    <string name="token_err_endpoint_none">embedded DERP %1$s cannot be \"none\"</string>
+    <string name="token_err_endpoint_loopback_name">embedded DERP %1$s is a loopback name</string>
+    <string name="token_err_endpoint_colon">embedded DERP %1$s contains \':\' without being a valid IP</string>
+    <string name="token_err_endpoint_embeds_ip">embedded DERP %1$s embeds an IP address</string>
+    <string name="token_err_endpoint_loopback">embedded DERP %1$s is a loopback address</string>
+    <string name="token_err_endpoint_unspecified">embedded DERP %1$s is unspecified</string>
+    <string name="token_err_endpoint_link_local">embedded DERP %1$s is a link-local address</string>
+    <string name="token_err_endpoint_multicast">embedded DERP %1$s is a multicast address</string>
+    <string name="token_err_endpoint_ipv4_compatible">embedded DERP %1$s uses deprecated IPv4-compatible IPv6</string>
+    <string name="token_err_endpoint_local_nat64">embedded DERP %1$s uses local-use NAT64</string>
+
+    <!-- Low-level CBOR decoding of the token payload. "map", "key", "array",
+         "byte string", "text string" and "simple value" are CBOR data terms. -->
+    <!-- EOF: end of data. -->
+    <string name="token_cbor_eof">unexpected EOF</string>
+    <string name="token_cbor_length_overflow">length overflow</string>
+    <string name="token_cbor_indefinite">indefinite-length CBOR is forbidden</string>
+    <!-- %1$s is a small technical number from the token data. -->
+    <string name="token_cbor_reserved_info">reserved length info: %1$s</string>
+    <!-- %1$s is a CBOR major type number from 0 to 7. -->
+    <string name="token_cbor_not_map">expected top-level CBOR map (major 5), got %1$s</string>
+    <string name="token_cbor_indefinite_map">indefinite-length map forbidden</string>
+    <string name="token_cbor_too_many_entries">too many map entries</string>
+    <string name="token_cbor_key_not_text">map key must be text string</string>
+    <string name="token_cbor_key_too_long">map key length exceeds limit</string>
+    <string name="token_cbor_duplicate_key">duplicate map key in token</string>
+    <!-- "alias": a second spelling of a known field name. -->
+    <string name="token_cbor_unknown_field">unknown or alias token field</string>
+    <plurals name="token_cbor_trailing">
+        <item quantity="one">trailing %1$d bytes after CBOR map</item>
+        <item quantity="other">trailing %1$d bytes after CBOR map</item>
+    </plurals>
+    <string name="token_cbor_invalid_utf8_text">CBOR text string is not valid UTF-8</string>
+    <string name="token_cbor_invalid_utf8_key">nested map key is not valid UTF-8</string>
+    <string name="token_cbor_depth">recursion depth exceeded</string>
+    <string name="token_cbor_indefinite_items">indefinite-length items forbidden</string>
+    <string name="token_cbor_bytes_too_long">byte string too long</string>
+    <string name="token_cbor_text_too_long">text string too long</string>
+    <string name="token_cbor_array_too_large">array too large</string>
+    <string name="token_cbor_nested_map_too_large">nested map too large</string>
+    <string name="token_cbor_nested_key_not_text">nested key must be text string</string>
+    <string name="token_cbor_nested_key_too_long">nested map key exceeds maximum length</string>
+    <string name="token_cbor_nested_key_overrun">nested key exceeds remaining CBOR bytes</string>
+    <string name="token_cbor_nested_duplicate">duplicate key in nested map</string>
+    <string name="token_cbor_float">floating-point numbers forbidden</string>
+    <!-- %1$s is a technical number from the token data. -->
+    <string name="token_cbor_simple_value">unsupported simple value: %1$s</string>
+    <!-- %1$s is a CBOR major type number from 0 to 7. -->
+    <string name="token_cbor_major_type">unsupported major type: %1$s</string>
+
+    <!-- ==================== DNS server address (DnsValidator) ==================== -->
+
+    <string name="dns_err_empty">DNS server IP cannot be empty</string>
+    <!-- "zones": IPv6 zone suffixes such as %eth0. "CIDR prefixes": suffixes such as /24. -->
+    <string name="dns_err_plain_ip">Enter a plain numeric IP without brackets, ports, paths, zones, or CIDR prefixes</string>
+    <string name="dns_err_no_port">Enter a plain numeric IP without ports, paths, zones, or CIDR prefixes</string>
+    <string name="dns_err_domain">Domain names cannot be used as DNS server IPs</string>
+    <string name="dns_err_format">Invalid IP address format</string>
+    <!-- An octet is one of the four numbers in an IPv4 address. -->
+    <string name="dns_err_ipv4_octet_count">IPv4 address must contain exactly 4 octets</string>
+    <!-- %1$s is the part of the address the user typed. -->
+    <string name="dns_err_ipv4_octet_invalid">Invalid octet in IPv4 address: \'%1$s\'</string>
+    <!-- %1$s is the part of the address the user typed. -->
+    <string name="dns_err_ipv4_octet_non_numeric">Non-numeric octet: \'%1$s\'</string>
+    <string name="dns_err_ipv4_leading_zero">Leading zeroes are not permitted in IPv4 octets</string>
+    <!-- %1$s is the number the user typed, for example 256. -->
+    <string name="dns_err_ipv4_octet_range">Octet out of range (0-255): %1$s</string>
+    <string name="dns_err_this_network">0.0.0.0/8 cannot be used as a DNS server</string>
+    <!-- "tunnel DNS server": the DNS server used inside the VPN tunnel. -->
+    <string name="dns_err_loopback">Loopback address cannot be used as a tunnel DNS server</string>
+    <string name="dns_err_multicast">Multicast address cannot be used as a DNS server</string>
+    <string name="dns_err_reserved">Reserved IPv4 address cannot be used as a DNS server</string>
+    <!-- %1$s is a private address range: 10.0.0.0/8, 172.16.0.0/12 or 192.168.0.0/16. -->
+    <string name="dns_err_private">Private %1$s address cannot be used as a tunnel DNS server (gateway rejects private destinations)</string>
+    <string name="dns_err_cgnat">Carrier-grade NAT 100.64.0.0/10 address cannot be used as a tunnel DNS server</string>
+    <string name="dns_err_link_local">Link-local 169.254.0.0/16 address cannot be used as a DNS server</string>
+    <string name="dns_err_special_purpose">Special-purpose IPv4 address cannot be used as a DNS server</string>
+    <!-- "Documentation address": an address reserved for use in examples. -->
+    <string name="dns_err_documentation_ipv4">Documentation IPv4 address cannot be used as a DNS server</string>
+    <string name="dns_err_ipv6_format">Invalid IPv6 address format</string>
+    <!-- "::" is the unspecified IPv6 address; keep it as is. -->
+    <string name="dns_err_ipv6_unspecified">:: cannot be used as a DNS server</string>
+    <string name="dns_err_ipv6_loopback">IPv6 loopback (::1) cannot be used as a tunnel DNS server</string>
+    <string name="dns_err_ipv6_multicast">IPv6 multicast address cannot be used as a DNS server</string>
+    <string name="dns_err_ipv6_link_local">IPv6 link-local address cannot be used as a DNS server</string>
+    <string name="dns_err_ipv6_unique_local">IPv6 unique-local address cannot be used as a DNS server</string>
+    <string name="dns_err_ipv6_site_local">IPv6 site-local address cannot be used as a DNS server</string>
+    <string name="dns_err_ipv4_compatible">IPv4-compatible IPv6 address cannot be used as a DNS server</string>
+    <string name="dns_err_discard_only">Discard-only 100::/64 address cannot be used as a DNS server</string>
+    <!-- %1$s is a documentation IPv6 prefix: 2001:db8::/32 or 3fff::/20. -->
+    <string name="dns_err_documentation_ipv6">Documentation %1$s address cannot be used as a DNS server</string>
+    <!-- 6to4 and Teredo are names of IPv6 transition technologies; keep them as is. -->
+    <string name="dns_err_6to4">6to4 2002::/16 address cannot be used as a DNS server</string>
+    <string name="dns_err_teredo">Teredo 2001::/32 address cannot be used as a DNS server</string>
+    <string name="dns_err_local_nat64">Local-use NAT64 64:ff9b:1::/48 address cannot be used as a DNS server</string>
+    <!-- %1$s is the IPv6 address of the DNS server. Keep 1.1.1.1 as is. -->
+    <string name="dns_gateway_no_ipv6">DNS server %1$s is IPv6, but this gateway has no IPv6 internet. Use an IPv4 DNS server such as 1.1.1.1.</string>
+
+    <!-- ==================== QR image import ==================== -->
+
+    <string name="qr_invalid_dimensions">Invalid QR image dimensions</string>
+    <string name="qr_not_found">No QR code found in the image.</string>
+    <string name="qr_exactly_one">The image must contain exactly one QR code.</string>
+    <string name="qr_not_from_picker">The image must come from the image picker.</string>
+    <string name="qr_cannot_open">Could not open the QR image.</string>
+    <string name="qr_unsupported_image">This file is not a supported image.</string>
+    <string name="qr_too_many_pixels">The image has too many pixels. Use a smaller image or a screenshot of the QR code.</string>
+    <string name="qr_too_large_for_device">The image is too large to read on this device.</string>
+    <!-- MB: megabytes. -->
+    <string name="qr_file_too_large">QR image is too large (maximum 16 MB).</string>
+    <!-- "decode": turn the file into a picture. -->
+    <string name="qr_cannot_decode">Could not decode the QR image.</string>
+    <string name="qr_cannot_resize">QR image could not be resized safely.</string>
+
+    <!-- ==================== Saved gateway profiles (ProfileRepository) ==================== -->
+
+    <string name="profile_unreadable">Saved gateways cannot be decrypted right now, so they were left unchanged. Restart the app; if this persists, clear its storage in Android settings and pair again.</string>
+    <!-- %1$s is the reason the DNS server address was rejected, one of the DNS messages above. -->
+    <string name="profile_invalid_dns">Invalid DNS resolver: %1$s</string>
+    <!-- %1$s is the date and time the token expired. -->
+    <string name="profile_token_expired_on">This gateway token expired on %1$s</string>
+    <!-- "disco key": the key Tailcat uses for its peer discovery protocol. "reissue": the gateway must create a new token. -->
+    <string name="profile_token_legacy">Legacy token schema lacks separate disco key; reissue required</string>
+    <string name="profile_token_empty">Connection token cannot be empty</string>
+    <string name="profile_save_failed">Could not save gateway profile securely</string>
+    <!-- "selected": made the active gateway. -->
+    <string name="profile_select_failed">The gateway was saved but could not be selected</string>
+    <string name="profile_not_found">Profile not found</string>
+    <string name="profile_dns_save_failed">Could not save DNS settings securely</string>
+</resources>

@@ -1,7 +1,9 @@
 package com.tailcat.vpn.core.metrics
 
+import com.tailcat.vpn.R
 import com.tailcat.vpn.core.model.NetworkMetrics
 import com.tailcat.vpn.core.model.TransportType
+import com.tailcat.vpn.ui.text.uiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -87,12 +89,28 @@ class TrafficFormatTest {
             rxRateKbps = 8_000, // 1,000,000 B/s
         )
         val text = TrafficFormat.connectedNotificationContent(metrics)
-        assertTrue(text.contains("DERP Relay #302"))
-        assertTrue(text.contains("(18ms)"))
-        assertTrue("expected live download rate, got: $text", text.contains("⬇ 8.0 Mb/s"))
-        assertTrue("expected live upload rate, got: $text", text.contains("⬆ 120 kb/s"))
-        assertFalse("must not show bare WG zero totals as speed", text.contains("⬇ 0 B"))
-        assertFalse(text.contains("⬆ 0 B"))
+        // "DERP Relay #302 (18ms) | ⬇ 8.0 Mb/s  ⬆ 120 kb/s" in English.
+        assertEquals(
+            uiText(
+                R.string.vpn_notification_traffic,
+                uiText(R.string.vpn_transport_with_rtt, uiText(R.string.vpn_transport_derp, "302"), "18"),
+                "8.0 Mb/s",
+                "120 kb/s"
+            ),
+            text
+        )
+        assertFalse("must not show bare WG zero totals as speed", text.toString().contains("0 B"))
+    }
+
+    @Test
+    fun connectedNotificationWithoutTransportSaysItIsEstablishing() {
+        val text = TrafficFormat.connectedNotificationContent(
+            NetworkMetrics(transportType = TransportType.UNKNOWN, rttLatencyMs = 25, rxRateKbps = 8_000)
+        )
+        assertEquals(
+            uiText(R.string.vpn_notification_traffic, uiText(R.string.vpn_transport_establishing), "8.0 Mb/s", "0 kb/s"),
+            text
+        )
     }
 
     @Test
@@ -103,6 +121,10 @@ class TrafficFormatTest {
             rxRateKbps = 0,
         )
         val text = TrafficFormat.connectedNotificationContent(metrics)
-        assertEquals("Direct P2P | ⬇ 0 kb/s  ⬆ 0 kb/s", text)
+        // "Direct P2P | ⬇ 0 kb/s  ⬆ 0 kb/s" in English (no RTT suffix without a measurement).
+        assertEquals(
+            uiText(R.string.vpn_notification_traffic, uiText(R.string.vpn_transport_direct), "0 kb/s", "0 kb/s"),
+            text
+        )
     }
 }

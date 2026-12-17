@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_service_desc">Připojení OpenTailcat VPN</string>
+    <string name="vpn_channel_name">Stav VPN</string>
+    <string name="vpn_channel_desc">Stav připojení a statistiky přenosu dat</string>
+    <string name="share_channel_name">Sdílení připojení</string>
+    <string name="share_channel_desc">Zobrazuje se, když tento telefon sdílí své připojení</string>
+    <string name="share_alert_channel_name">Žádosti o sdílení</string>
+    <string name="share_alert_channel_desc">Upozornění, když zařízení žádá o připojení</string>
+    <string name="common_cancel">Zrušit</string>
+    <string name="common_close">Zavřít</string>
+    <string name="common_delete">Smazat</string>
+    <string name="common_retry">Zkusit znovu</string>
+    <string name="common_back">Zpět</string>
+    <string name="common_off">Vypnuto</string>
+    <string name="common_unknown">Neznámé</string>
+    <string name="common_request_failed">Požadavek se nezdařil.</string>
+    <plurals name="common_devices">
+        <item quantity="one">%d zařízení</item>
+        <item quantity="few">%d zařízení</item>
+        <item quantity="many">%d zařízení</item>
+        <item quantity="other">%d zařízení</item>
+    </plurals>
+</resources>

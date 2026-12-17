@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="token_invalid_format">Virheellinen tunnuksen muoto</string>
+
+    <string name="token_region_embedded">Upotettu DERP-kartta</string>
+    <string name="token_region_default">Oletus-DERP</string>
+    <string name="token_region_id">DERP-alue %1$s</string>
+
+    <string name="token_err_empty">tunnus ei voi olla tyhjä</string>
+    <string name="token_err_too_long">tunnus ylittää enimmäispituuden</string>
+    <string name="token_err_edge_whitespace">tunnuksen alussa tai lopussa ei saa olla välilyöntejä</string>
+    <string name="token_err_interior_whitespace">tunnuksen sisällä ei saa olla välilyöntejä; poista liitettäessä tulleet rivinvaihdot tai välilyönnit</string>
+    <string name="token_err_prefix">tunnuksen on alettava täsmälleen pienillä kirjaimilla kirjoitetulla etuliitteellä \"tc\"</string>
+    <string name="token_err_empty_payload">tunnuksen sisältö ei voi olla tyhjä</string>
+    <string name="token_err_base64_padded">Base64URL-täyte \'=\' on kielletty; upstream edellyttää täytteetöntä base64.RawURLEncodingia</string>
+    <string name="token_err_base64_char">virheellinen merkki tunnuksen Base64URL-sisällössä</string>
+    <string name="token_err_base64_length">virheellinen täytteettömän Base64URL:n pituus (mod 4 on 1)</string>
+    <string name="token_err_base64_decode">virheellinen Base64URL-koodaus</string>
+    <string name="token_err_cbor_too_large">CBOR-sisältö ylittää enimmäiskoon</string>
+    <string name="token_err_cbor_malformed">virheellisesti muodostettu CBOR</string>
+
+    <string name="token_err_unknown_field">tuntematon tunnuksen kenttä</string>
+    <plurals name="token_err_node_key_size">
+        <item quantity="one">solmun julkisen avaimen \'p\' on oltava täsmälleen %1$d tavu</item>
+        <item quantity="other">solmun julkisen avaimen \'p\' on oltava täsmälleen %1$d tavua</item>
+    </plurals>
+    <string name="token_err_node_key_zero">solmun julkinen avain ei voi koostua pelkistä nollatavuista</string>
+    <plurals name="token_err_disco_key_size">
+        <item quantity="one">julkisen disco-avaimen \'k\' on oltava täsmälleen %1$d tavu</item>
+        <item quantity="other">julkisen disco-avaimen \'k\' on oltava täsmälleen %1$d tavua</item>
+    </plurals>
+    <string name="token_err_disco_key_zero">julkinen disco-avain ei voi koostua pelkistä nollatavuista</string>
+    <plurals name="token_err_psk_size">
+        <item quantity="one">esijaetun avaimen \'q\' on oltava täsmälleen %1$d tavu</item>
+        <item quantity="other">esijaetun avaimen \'q\' on oltava täsmälleen %1$d tavua</item>
+    </plurals>
+    <string name="token_err_psk_zero">esijaettu avain ei voi koostua pelkistä nollatavuista</string>
+    <string name="token_err_region_id_type">alueen tunnisteen \'i\' on oltava positiivinen kokonaisluku</string>
+    <string name="token_err_region_id_range">alueen tunnisteen \'i\' on oltava välillä 1..65535</string>
+    <string name="token_err_legacy_region_range">vanhan muodon numeerinen alue \'r\' on sallitun välin ulkopuolella</string>
+    <string name="token_err_region_array_empty">upotettu aluetaulukko \'r\' ei voi olla tyhjä</string>
+    <string name="token_err_structured_region">Virheellinen rakenteinen alue</string>
+    <string name="token_err_region_type">alueen \'r\' on oltava kokonaisluku (vanha muoto) tai DERP-alueiden taulukko</string>
+    <string name="token_err_exp_type">vanhenemisaikaleiman on oltava kokonaisluku</string>
+    <string name="token_err_exp_range">vanhenemisaikaleima on sallitun välin ulkopuolella</string>
+    <string name="token_err_iat_type">myöntämisaikaleiman on oltava kokonaisluku</string>
+    <string name="token_err_iat_range">myöntämisaikaleima on sallitun välin ulkopuolella</string>
+    <string name="token_err_missing_node_key">pakollinen solmun julkinen avain \'p\' puuttuu</string>
+    <string name="token_err_exp_before_iat">vanhenemisaikaleima ei voi olla aiempi kuin myöntämisaikaleima</string>
+    <string name="token_err_synthetic_disco">solmun julkisen avaimen kanssa identtinen synteettinen disco-avain on kielletty</string>
+    <string name="token_err_expired">yhteystunnus on vanhentunut</string>
+    <string name="token_err_numeric_r_with_disco">disco-avaimella varustettujen virallisten tunnusten on käytettävä kenttää \'i\' tai rakenteista \'r\':ää, ei numeerista \'r\':ää</string>
+    <string name="token_err_legacy_reissue">vanhasta numeerisen r:n tunnusmuodosta puuttuu erillinen disco-avain; uusi tunnus on myönnettävä</string>
+    <string name="token_err_missing_disco_key">virallisesta tunnuksesta puuttuu pakollinen disco-avain \'k\'</string>
+    <string name="token_err_missing_region">aluemääritys puuttuu (ei \'i\':tä eikä kelvollista \'r\':ää)</string>
+    <string name="token_err_derp_wire_type">upotetun DERP-kentän upstream-koodaustyyppi on virheellinen</string>
+
+    <string name="token_err_region_entry_not_map">upotetun alueen merkinnän on oltava kartta</string>
+    <string name="token_err_region_unknown_field">upotetussa alueessa on tuntematon kenttä</string>
+    <string name="token_err_region_id_invalid_type">virheellinen alueen tunniste upotetussa alueessa</string>
+    <string name="token_err_region_id_invalid">upotetun alueen tunniste on virheellinen</string>
+    <string name="token_err_region_nodes_empty">upotetun alueen solmutaulukko on tyhjä</string>
+    <string name="token_err_node_not_map">upotetun DERP-solmun on oltava kartta</string>
+    <string name="token_err_node_insecure">InsecureForTests on kielletty upotetussa DERP-solmussa</string>
+    <string name="token_err_node_unknown_field">upotetussa DERP-solmussa on tuntematon kenttä</string>
+    <string name="token_err_node_missing_host">upotetusta DERP-solmusta puuttuu pakollinen HostName \'h\'</string>
+
+    <string name="token_derp_label_hostname">isäntänimi</string>
+    <string name="token_err_endpoint_non_ascii">upotetun DERPin %1$s sisältää muita kuin ASCII-merkkejä</string>
+    <string name="token_err_endpoint_none">upotetun DERPin %1$s ei voi olla \"none\"</string>
+    <string name="token_err_endpoint_loopback_name">upotetun DERPin %1$s on loopback-nimi</string>
+    <string name="token_err_endpoint_colon">upotetun DERPin %1$s sisältää merkin \':\', vaikka se ei ole kelvollinen IP</string>
+    <string name="token_err_endpoint_embeds_ip">upotetun DERPin %1$s sisältää IP-osoitteen</string>
+    <string name="token_err_endpoint_loopback">upotetun DERPin %1$s on loopback-osoite</string>
+    <string name="token_err_endpoint_unspecified">upotetun DERPin %1$s on määrittämätön</string>
+    <string name="token_err_endpoint_link_local">upotetun DERPin %1$s on link-local-osoite</string>
+    <string name="token_err_endpoint_multicast">upotetun DERPin %1$s on multicast-osoite</string>
+    <string name="token_err_endpoint_ipv4_compatible">upotetun DERPin %1$s käyttää vanhentunutta IPv4-yhteensopivaa IPv6:ta</string>
+    <string name="token_err_endpoint_local_nat64">upotetun DERPin %1$s käyttää paikalliseen käyttöön tarkoitettua NAT64:ää</string>
+
+    <string name="token_cbor_eof">odottamaton EOF</string>
+    <string name="token_cbor_length_overflow">pituuden ylivuoto</string>
+    <string name="token_cbor_indefinite">määrittämättömän pituinen CBOR on kielletty</string>
+    <string name="token_cbor_reserved_info">varattu pituustieto: %1$s</string>
+    <string name="token_cbor_not_map">odotettiin ylätason CBOR-karttaa (major 5), saatiin %1$s</string>
+    <string name="token_cbor_indefinite_map">määrittämättömän pituinen kartta on kielletty</string>
+    <string name="token_cbor_too_many_entries">liian monta kartan merkintää</string>
+    <string name="token_cbor_key_not_text">kartan avaimen on oltava text string</string>
+    <string name="token_cbor_key_too_long">kartan avaimen pituus ylittää rajan</string>
+    <string name="token_cbor_duplicate_key">tunnuksessa on kaksinkertainen kartan avain</string>
+    <string name="token_cbor_unknown_field">tuntematon tai alias-muotoinen tunnuksen kenttä</string>
+    <plurals name="token_cbor_trailing">
+        <item quantity="one">%1$d ylimääräinen tavu CBOR-kartan jälkeen</item>
+        <item quantity="other">%1$d ylimääräistä tavua CBOR-kartan jälkeen</item>
+    </plurals>
+    <string name="token_cbor_invalid_utf8_text">CBOR-text string ei ole kelvollista UTF-8:aa</string>
+    <string name="token_cbor_invalid_utf8_key">sisäkkäisen kartan avain ei ole kelvollista UTF-8:aa</string>
+    <string name="token_cbor_depth">rekursiosyvyys ylitetty</string>
+    <string name="token_cbor_indefinite_items">määrittämättömän pituiset kohteet on kielletty</string>
+    <string name="token_cbor_bytes_too_long">byte string on liian pitkä</string>
+    <string name="token_cbor_text_too_long">text string on liian pitkä</string>
+    <string name="token_cbor_array_too_large">taulukko on liian suuri</string>
+    <string name="token_cbor_nested_map_too_large">sisäkkäinen kartta on liian suuri</string>
+    <string name="token_cbor_nested_key_not_text">sisäkkäisen avaimen on oltava text string</string>
+    <string name="token_cbor_nested_key_too_long">sisäkkäisen kartan avain ylittää enimmäispituuden</string>
+    <string name="token_cbor_nested_key_overrun">sisäkkäinen avain ylittää jäljellä olevat CBOR-tavut</string>
+    <string name="token_cbor_nested_duplicate">sisäkkäisessä kartassa on kaksinkertainen avain</string>
+    <string name="token_cbor_float">liukuluvut on kielletty</string>
+    <string name="token_cbor_simple_value">ei-tuettu simple value: %1$s</string>
+    <string name="token_cbor_major_type">ei-tuettu major type: %1$s</string>
+
+    <string name="dns_err_empty">DNS-palvelimen IP ei voi olla tyhjä</string>
+    <string name="dns_err_plain_ip">Anna pelkkä numeerinen IP ilman hakasulkeita, portteja, polkuja, vyöhykkeitä tai CIDR-etuliitteitä</string>
+    <string name="dns_err_no_port">Anna pelkkä numeerinen IP ilman portteja, polkuja, vyöhykkeitä tai CIDR-etuliitteitä</string>
+    <string name="dns_err_domain">Verkkotunnuksia ei voi käyttää DNS-palvelimen IP-osoitteena</string>
+    <string name="dns_err_format">Virheellinen IP-osoitteen muoto</string>
+    <string name="dns_err_ipv4_octet_count">IPv4-osoitteessa on oltava täsmälleen 4 oktettia</string>
+    <string name="dns_err_ipv4_octet_invalid">Virheellinen oktetti IPv4-osoitteessa: \'%1$s\'</string>
+    <string name="dns_err_ipv4_octet_non_numeric">Ei-numeerinen oktetti: \'%1$s\'</string>
+    <string name="dns_err_ipv4_leading_zero">IPv4-okteteissa ei sallita etunollia</string>
+    <string name="dns_err_ipv4_octet_range">Oktetti sallitun välin ulkopuolella (0-255): %1$s</string>
+    <string name="dns_err_this_network">Osoitetta 0.0.0.0/8 ei voi käyttää DNS-palvelimena</string>
+    <string name="dns_err_loopback">Loopback-osoitetta ei voi käyttää tunnelin DNS-palvelimena</string>
+    <string name="dns_err_multicast">Multicast-osoitetta ei voi käyttää DNS-palvelimena</string>
+    <string name="dns_err_reserved">Varattua IPv4-osoitetta ei voi käyttää DNS-palvelimena</string>
+    <string name="dns_err_private">Yksityistä %1$s-osoitetta ei voi käyttää tunnelin DNS-palvelimena (yhdyskäytävä hylkää yksityiset kohteet)</string>
+    <string name="dns_err_cgnat">Operaattoritason NAT-osoitetta 100.64.0.0/10 ei voi käyttää tunnelin DNS-palvelimena</string>
+    <string name="dns_err_link_local">Link-local-osoitetta 169.254.0.0/16 ei voi käyttää DNS-palvelimena</string>
+    <string name="dns_err_special_purpose">Erikoiskäyttöön varattua IPv4-osoitetta ei voi käyttää DNS-palvelimena</string>
+    <string name="dns_err_documentation_ipv4">Dokumentaatioon varattua IPv4-osoitetta ei voi käyttää DNS-palvelimena</string>
+    <string name="dns_err_ipv6_format">Virheellinen IPv6-osoitteen muoto</string>
+    <string name="dns_err_ipv6_unspecified">Osoitetta :: ei voi käyttää DNS-palvelimena</string>
+    <string name="dns_err_ipv6_loopback">IPv6-loopback-osoitetta (::1) ei voi käyttää tunnelin DNS-palvelimena</string>
+    <string name="dns_err_ipv6_multicast">IPv6-multicast-osoitetta ei voi käyttää DNS-palvelimena</string>
+    <string name="dns_err_ipv6_link_local">IPv6-link-local-osoitetta ei voi käyttää DNS-palvelimena</string>
+    <string name="dns_err_ipv6_unique_local">IPv6-unique-local-osoitetta ei voi käyttää DNS-palvelimena</string>
+    <string name="dns_err_ipv6_site_local">IPv6-site-local-osoitetta ei voi käyttää DNS-palvelimena</string>
+    <string name="dns_err_ipv4_compatible">IPv4-yhteensopivaa IPv6-osoitetta ei voi käyttää DNS-palvelimena</string>
+    <string name="dns_err_discard_only">Hylkäyskäyttöön varattua osoitetta 100::/64 ei voi käyttää DNS-palvelimena</string>
+    <string name="dns_err_documentation_ipv6">Dokumentaatioon varattua %1$s-osoitetta ei voi käyttää DNS-palvelimena</string>
+    <string name="dns_err_6to4">6to4-osoitetta 2002::/16 ei voi käyttää DNS-palvelimena</string>
+    <string name="dns_err_teredo">Teredo-osoitetta 2001::/32 ei voi käyttää DNS-palvelimena</string>
+    <string name="dns_err_local_nat64">Paikallisen NAT64-osoitealueen 64:ff9b:1::/48 osoitetta ei voi käyttää DNS-palvelimena</string>
+    <string name="dns_gateway_no_ipv6">DNS-palvelin %1$s on IPv6-osoite, mutta tällä yhdyskäytävällä ei ole IPv6-internetyhteyttä. Käytä IPv4-DNS-palvelinta, kuten 1.1.1.1.</string>
+
+    <string name="qr_invalid_dimensions">Virheelliset QR-kuvan mitat</string>
+    <string name="qr_not_found">Kuvasta ei löytynyt QR-koodia.</string>
+    <string name="qr_exactly_one">Kuvassa on oltava täsmälleen yksi QR-koodi.</string>
+    <string name="qr_not_from_picker">Kuvan on oltava kuvanvalitsimesta.</string>
+    <string name="qr_cannot_open">QR-kuvaa ei voitu avata.</string>
+    <string name="qr_unsupported_image">Tämä tiedosto ei ole tuettu kuva.</string>
+    <string name="qr_too_many_pixels">Kuvassa on liikaa pikseleitä. Käytä pienempää kuvaa tai kuvakaappausta QR-koodista.</string>
+    <string name="qr_too_large_for_device">Kuva on liian suuri luettavaksi tällä laitteella.</string>
+    <string name="qr_file_too_large">QR-kuva on liian suuri (enintään 16 MB).</string>
+    <string name="qr_cannot_decode">QR-kuvaa ei voitu purkaa.</string>
+    <string name="qr_cannot_resize">QR-kuvan kokoa ei voitu muuttaa turvallisesti.</string>
+
+    <string name="profile_unreadable">Tallennettujen yhdyskäytävien salausta ei voi nyt purkaa, joten niitä ei muutettu. Käynnistä sovellus uudelleen; jos ongelma jatkuu, tyhjennä sovelluksen tallennustila Androidin asetuksista ja pariliitä uudelleen.</string>
+    <string name="profile_invalid_dns">Virheellinen DNS-palvelin: %1$s</string>
+    <string name="profile_token_expired_on">Tämä yhdyskäytävän tunnus vanheni %1$s</string>
+    <string name="profile_token_legacy">Vanhasta tunnusmuodosta puuttuu erillinen disco-avain; uusi tunnus on myönnettävä</string>
+    <string name="profile_token_empty">Yhteystunnus ei voi olla tyhjä</string>
+    <string name="profile_save_failed">Yhdyskäytäväprofiilia ei voitu tallentaa turvallisesti</string>
+    <string name="profile_select_failed">Yhdyskäytävä tallennettiin, mutta sitä ei voitu valita</string>
+    <string name="profile_not_found">Profiilia ei löytynyt</string>
+    <string name="profile_dns_save_failed">DNS-asetuksia ei voitu tallentaa turvallisesti</string>
+</resources>

@@ -1,9 +1,12 @@
 package com.tailcat.vpn.core.speedtest
 
+import com.tailcat.vpn.R
 import com.tailcat.vpn.core.model.DropCounters
 import com.tailcat.vpn.core.model.NetworkMetrics
 import com.tailcat.vpn.core.model.TunnelState
 import com.tailcat.vpn.core.model.TransportType
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.uiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -47,13 +50,69 @@ class SpeedTroubleshooterTest {
             tunnelState = TunnelState.CONNECTED,
             metrics = liveMetrics(),
             stage = SpeedTestStage.FAILED,
-            errorMessage = "Download test failed: timeout",
+            errorMessage = UiText.Raw("Download test failed: timeout"),
             viaGateway = true,
             nowUnixSec = 1_000L,
-            stageDetail = "gateway download via Client.DialTCP"
+            stageDetail = uiText(R.string.speed_detail_gateway_download)
         )
-        assertTrue(findings.any { it.severity == FindingSeverity.ERROR })
-        assertTrue(findings.any { it.message.contains("gateway download") })
+        assertTrue(findings.contains(
+            TroubleshootFinding(FindingSeverity.ERROR, UiText.Raw("Download test failed: timeout"))
+        ))
+        assertTrue(findings.contains(
+            TroubleshootFinding(FindingSeverity.INFO, uiText(R.string.speed_detail_gateway_download))
+        ))
+    }
+
+    @Test
+    fun failedStageWithoutMessageSaysTheBenchmarkCouldNotComplete() {
+        for (error in listOf(null, UiText.Raw("  "))) {
+            val findings = SpeedTroubleshooter.diagnose(
+                tunnelState = TunnelState.DISCONNECTED,
+                metrics = null,
+                stage = SpeedTestStage.FAILED,
+                errorMessage = error,
+                viaGateway = false,
+                nowUnixSec = 1_000L
+            )
+            assertEquals(
+                listOf(TroubleshootFinding(FindingSeverity.ERROR, uiText(R.string.speed_benchmark_incomplete))),
+                findings
+            )
+        }
+    }
+
+    @Test
+    fun failureTextIsSanitizedInsideResourceArguments() {
+        val findings = SpeedTroubleshooter.diagnose(
+            tunnelState = TunnelState.DISCONNECTED,
+            metrics = null,
+            stage = SpeedTestStage.FAILED,
+            errorMessage = uiText(
+                R.string.speed_download_failed,
+                UiText.Raw("connect to 203.0.113.9 via 10.0.2.15 failed")
+            ),
+            viaGateway = false,
+            nowUnixSec = 1_000L
+        )
+        assertEquals(
+            TroubleshootFinding(
+                FindingSeverity.ERROR,
+                uiText(R.string.speed_download_failed, UiText.Raw("connect to [ip-redacted] via 10.0.2.15 failed"))
+            ),
+            findings.first()
+        )
+    }
+
+    @Test
+    fun sanitizeTextRedactsRawTextAndStringArgumentsOnly() {
+        assertEquals(
+            UiText.Raw("dial [ip-redacted] failed"),
+            SpeedTroubleshooter.sanitizeText(UiText.Raw("dial 198.51.100.7 failed"))
+        )
+        assertEquals(
+            uiText(R.string.speed_download_http, "[ip-redacted]", 503),
+            SpeedTroubleshooter.sanitizeText(uiText(R.string.speed_download_http, "198.51.100.7", 503))
+        )
     }
 
     @Test
@@ -63,13 +122,13 @@ class SpeedTroubleshooterTest {
             tunnelState = TunnelState.CONNECTED,
             metrics = metrics,
             stage = SpeedTestStage.FAILED,
-            errorMessage = "Tunnel ping failed",
+            errorMessage = UiText.Raw("Tunnel ping failed"),
             viaGateway = true,
             nowUnixSec = 1_000L
         )
-        assertTrue(findings.any {
-            it.severity == FindingSeverity.ERROR && it.message.contains("health is not live")
-        })
+        assertTrue(findings.contains(
+            TroubleshootFinding(FindingSeverity.ERROR, uiText(R.string.speed_finding_health_not_live, "FAILED"))
+        ))
     }
 
     @Test
@@ -108,7 +167,7 @@ class SpeedTroubleshooterTest {
             viaGateway = false,
             nowUnixSec = 1_000L
         )
-        assertTrue(findings.any { it.message.contains("not a gateway measurement") })
+        assertTrue(findings.any { it.message == uiText(R.string.speed_finding_not_connected) })
     }
 
     @Test
@@ -121,7 +180,10 @@ class SpeedTroubleshooterTest {
             viaGateway = true,
             nowUnixSec = 1_000L
         )
-        assertTrue(findings.any { it.message.contains("link=7") && it.message.contains("udpbuf=2") })
+        // Arguments: malformed, mtu, queue, policy, link, udpbuf.
+        assertTrue(findings.any {
+            it.message == uiText(R.string.speed_finding_drops, "0", "0", "0", "0", "7", "2")
+        })
     }
 
     @Test
@@ -141,13 +203,15 @@ class SpeedTroubleshooterTest {
             viaGateway = true,
             nowUnixSec = 1_000L
         )
-        assertTrue(findings.any { it.message.contains("did not answer recent discovery pings") })
-        assertTrue(findings.any { it.message.contains("DERP") })
-        assertTrue(findings.any { it.message.contains("TCP-only") })
-        assertTrue(findings.any { it.message.contains("250") || it.message.contains("300") })
-        assertTrue(findings.any { it.message.contains("queue=3") })
-        assertTrue(findings.any { it.message.contains("198.51.100.7").not() })
-        assertTrue(findings.any { it.message.contains("[ip-redacted]") })
+        val messages = findings.map { it.message }
+        assertTrue(messages.contains(uiText(R.string.speed_finding_disco_stale)))
+        assertTrue(messages.contains(uiText(R.string.speed_finding_derp, "?")))
+        assertTrue(messages.contains(uiText(R.string.speed_finding_tcp_only)))
+        assertTrue(messages.contains(uiText(R.string.speed_finding_high_rtt, "300")))
+        assertTrue(messages.contains(uiText(R.string.speed_finding_drops, "0", "0", "3", "1", "0", "0")))
+        // The exit-audit error keeps its words but not the public address.
+        assertTrue(messages.contains(uiText(R.string.speed_finding_exit_audit_failed, "probe [ip-redacted] refused")))
+        assertFalse(messages.any { it.toString().contains("198.51.100.7") })
     }
 
     @Test

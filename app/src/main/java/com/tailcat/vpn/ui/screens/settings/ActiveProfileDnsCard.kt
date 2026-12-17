@@ -11,6 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -27,16 +28,23 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.tailcat.vpn.R
 import com.tailcat.vpn.TailcatApplication
 import com.tailcat.vpn.core.dns.DnsValidationResult
 import com.tailcat.vpn.core.dns.DnsValidator
 import com.tailcat.vpn.core.model.DnsPolicy
 import com.tailcat.vpn.core.model.TunnelState
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.asString
+import com.tailcat.vpn.ui.text.ltrContent
+import com.tailcat.vpn.ui.text.toUiText
+import com.tailcat.vpn.ui.text.uiText
 import com.tailcat.vpn.ui.theme.AccentMint
 import com.tailcat.vpn.ui.theme.BorderSubtle
 import com.tailcat.vpn.ui.theme.RedDegraded
@@ -60,17 +68,17 @@ internal fun ActiveProfileDnsCard(app: TailcatApplication) {
     var activePolicy by remember(activeProfile?.id) {
         mutableStateOf(activeProfile?.dnsPolicy ?: DnsPolicy.PROFILE_RESOLVER)
     }
-    var activeDnsMessage by remember { mutableStateOf<String?>(null) }
+    var activeDnsMessage by remember { mutableStateOf<UiText?>(null) }
     var activeDnsIsError by remember { mutableStateOf(false) }
 
     val policySummary = when (activeProfile?.dnsPolicy) {
-        DnsPolicy.FORCED_RESOLVER -> "Forced"
-        DnsPolicy.PROFILE_RESOLVER -> "Profile"
-        null -> "No gateway paired"
+        DnsPolicy.FORCED_RESOLVER -> stringResource(R.string.settings_dns_policy_forced_short)
+        DnsPolicy.PROFILE_RESOLVER -> stringResource(R.string.settings_dns_policy_profile_short)
+        null -> stringResource(R.string.settings_dns_no_gateway)
     }
 
     SettingsNavRow(
-        title = "Gateway DNS",
+        title = stringResource(R.string.settings_dns_title),
         subtitle = if (activeProfile != null) "${activeProfile!!.name} · $policySummary" else policySummary,
         value = activeProfile?.customDns,
         monoValue = true,
@@ -97,20 +105,20 @@ internal fun ActiveProfileDnsCard(app: TailcatApplication) {
                     .padding(bottom = 28.dp)
             ) {
                 Text(
-                    text = "Gateway DNS",
+                    text = stringResource(R.string.settings_dns_title),
                     style = MaterialTheme.typography.titleMedium,
                     color = TextPrimary
                 )
                 Spacer(Modifier.height(4.dp))
                 if (activeProfile == null) {
                     Text(
-                        text = "Pair a gateway profile on the Connect tab first.",
+                        text = stringResource(R.string.settings_dns_pair_first),
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
                 } else {
                     Text(
-                        text = "Applies to ${activeProfile!!.name}.",
+                        text = stringResource(R.string.settings_dns_applies_to, activeProfile!!.name),
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
@@ -125,20 +133,21 @@ internal fun ActiveProfileDnsCard(app: TailcatApplication) {
                             activeDnsMessage = null
                             activeDnsIsError = false
                         },
-                        label = { Text("Resolver IP") },
+                        label = { Text(stringResource(R.string.settings_dns_resolver_ip)) },
                         supportingText = {
                             if (activeDnsValidation is DnsValidationResult.Invalid) {
-                                Text(activeDnsValidation.reason, color = RedDegraded, fontSize = 11.sp)
+                                Text(activeDnsValidation.reason.asString(), color = RedDegraded, fontSize = 11.sp)
                             }
                         },
+                        textStyle = LocalTextStyle.current.ltrContent(),
                         isError = activeDnsValidation is DnsValidationResult.Invalid,
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(Modifier.height(6.dp))
                     listOf(
-                        DnsPolicy.PROFILE_RESOLVER to "Profile resolver",
-                        DnsPolicy.FORCED_RESOLVER to "Forced resolver"
+                        DnsPolicy.PROFILE_RESOLVER to stringResource(R.string.settings_dns_policy_profile),
+                        DnsPolicy.FORCED_RESOLVER to stringResource(R.string.settings_dns_policy_forced)
                     ).forEach { (policy, label) ->
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -184,21 +193,21 @@ internal fun ActiveProfileDnsCard(app: TailcatApplication) {
                                 onSuccess = {
                                     val reconnect = app.tunnelController.tunnelState.value != TunnelState.DISCONNECTED
                                     if (reconnect) {
-                                        "DNS saved. Reconnect to apply the new resolver."
+                                        uiText(R.string.settings_dns_saved_reconnect)
                                     } else {
-                                        "DNS saved for ${activeProfile!!.name}."
+                                        uiText(R.string.settings_dns_saved_for, activeProfile!!.name)
                                     }
                                 },
-                                onFailure = { it.message ?: "Could not save DNS settings" }
+                                onFailure = { it.toUiText(R.string.settings_dns_save_failed) }
                             )
                         }
                     ) {
-                        Text("Save profile DNS", maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
+                        Text(stringResource(R.string.settings_dns_save), maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
                     }
                     activeDnsMessage?.let { msg ->
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            text = msg,
+                            text = msg.asString(),
                             style = MaterialTheme.typography.bodySmall,
                             color = if (activeDnsIsError) RedDegraded else AccentMint
                         )

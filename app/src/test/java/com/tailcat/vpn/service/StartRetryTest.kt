@@ -1,6 +1,10 @@
 package com.tailcat.vpn.service
 
+import com.tailcat.vpn.R
 import com.tailcat.vpn.core.NetworkType
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.UiTextException
+import com.tailcat.vpn.ui.text.uiText
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -89,5 +93,42 @@ class StartRetryTest {
         assertFalse(StartRetry.isPermanentEngineError("gateway handshake timed out"))
         assertFalse(StartRetry.isPermanentEngineError("VPN engine did not become live after attach"))
         assertFalse(StartRetry.isPermanentEngineError("dial tcp: network is unreachable"))
+    }
+
+    @Test
+    fun appFailuresShowTheirOwnTextAndEngineErrorsStayRaw() {
+        val dns = uiText(R.string.vpn_invalid_dns_resolver, UiText.Raw("bad"))
+        assertEquals(
+            dns,
+            PermanentStartFailure("Invalid DNS resolver in the profile", dns)
+                .userFacingText(R.string.vpn_engine_failed_to_start)
+        )
+        assertEquals(
+            UiText.Raw("consent revoked"),
+            PermanentStartFailure("consent revoked").userFacingText(R.string.vpn_engine_failed_to_start)
+        )
+        val missing = uiText(R.string.vpn_engine_missing_call, "prepare")
+        assertEquals(
+            missing,
+            EngineException("VPN engine is missing prepare", missing).userFacingText(R.string.vpn_engine_failed_to_start)
+        )
+        val unreadable = uiText(R.string.vpn_country_filter_unreadable)
+        assertEquals(unreadable, UiTextException(unreadable).userFacingText(R.string.vpn_engine_failed_to_start))
+        // Go engine text is shown as is; no message at all falls back.
+        assertEquals(
+            UiText.Raw("gateway handshake timed out"),
+            IllegalStateException("gateway handshake timed out").userFacingText(R.string.vpn_engine_failed_to_start)
+        )
+        assertEquals(
+            uiText(R.string.vpn_engine_failed_to_start),
+            IllegalStateException().userFacingText(R.string.vpn_engine_failed_to_start)
+        )
+    }
+
+    @Test
+    fun permanenceIsDecidedOnTheEnglishMessageNotTheUserText() {
+        // EngineException keeps the English message the prefixes match.
+        val missing = EngineException("VPN engine is missing prepare", uiText(R.string.vpn_engine_missing_call, "prepare"))
+        assertTrue(StartRetry.isPermanentEngineError(missing.message))
     }
 }

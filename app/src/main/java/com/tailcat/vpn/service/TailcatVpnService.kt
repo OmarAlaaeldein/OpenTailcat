@@ -10,6 +10,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
+import com.tailcat.vpn.R
 import com.tailcat.vpn.TailcatApplication
 import com.tailcat.vpn.core.dns.DnsValidationResult
 import com.tailcat.vpn.core.dns.DnsValidator
@@ -17,6 +18,9 @@ import com.tailcat.vpn.core.model.DnsPolicy
 import com.tailcat.vpn.core.model.GatewayProfile
 import com.tailcat.vpn.core.model.NetworkMetrics
 import com.tailcat.vpn.core.model.TunnelState
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.UiTextException
+import com.tailcat.vpn.ui.text.uiText
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.CompletableDeferred
@@ -100,7 +104,7 @@ class TailcatVpnService : VpnService() {
             // is validated; the start loop below retries the handshake instead.
             val validationError = app.tunnelController.validateStartRequest(requireOnline = false)
             if (profile == null || validationError != null) {
-                validationError ?: "No gateway profile is selected."
+                validationError ?: uiText(R.string.vpn_no_profile_selected)
             } else if (prepare(this) != null) {
                 // Sticky/always-on restores do not pass through the UI consent launcher.
                 // Consent can also be revoked between the UI callback and service start.
@@ -142,9 +146,7 @@ class TailcatVpnService : VpnService() {
         } catch (error: Exception) {
             // startForeground executes later than startForegroundService, so the
             // controller's catch cannot handle Android rejecting this service.
-            rejectStart(
-                error.message ?: "Android could not start the VPN service."
-            )
+            rejectStart(error.userFacingText(R.string.vpn_android_start_failed))
             return START_NOT_STICKY
         }
     }
@@ -173,7 +175,7 @@ class TailcatVpnService : VpnService() {
         }
     }
 
-    private fun rejectStart(message: String) {
+    private fun rejectStart(message: UiText) {
         val app = TailcatApplication.instance
         // Clear vpnWanted and record the error before any shutdown publishes
         // DISCONNECTED, while leaving the state unchanged until finish() runs
@@ -258,9 +260,11 @@ class TailcatVpnService : VpnService() {
                     abandonStaleStart(epoch)
                     throw CancellationException("VPN start superseded by shutdown")
                 }
-                val message = error.message ?: "The VPN engine failed to start."
+                val message = error.userFacingText(R.string.vpn_engine_failed_to_start)
+                // Classified on the raw message (Go text or English), never on
+                // the translated text shown to the user.
                 val permanent = error is PermanentStartFailure ||
-                    StartRetry.isPermanentEngineError(message) ||
+                    StartRetry.isPermanentEngineError(error.message) ||
                     prepare(this) != null
                 if (!retryOnFailure || permanent || !app.preferencesStore.vpnWanted) {
                     if (!failStart(epoch, message)) {
@@ -304,7 +308,7 @@ class TailcatVpnService : VpnService() {
      * between them, so a stale failure never clears the new Connect's
      * vpnWanted (TLA+ finding N2).
      */
-    private fun failStart(epoch: Long, message: String): Boolean {
+    private fun failStart(epoch: Long, message: UiText): Boolean {
         val current = synchronized(interfaceLock) {
             if (isStale(epoch)) {
                 false
@@ -395,7 +399,7 @@ class TailcatVpnService : VpnService() {
                 val profile = app.profileRepository.activeProfile.value
                 val validationError = app.tunnelController.validateStartRequest(requireOnline = false)
                 if (profile == null || validationError != null) {
-                    if (!failStart(epoch, validationError ?: "No gateway profile is selected.")) {
+                    if (!failStart(epoch, validationError ?: uiText(R.string.vpn_no_profile_selected))) {
                         abandonStaleStart(epoch)
                     }
                     return@launchSerializedStart
@@ -415,8 +419,12 @@ class TailcatVpnService : VpnService() {
         // Validate resolver IP before configuring VPN interface
         val dnsValidation = DnsValidator.validate(profile.customDns)
         if (dnsValidation !is DnsValidationResult.Valid) {
-            val reason = (dnsValidation as? DnsValidationResult.Invalid)?.reason ?: "unknown error"
-            throw PermanentStartFailure("Invalid DNS resolver in the profile: $reason")
+            val reason = (dnsValidation as? DnsValidationResult.Invalid)?.reason
+                ?: uiText(R.string.vpn_unknown_error)
+            throw PermanentStartFailure(
+                "Invalid DNS resolver in the profile",
+                uiText(R.string.vpn_invalid_dns_resolver, reason)
+            )
         }
 
         // Provide current validated Android LinkProperties, interface state, and DNS policy to native engine
@@ -427,9 +435,8 @@ class TailcatVpnService : VpnService() {
         // session, warm or routed, can exist without them. One snapshot is
         // used for the install and for the status the settings screen shows.
         // A selection that cannot be read fails closed (retried: it may pass).
-        val blockedCountries = checkNotNull(app.preferencesStore.readBlockedCountries()) {
-            "The saved country filter cannot be read, so the tunnel did not start."
-        }
+        val blockedCountries = app.preferencesStore.readBlockedCountries()
+            ?: throw UiTextException(uiText(R.string.vpn_country_filter_unreadable))
         CountryBlockInstaller.install(
             blockedCountries, dnsValidation.ip, app.countryRanges, app.tunnelEngine::setCountryBlocklist
         )
@@ -448,10 +455,10 @@ class TailcatVpnService : VpnService() {
         // Prepare measured gateway IPv6 egress; refuse a resolver it cannot reach
         // before any route or DNS server is installed. Retryable rather than
         // permanent because gateway IPv6 WAN reachability can be transient.
-        DnsValidator.gatewayRejection(
+        DnsValidator.gatewayRejectionText(
             dnsValidation,
             app.tunnelEngine.getStats().ipv6Egress
-        )?.let { throw IllegalStateException(it) }
+        )?.let { throw UiTextException(it) }
 
         // Snapshot once so warm and routed interfaces exclude the same apps.
         val excludedApps = resolveExcludedApplications()
@@ -525,7 +532,7 @@ class TailcatVpnService : VpnService() {
         synchronized(interfaceLock) {
             checkNotShuttingDown(epoch)
             val established = builder.establish()
-                ?: throw IllegalStateException("Android could not establish the VPN interface.")
+                ?: throw UiTextException(uiText(R.string.vpn_interface_establish_failed))
             vpnInterface = established
             established
         }
@@ -542,8 +549,8 @@ class TailcatVpnService : VpnService() {
         app.tunnelEngine.attachTun(established.fd)
         deliverSessionNetworkState(app, profile, dnsIp)
         val metrics = app.tunnelEngine.getStats()
-        check(EngineHealth.shouldConnect(metrics, TunnelController.unixNow())) {
-            "The VPN engine did not become live after attaching the interface."
+        if (!EngineHealth.shouldConnect(metrics, TunnelController.unixNow())) {
+            throw UiTextException(uiText(R.string.vpn_engine_not_live_after_attach))
         }
         return metrics
     }
@@ -731,8 +738,7 @@ class TailcatVpnService : VpnService() {
 
 
     companion object {
-        const val VPN_PERMISSION_REQUIRED =
-            "VPN permission is required before the connection can start."
+        val VPN_PERMISSION_REQUIRED: UiText = uiText(R.string.vpn_permission_required)
         const val ACTION_START_VPN = "com.tailcat.vpn.ACTION_START"
         const val ACTION_STOP_VPN = "com.tailcat.vpn.ACTION_STOP"
         const val EXTRA_USER_INITIATED = "com.tailcat.vpn.extra.USER_INITIATED"

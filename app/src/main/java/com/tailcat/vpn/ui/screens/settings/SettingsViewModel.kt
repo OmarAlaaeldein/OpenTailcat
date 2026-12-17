@@ -6,12 +6,16 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tailcat.vpn.BuildConfig
+import com.tailcat.vpn.R
 import com.tailcat.vpn.TailcatApplication
 import com.tailcat.vpn.core.update.ApkDownloader
 import com.tailcat.vpn.core.update.ApkInstaller
 import com.tailcat.vpn.core.update.GitHubReleaseClient
 import com.tailcat.vpn.core.update.LatestRelease
 import com.tailcat.vpn.core.update.UpdatePolicy
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.toUiText
+import com.tailcat.vpn.ui.text.uiText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -31,7 +35,7 @@ sealed interface UpdateState {
     data class Available(val release: LatestRelease) : UpdateState
     data class Downloading(val release: LatestRelease, val fraction: Float) : UpdateState
     data class Ready(val release: LatestRelease, val apkPath: String) : UpdateState
-    data class Error(val message: String) : UpdateState
+    data class Error(val message: UiText) : UpdateState
 }
 
 class SettingsViewModel : ViewModel() {
@@ -41,8 +45,9 @@ class SettingsViewModel : ViewModel() {
     private val _updateState = MutableStateFlow<UpdateState>(UpdateState.Idle)
     val updateState: StateFlow<UpdateState> = _updateState.asStateFlow()
 
-    private val _uiEvent = MutableSharedFlow<String>(extraBufferCapacity = 4)
-    val uiEvent: SharedFlow<String> = _uiEvent.asSharedFlow()
+    /** One-off snackbar messages, resolved by the screen in the current locale. */
+    private val _uiEvent = MutableSharedFlow<UiText>(extraBufferCapacity = 4)
+    val uiEvent: SharedFlow<UiText> = _uiEvent.asSharedFlow()
 
     private val downloader = ApkDownloader(app.cacheDir)
     private var checkJob: Job? = null
@@ -63,7 +68,7 @@ class SettingsViewModel : ViewModel() {
                     }
                 }
                 .onFailure { e ->
-                    _updateState.value = UpdateState.Error(e.message ?: "The update check failed.")
+                    _updateState.value = UpdateState.Error(e.toUiText(R.string.update_error_check_failed))
                 }
         }
     }
@@ -75,7 +80,7 @@ class SettingsViewModel : ViewModel() {
         val abi = ApkInstaller.preferredAbi()
         val asset = available.release.apkAssetForAbi(abi)
         if (asset == null) {
-            _updateState.value = UpdateState.Error("No update package is available for this device architecture ($abi).")
+            _updateState.value = UpdateState.Error(uiText(R.string.update_error_no_package_for_abi, abi))
             return
         }
         downloadJob = viewModelScope.launch {
@@ -103,12 +108,12 @@ class SettingsViewModel : ViewModel() {
                         _updateState.value = UpdateState.Error(mismatch)
                     } else {
                         _updateState.value = UpdateState.Ready(available.release, file.absolutePath)
-                        _uiEvent.emit("Update downloaded.")
+                        _uiEvent.emit(uiText(R.string.update_downloaded))
                     }
                 }
                 .onFailure { e ->
                     collectJob.cancel()
-                    _updateState.value = UpdateState.Error(e.message ?: "The download failed.")
+                    _updateState.value = UpdateState.Error(e.toUiText(R.string.update_error_download_failed))
                 }
         }
     }
@@ -118,7 +123,7 @@ class SettingsViewModel : ViewModel() {
         val ready = _updateState.value as? UpdateState.Ready ?: return
         val file = File(ready.apkPath)
         if (!file.exists()) {
-            _updateState.value = UpdateState.Error("The downloaded file is missing.")
+            _updateState.value = UpdateState.Error(uiText(R.string.update_error_file_missing))
             return
         }
         if (!ApkInstaller.canRequestInstall(context)) {
@@ -128,14 +133,14 @@ class SettingsViewModel : ViewModel() {
                 )
             }
             viewModelScope.launch {
-                _uiEvent.emit("Allow installs from this source, then select Install again.")
+                _uiEvent.emit(uiText(R.string.update_allow_install_source))
             }
             return
         }
         val intent = ApkInstaller.installIntent(context, file)
         runCatching { context.startActivity(intent) }
             .onFailure { e ->
-                _updateState.value = UpdateState.Error(e.message ?: "The installer could not be started.")
+                _updateState.value = UpdateState.Error(e.toUiText(R.string.update_error_installer_failed))
             }
     }
 

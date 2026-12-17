@@ -4,12 +4,20 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import androidx.annotation.StringRes
+import com.tailcat.vpn.R
+import com.tailcat.vpn.ui.text.UiTextException
+import com.tailcat.vpn.ui.text.uiText
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Uses the picker URI grant, no camera/storage permission or persistent copy. */
+/**
+ * Uses the picker URI grant, no camera/storage permission or persistent copy.
+ * Errors meant for the user are [UiTextException]s; anything else (I/O,
+ * permission) is a platform error the UI describes generically.
+ */
 object QrImageImporter {
     private const val MAX_BYTES = 16 * 1024 * 1024
     private const val MAX_DIMENSION = 2048
@@ -17,19 +25,17 @@ object QrImageImporter {
     private const val MAX_SOURCE_PIXELS = 64L * 1024 * 1024
 
     suspend fun read(context: Context, uri: Uri): String = withContext(Dispatchers.IO) {
-        require(uri.scheme == "content") { "The image must come from the image picker." }
+        if (uri.scheme != "content") fail(R.string.qr_not_from_picker)
         val stream = context.contentResolver.openInputStream(uri)
-            ?: throw IllegalArgumentException("Could not open the QR image.")
+            ?: fail(R.string.qr_cannot_open)
         stream.use(::decode)
     }
 
     internal fun checkSourceSize(width: Int, height: Int) {
-        require(width in 1..MAX_SOURCE_DIMENSION && height in 1..MAX_SOURCE_DIMENSION) {
-            "This file is not a supported image."
+        if (!(width in 1..MAX_SOURCE_DIMENSION && height in 1..MAX_SOURCE_DIMENSION)) {
+            fail(R.string.qr_unsupported_image)
         }
-        require(width.toLong() * height <= MAX_SOURCE_PIXELS) {
-            "The image has too many pixels. Use a smaller image or a screenshot of the QR code."
-        }
+        if (width.toLong() * height > MAX_SOURCE_PIXELS) fail(R.string.qr_too_many_pixels)
     }
 
     /**
@@ -48,7 +54,7 @@ object QrImageImporter {
     internal fun decode(stream: InputStream): String = try {
         decodeBounded(stream)
     } catch (_: OutOfMemoryError) {
-        throw IllegalArgumentException("The image is too large to read on this device.")
+        fail(R.string.qr_too_large_for_device)
     }
 
     private fun decodeBounded(stream: InputStream): String {
@@ -57,7 +63,7 @@ object QrImageImporter {
         while (true) {
             val count = stream.read(buffer)
             if (count < 0) break
-            require(output.size() + count <= MAX_BYTES) { "QR image is too large (maximum 16 MB)." }
+            if (output.size() + count > MAX_BYTES) fail(R.string.qr_file_too_large)
             output.write(buffer, 0, count)
         }
         val bytes = output.toByteArray()
@@ -69,11 +75,9 @@ object QrImageImporter {
             inPreferredConfig = Bitmap.Config.ARGB_8888
         }
         val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
-            ?: throw IllegalArgumentException("Could not decode the QR image.")
+            ?: fail(R.string.qr_cannot_decode)
         try {
-            require(bitmap.width <= MAX_DIMENSION && bitmap.height <= MAX_DIMENSION) {
-                "QR image could not be resized safely."
-            }
+            if (bitmap.width > MAX_DIMENSION || bitmap.height > MAX_DIMENSION) fail(R.string.qr_cannot_resize)
             val pixels = IntArray(bitmap.width * bitmap.height)
             bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
             return QrCodeDecoder.decode(pixels, bitmap.width, bitmap.height)
@@ -81,4 +85,6 @@ object QrImageImporter {
             bitmap.recycle()
         }
     }
+
+    private fun fail(@StringRes id: Int): Nothing = throw UiTextException(uiText(id))
 }

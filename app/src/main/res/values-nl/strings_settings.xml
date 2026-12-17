@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="settings_title">Instellingen</string>
+    <string name="settings_section_network">Netwerk</string>
+    <string name="settings_section_diagnostics_app">Diagnose &amp; app</string>
+    <string name="settings_footer_copyright">OpenTailcat %1$s · Copyright © 2026 Omar Alaaeldein</string>
+    <string name="settings_footer_license">Apache License 2.0 · Gatewaytokens worden op dit apparaat versleuteld.</string>
+
+    <string name="settings_split_tunnel_title">Apps voor split tunneling</string>
+    <string name="settings_split_tunnel_subtitle">Geselecteerde apps omzeilen de VPN rechtstreeks</string>
+    <plurals name="settings_split_tunnel_count">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <string name="settings_apps_search">Apps zoeken</string>
+    <string name="settings_apps_intro">Geselecteerde apps omzeilen de VPN en gebruiken rechtstreeks het netwerk van het apparaat. Wijzigingen gelden vanaf de volgende keer dat de tunnel start. De tunnel is niet lekvrij zolang er een app is uitgesloten.</string>
+    <string name="settings_apps_changed_while_active">De uitsluitingslijst is gewijzigd terwijl de tunnel actief is. Verbreek de verbinding en maak opnieuw verbinding om deze toe te passen.</string>
+    <string name="settings_changes_next_connection">Wijzigingen gelden vanaf de volgende verbinding.</string>
+    <string name="settings_apps_loading">Geïnstalleerde apps laden…</string>
+    <string name="settings_apps_not_installed">%1$s (niet geïnstalleerd)</string>
+    <string name="settings_apps_shared_uid">Deelt de netwerkidentiteit met %1$s; als je er één uitsluit, worden ze allemaal uitgesloten.</string>
+    <plurals name="settings_apps_shared_uid_more">
+        <item quantity="one">Deelt de netwerkidentiteit met %1$s en %2$d andere; als je er één uitsluit, worden ze allemaal uitgesloten.</item>
+        <item quantity="other">Deelt de netwerkidentiteit met %1$s en %2$d andere; als je er één uitsluit, worden ze allemaal uitgesloten.</item>
+    </plurals>
+    <string name="settings_apps_system_uid">Systeemonderdeel (uid %1$s).</string>
+
+    <string name="settings_always_on_title">Altijd aan &amp; lockdown</string>
+
+    <string name="settings_dns_title">Gateway-DNS</string>
+    <string name="settings_dns_policy_forced_short">Geforceerd</string>
+    <string name="settings_dns_policy_profile_short">Profiel</string>
+    <string name="settings_dns_no_gateway">Geen gateway gekoppeld</string>
+    <string name="settings_dns_pair_first">Koppel eerst een gatewayprofiel op het tabblad Verbinden.</string>
+    <string name="settings_dns_applies_to">Geldt voor %1$s.</string>
+    <string name="settings_dns_resolver_ip">Resolver-IP</string>
+    <string name="settings_dns_policy_profile">Profielresolver</string>
+    <string name="settings_dns_policy_forced">Geforceerde resolver</string>
+    <string name="settings_dns_save">Profiel-DNS opslaan</string>
+    <string name="settings_dns_saved_reconnect">DNS opgeslagen. Maak opnieuw verbinding om de nieuwe resolver toe te passen.</string>
+    <string name="settings_dns_saved_for">DNS opgeslagen voor %1$s.</string>
+    <string name="settings_dns_save_failed">Kan DNS-instellingen niet opslaan</string>
+
+    <string name="settings_defaults_title">Standaarden voor nieuwe profielen</string>
+    <string name="settings_defaults_subtitle">MTU en DNS voor nieuw gekoppelde gateways</string>
+    <string name="settings_defaults_mtu_value">MTU %1$s</string>
+    <string name="settings_defaults_mtu_hint">%1$s wordt aanbevolen voor mobiele netwerken en geneste tunnels.</string>
+    <string name="settings_defaults_mtu_label">TUN-MTU (%1$s–%2$s)</string>
+    <string name="settings_defaults_mtu_error">Voer een waarde van %1$s tot %2$s in</string>
+    <string name="settings_defaults_dns_label">Standaard-IP van DNS-resolver</string>
+    <string name="settings_defaults_dns_hint">Toegepast bij het koppelen van een nieuwe gateway (bijv. %1$s)</string>
+
+    <string name="settings_diagnostics_title">Gedetailleerde foutrapporten</string>
+    <string name="settings_diagnostics_subtitle">IP\'s en relays lokaal loggen vanaf de volgende verbinding</string>
+
+    <string name="settings_engine_title">Tunnelengine</string>
+    <string name="settings_engine_unavailable">Niet beschikbaar</string>
+    <string name="settings_engine_preview">Preview</string>
+    <string name="settings_engine_ready">Gereed</string>
+    <string name="settings_engine_test_routing">Ontwikkelingspreview met testroutering</string>
+    <string name="settings_engine_leak_warning">Fysieke acceptatietests op lekken zijn nog niet uitgevoerd; deze preview is geen geharde privacy-VPN.</string>
+    <string name="settings_engine_disabled">Verbindingen blijven uitgeschakeld totdat een compatibele native engine een actief WireGuard- en Magicsock-dataplane meldt.</string>
+
+    <string name="settings_licenses_title">Opensourcelicenties</string>
+    <string name="settings_licenses_subtitle">Kennisgevingen van derden voor Go en Android</string>
+    <string name="settings_licenses_loading">Laden…</string>
+    <string name="settings_licenses_load_failed">De licentiekennisgevingen kunnen niet worden geladen.</string>
+
+    <string name="country_filter_title">Landenfilter</string>
+    <string name="country_filter_subtitle">Verkeer naar offline RIR-bereiken weigeren</string>
+    <plurals name="country_blocked_count">
+        <item quantity="one">%d geblokkeerd</item>
+        <item quantity="other">%d geblokkeerd</item>
+    </plurals>
+    <string name="country_search">Landen zoeken</string>
+    <string name="country_intro">Verbindingen van apps naar geblokkeerde landen worden geweigerd en mislukken direct. Dit filter werkt naar beste vermogen: bereiken worden toegewezen aan het land waar een registry ze heeft uitgegeven, dus sites die via CDN\'s of cloudproviders in andere landen worden aangeboden, worden niet geblokkeerd. De lijst wordt alleen bijgewerkt met nieuwe app-versies. Als de ingestelde DNS-resolver in een geblokkeerd land staat, start de verbinding niet. Wijzigingen gelden vanaf de volgende keer dat de tunnel start.</string>
+    <string name="country_changed_while_active">De landenlijst is gewijzigd terwijl de tunnel actief is. Verbreek de verbinding en maak opnieuw verbinding om deze toe te passen.</string>
+    <string name="country_selection_unreadable">De opgeslagen landenselectie kan niet worden gelezen. Verbindingen starten niet en de selectie kan niet worden gewijzigd totdat deze weer leesbaar is.</string>
+    <string name="country_data_unreadable_reinstall">De landengegevens kunnen niet worden gelezen. Installeer de app opnieuw om ze te herstellen.</string>
+    <string name="country_data_unreadable_preserved">De landengegevens kunnen niet worden gelezen. De selectie blijft bewaard, maar verbindingen starten pas als de gegevens zijn hersteld of de selectie is gewist.</string>
+    <string name="country_loading">Landen laden…</string>
+    <string name="country_blocking">Geblokkeerd: %1$s</string>
+    <string name="country_clear">Wissen</string>
+    <plurals name="country_range_count">
+        <item quantity="one">%1$s bereik</item>
+        <item quantity="other">%1$s bereiken</item>
+    </plurals>
+
+    <string name="country_install_no_ranges">Er zijn geen IP-bereiken meegeleverd voor het geblokkeerde land %1$s, dus de tunnel is niet gestart. Wis de landenlijst in Instellingen en selecteer opnieuw.</string>
+    <string name="country_install_data_failed">De gegevens van geblokkeerde landen kunnen niet worden geladen (%1$s), dus de tunnel is niet gestart. Wis de landenlijst in Instellingen of installeer de app opnieuw.</string>
+    <string name="country_install_rejected">De lijst met geblokkeerde landen is geweigerd</string>
+
+    <string name="update_title">App-updates</string>
+    <string name="update_row_subtitle">GitHub Releases · v%1$s</string>
+    <string name="update_row_check">Controleren</string>
+    <string name="update_row_checking">Controleren…</string>
+    <string name="update_row_up_to_date">Up-to-date</string>
+    <string name="update_percent">%1$d%%</string>
+    <string name="update_install">Installeren</string>
+    <string name="update_installed_version">Geïnstalleerd: v%1$s · GitHub Releases</string>
+    <string name="update_check_for_update">Controleren op update</string>
+    <string name="update_releases">Releases</string>
+    <string name="update_checking_github">GitHub Releases controleren…</string>
+    <string name="update_up_to_date_version">Up-to-date (v%1$s).</string>
+    <string name="update_check_again">Opnieuw controleren</string>
+    <string name="update_available">Update beschikbaar: %1$s (geïnstalleerd: v%2$s)</string>
+    <string name="update_download">Downloaden</string>
+    <string name="update_dismiss">Negeren</string>
+    <string name="update_downloading">%1$s downloaden… %2$d%%</string>
+    <string name="update_ready">Update gedownload. %1$s installeren?</string>
+    <string name="update_install_permission_hint">Android vraagt indien nodig toestemming om vanuit deze bron te installeren.</string>
+    <string name="update_release_notes">Release-opmerkingen</string>
+    <string name="update_no_description">Deze release heeft geen beschrijving.</string>
+    <string name="update_downloaded">Update gedownload.</string>
+    <string name="update_allow_install_source">Sta installaties vanuit deze bron toe en selecteer daarna opnieuw Installeren.</string>
+
+    <string name="update_error_check_failed">Controleren op updates is mislukt.</string>
+    <string name="update_error_no_package_for_abi">Er is geen updatepakket beschikbaar voor de architectuur van dit apparaat (%1$s).</string>
+    <string name="update_error_download_failed">Het downloaden is mislukt.</string>
+    <string name="update_error_file_missing">Het gedownloade bestand ontbreekt.</string>
+    <string name="update_error_installer_failed">Het installatieprogramma kan niet worden gestart.</string>
+    <string name="update_error_github_rate_limit">GitHub-limiet bereikt of geblokkeerd (HTTP %1$s)</string>
+    <string name="update_error_no_release">Geen gepubliceerde release gevonden</string>
+    <string name="update_error_github_http">GitHub gaf HTTP %1$s terug</string>
+    <string name="update_error_metadata_too_large">Antwoord met releasemetadata is te groot</string>
+    <string name="update_error_download_too_large">Download is groter dan het releasebestand</string>
+    <string name="update_error_download_ended_early">Download voortijdig beëindigd</string>
+    <string name="update_error_sha256_mismatch">SHA-256 van APK komt niet overeen. Installatie geweigerd.</string>
+    <string name="update_error_redirected_off_github">Download is doorgestuurd naar buiten GitHub</string>
+    <string name="update_error_redirect_no_location">Doorsturing van download zonder locatie</string>
+    <string name="update_error_download_http">Downloaden mislukt: HTTP %1$s</string>
+    <string name="update_error_too_many_redirects">Te veel doorsturingen bij downloaden</string>
+    <string name="update_error_asset_name">Het releasebestand heeft een onverwachte naam.</string>
+    <string name="update_error_asset_size">Het releasebestand heeft een onverwachte grootte.</string>
+    <string name="update_error_asset_no_digest">De release heeft geen SHA-256-hash. Het downloaden is geweigerd.</string>
+    <string name="update_error_asset_host">Het releasebestand wordt niet op GitHub gehost.</string>
+    <string name="update_error_not_apk">Gedownload bestand is geen geldige APK</string>
+    <string name="update_error_different_app">Gedownloade APK is een andere app</string>
+    <string name="update_error_not_newer">Gedownloade APK is geen nieuwere versie</string>
+    <string name="update_error_version_mismatch">Versie van gedownloade APK (%1$s) komt niet overeen met release (%2$s)</string>
+    <string name="update_error_signature_unverifiable">Kan de APK-handtekening niet verifiëren (%1$s)</string>
+    <string name="update_error_no_archive_signature">De gedownloade APK heeft geen leesbare handtekening.</string>
+    <string name="update_error_no_installed_signature">Het ondertekeningscertificaat van deze app kan niet worden gelezen.</string>
+    <string name="update_error_untrusted_key">De APK is niet ondertekend met een vertrouwde OpenTailcat-releasesleutel.</string>
+    <string name="update_error_key_mismatch">De APK is niet ondertekend met de sleutel van deze app; de installatie zou mislukken.</string>
+</resources>

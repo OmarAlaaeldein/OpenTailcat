@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_section_network">Ağ</string>
+    <string name="settings_section_diagnostics_app">Tanılama ve uygulama</string>
+    <string name="settings_footer_copyright">OpenTailcat %1$s · Telif hakkı © 2026 Omar Alaaeldein</string>
+    <string name="settings_footer_license">Apache License 2.0 · Ağ geçidi belirteçleri bu cihazda şifrelenir.</string>
+
+    <string name="settings_split_tunnel_title">Bölünmüş tünel uygulamaları</string>
+    <string name="settings_split_tunnel_subtitle">Seçilen uygulamalar VPN\'i doğrudan atlar</string>
+    <plurals name="settings_split_tunnel_count">
+        <item quantity="one">%d uygulama</item>
+        <item quantity="other">%d uygulama</item>
+    </plurals>
+    <string name="settings_apps_search">Uygulama ara</string>
+    <string name="settings_apps_intro">Seçilen uygulamalar VPN\'i atlar ve doğrudan cihaz ağını kullanır. Değişiklikler tünel bir sonraki başlatıldığında uygulanır. Herhangi bir uygulama hariç tutulduğu sürece tünel sızıntıya karşı korumalı değildir.</string>
+    <string name="settings_apps_changed_while_active">Hariç tutma listesi tünel etkinken değişti. Uygulamak için bağlantıyı kesip yeniden bağlanın.</string>
+    <string name="settings_changes_next_connection">Değişiklikler bir sonraki bağlantıda geçerli olur.</string>
+    <string name="settings_apps_loading">Yüklü uygulamalar yükleniyor…</string>
+    <string name="settings_apps_not_installed">%1$s (yüklü değil)</string>
+    <string name="settings_apps_shared_uid">Ağ kimliğini %1$s ile paylaşır; birini hariç tutmak hepsini hariç tutar.</string>
+    <plurals name="settings_apps_shared_uid_more">
+        <item quantity="one">Ağ kimliğini %1$s ve %2$d uygulama daha ile paylaşır; birini hariç tutmak hepsini hariç tutar.</item>
+        <item quantity="other">Ağ kimliğini %1$s ve %2$d uygulama daha ile paylaşır; birini hariç tutmak hepsini hariç tutar.</item>
+    </plurals>
+    <string name="settings_apps_system_uid">Sistem bileşeni (uid %1$s).</string>
+
+    <string name="settings_always_on_title">Her zaman açık ve kilitleme</string>
+
+    <string name="settings_dns_title">Ağ geçidi DNS\'i</string>
+    <string name="settings_dns_policy_forced_short">Zorunlu</string>
+    <string name="settings_dns_policy_profile_short">Profil</string>
+    <string name="settings_dns_no_gateway">Eşlenmiş ağ geçidi yok</string>
+    <string name="settings_dns_pair_first">Önce Bağlan sekmesinde bir ağ geçidi profili eşleyin.</string>
+    <string name="settings_dns_applies_to">%1$s için geçerlidir.</string>
+    <string name="settings_dns_resolver_ip">Çözümleyici IP adresi</string>
+    <string name="settings_dns_policy_profile">Profil çözümleyicisi</string>
+    <string name="settings_dns_policy_forced">Zorunlu çözümleyici</string>
+    <string name="settings_dns_save">Profil DNS\'ini kaydet</string>
+    <string name="settings_dns_saved_reconnect">DNS kaydedildi. Yeni çözümleyiciyi uygulamak için yeniden bağlanın.</string>
+    <string name="settings_dns_saved_for">%1$s için DNS kaydedildi.</string>
+    <string name="settings_dns_save_failed">DNS ayarları kaydedilemedi</string>
+
+    <string name="settings_defaults_title">Yeni profil varsayılanları</string>
+    <string name="settings_defaults_subtitle">Yeni eşlenen ağ geçitleri için MTU ve DNS</string>
+    <string name="settings_defaults_mtu_value">MTU %1$s</string>
+    <string name="settings_defaults_mtu_hint">Mobil ağlar ve iç içe tüneller için %1$s önerilir.</string>
+    <string name="settings_defaults_mtu_label">TUN MTU (%1$s–%2$s)</string>
+    <string name="settings_defaults_mtu_error">%1$s ile %2$s arasında bir değer girin</string>
+    <string name="settings_defaults_dns_label">Varsayılan DNS çözümleyici IP adresi</string>
+    <string name="settings_defaults_dns_hint">Yeni bir ağ geçidi eşlenirken uygulanır (ör. %1$s)</string>
+
+    <string name="settings_diagnostics_title">Ayrıntılı hata raporları</string>
+    <string name="settings_diagnostics_subtitle">Sonraki bağlantıdan itibaren IP adreslerini ve röleleri yerel olarak kaydet</string>
+
+    <string name="settings_engine_title">Tünel motoru</string>
+    <string name="settings_engine_unavailable">Kullanılamıyor</string>
+    <string name="settings_engine_preview">Önizleme</string>
+    <string name="settings_engine_ready">Hazır</string>
+    <string name="settings_engine_test_routing">Test yönlendirmeli geliştirme önizlemesi</string>
+    <string name="settings_engine_leak_warning">Fiziksel sızıntı kabul testleri henüz tamamlanmadı; bu önizleme, sağlamlaştırılmış bir gizlilik VPN\'i değildir.</string>
+    <string name="settings_engine_disabled">Uyumlu bir yerel motor etkin bir WireGuard ve Magicsock veri düzlemi bildirene kadar bağlantılar devre dışı kalır.</string>
+
+    <string name="settings_licenses_title">Açık kaynak lisansları</string>
+    <string name="settings_licenses_subtitle">Go ve Android üçüncü taraf bildirimleri</string>
+    <string name="settings_licenses_loading">Yükleniyor…</string>
+    <string name="settings_licenses_load_failed">Lisans bildirimleri yüklenemedi.</string>
+
+    <string name="country_filter_title">Ülke filtresi</string>
+    <string name="country_filter_subtitle">Çevrimdışı RIR aralıklarına giden trafiği reddet</string>
+    <plurals name="country_blocked_count">
+        <item quantity="one">%d engellendi</item>
+        <item quantity="other">%d engellendi</item>
+    </plurals>
+    <string name="country_search">Ülke ara</string>
+    <string name="country_intro">Uygulamalardan engellenen ülkelere yapılan bağlantılar reddedilir ve hemen başarısız olur. Bu filtre en iyi çaba esasına dayanır: aralıklar, bir kayıt kuruluşunun onları tahsis ettiği ülkeye atanır; bu nedenle başka ülkelerdeki CDN\'lerden veya bulut sağlayıcılarından sunulan siteler engellenmez. Liste yalnızca uygulama sürümleriyle güncellenir. Yapılandırılan DNS çözümleyici engellenen bir ülkedeyse bağlantı başlamaz. Değişiklikler tünel bir sonraki başlatıldığında uygulanır.</string>
+    <string name="country_changed_while_active">Ülke listesi tünel etkinken değişti. Uygulamak için bağlantıyı kesip yeniden bağlanın.</string>
+    <string name="country_selection_unreadable">Kayıtlı ülke seçimi okunamıyor. Seçim yeniden okunabilene kadar bağlantılar başlamaz ve seçim değiştirilemez.</string>
+    <string name="country_data_unreadable_reinstall">Ülke verileri okunamadı. Geri yüklemek için uygulamayı yeniden yükleyin.</string>
+    <string name="country_data_unreadable_preserved">Ülke verileri okunamadı. Seçim korundu, ancak veriler geri yüklenene veya seçim temizlenene kadar bağlantılar başlamaz.</string>
+    <string name="country_loading">Ülkeler yükleniyor…</string>
+    <string name="country_blocking">Engellenen: %1$s</string>
+    <string name="country_clear">Temizle</string>
+    <plurals name="country_range_count">
+        <item quantity="one">%1$s aralık</item>
+        <item quantity="other">%1$s aralık</item>
+    </plurals>
+
+    <string name="country_install_no_ranges">Engellenen ülke %1$s için paketlenmiş IP aralığı yok, bu nedenle tünel başlatılmadı. Ayarlar\'da ülke listesini temizleyip yeniden seçin.</string>
+    <string name="country_install_data_failed">Engellenen ülke verileri yüklenemedi (%1$s), bu nedenle tünel başlatılmadı. Ayarlar\'da ülke listesini temizleyin veya uygulamayı yeniden yükleyin.</string>
+    <string name="country_install_rejected">Engellenen ülke listesi reddedildi</string>
+
+    <string name="update_title">Uygulama güncellemeleri</string>
+    <string name="update_row_subtitle">GitHub Releases · v%1$s</string>
+    <string name="update_row_check">Denetle</string>
+    <string name="update_row_checking">Denetleniyor…</string>
+    <string name="update_row_up_to_date">Güncel</string>
+    <string name="update_percent">%%%1$d</string>
+    <string name="update_install">Yükle</string>
+    <string name="update_installed_version">Yüklü sürüm v%1$s · GitHub Releases</string>
+    <string name="update_check_for_update">Güncellemeyi denetle</string>
+    <string name="update_releases">Sürümler</string>
+    <string name="update_checking_github">GitHub sürümleri denetleniyor…</string>
+    <string name="update_up_to_date_version">Güncel (v%1$s).</string>
+    <string name="update_check_again">Tekrar denetle</string>
+    <string name="update_available">Güncelleme mevcut: %1$s (yüklü sürüm v%2$s)</string>
+    <string name="update_download">İndir</string>
+    <string name="update_dismiss">Yoksay</string>
+    <string name="update_downloading">%1$s indiriliyor… %%%2$d</string>
+    <string name="update_ready">Güncelleme indirildi. %1$s yüklensin mi?</string>
+    <string name="update_install_permission_hint">Gerekirse Android, bu kaynaktan yükleme izni isteyecektir.</string>
+    <string name="update_release_notes">Sürüm notları</string>
+    <string name="update_no_description">Bu sürümün açıklaması yok.</string>
+    <string name="update_downloaded">Güncelleme indirildi.</string>
+    <string name="update_allow_install_source">Bu kaynaktan yüklemeye izin verin, ardından yeniden Yükle\'yi seçin.</string>
+
+    <string name="update_error_check_failed">Güncelleme denetimi başarısız oldu.</string>
+    <string name="update_error_no_package_for_abi">Bu cihaz mimarisi (%1$s) için güncelleme paketi yok.</string>
+    <string name="update_error_download_failed">İndirme başarısız oldu.</string>
+    <string name="update_error_file_missing">İndirilen dosya bulunamıyor.</string>
+    <string name="update_error_installer_failed">Yükleyici başlatılamadı.</string>
+    <string name="update_error_github_rate_limit">GitHub hız sınırı veya engelleme (HTTP %1$s)</string>
+    <string name="update_error_no_release">Yayımlanmış sürüm bulunamadı</string>
+    <string name="update_error_github_http">GitHub, HTTP %1$s döndürdü</string>
+    <string name="update_error_metadata_too_large">Sürüm meta veri yanıtı çok büyük</string>
+    <string name="update_error_download_too_large">İndirme, sürüm dosyasından daha büyük</string>
+    <string name="update_error_download_ended_early">İndirme erken sona erdi</string>
+    <string name="update_error_sha256_mismatch">APK SHA-256 uyuşmazlığı. Yükleme reddedildi.</string>
+    <string name="update_error_redirected_off_github">İndirme GitHub dışına yönlendirildi</string>
+    <string name="update_error_redirect_no_location">Konum içermeyen indirme yönlendirmesi</string>
+    <string name="update_error_download_http">İndirme başarısız: HTTP %1$s</string>
+    <string name="update_error_too_many_redirects">Çok fazla indirme yönlendirmesi</string>
+    <string name="update_error_asset_name">Sürüm dosyasının adı beklenmedik.</string>
+    <string name="update_error_asset_size">Sürüm dosyasının boyutu beklenmedik.</string>
+    <string name="update_error_asset_no_digest">Sürümde SHA-256 özeti yok. İndirme reddedildi.</string>
+    <string name="update_error_asset_host">Sürüm dosyası GitHub üzerinde barındırılmıyor.</string>
+    <string name="update_error_not_apk">İndirilen dosya geçerli bir APK değil</string>
+    <string name="update_error_different_app">İndirilen APK farklı bir uygulamaya ait</string>
+    <string name="update_error_not_newer">İndirilen APK daha yeni bir sürüm değil</string>
+    <string name="update_error_version_mismatch">İndirilen APK sürümü (%1$s) yayımlanan sürümle (%2$s) eşleşmiyor</string>
+    <string name="update_error_signature_unverifiable">APK imzası doğrulanamadı (%1$s)</string>
+    <string name="update_error_no_archive_signature">İndirilen APK\'nın okunabilir bir imzası yok.</string>
+    <string name="update_error_no_installed_signature">Bu uygulamanın imzalama sertifikası okunamadı.</string>
+    <string name="update_error_untrusted_key">APK, güvenilir bir OpenTailcat sürüm anahtarıyla imzalanmamış.</string>
+    <string name="update_error_key_mismatch">APK bu uygulamanın anahtarıyla imzalanmamış; yükleme başarısız olur.</string>
+</resources>

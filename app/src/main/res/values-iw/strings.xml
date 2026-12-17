@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_service_desc">חיבור VPN של OpenTailcat</string>
+    <string name="vpn_channel_name">מצב VPN</string>
+    <string name="vpn_channel_desc">מצב החיבור ונתוני תעבורה</string>
+    <string name="share_channel_name">שיתוף חיבור</string>
+    <string name="share_channel_desc">מוצג כשהטלפון הזה משתף את החיבור שלו</string>
+    <string name="share_alert_channel_name">בקשות שיתוף</string>
+    <string name="share_alert_channel_desc">התראות כשמכשיר מבקש להתחבר</string>
+
+    <string name="common_cancel">ביטול</string>
+    <string name="common_close">סגירה</string>
+    <string name="common_delete">מחיקה</string>
+    <string name="common_retry">ניסיון חוזר</string>
+    <string name="common_back">חזרה</string>
+    <string name="common_off">כבוי</string>
+    <string name="common_unknown">לא ידוע</string>
+    <string name="common_request_failed">הבקשה נכשלה.</string>
+
+    <plurals name="common_devices">
+        <item quantity="one">%d מכשיר</item>
+        <item quantity="two">%d מכשירים</item>
+        <item quantity="other">%d מכשירים</item>
+    </plurals>
+</resources>

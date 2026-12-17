@@ -1,8 +1,10 @@
 package com.tailcat.vpn.service
 
+import com.tailcat.vpn.R
 import com.tailcat.vpn.core.geo.CountryNotInDataException
 import com.tailcat.vpn.core.geo.CountryRanges
 import com.tailcat.vpn.core.geo.CountryRangesException
+import com.tailcat.vpn.ui.text.uiText
 
 /**
  * Installs the user's blocked countries into the engine before a session
@@ -13,6 +15,9 @@ import com.tailcat.vpn.core.geo.CountryRangesException
  * rejects, and a DNS resolver inside a blocked country all abandon the start. They are [PermanentStartFailure]s
  * because retrying cannot fix any of them: the user changes a setting, or the
  * profile's DNS server, instead.
+ *
+ * Each failure's message stays English for logs; [PermanentStartFailure.text]
+ * is what the user sees.
  */
 internal object CountryBlockInstaller {
 
@@ -31,20 +36,29 @@ internal object CountryBlockInstaller {
         val prefixes = try {
             ranges.prefixesFor(countries)
         } catch (e: CountryNotInDataException) {
+            val codes = e.codes.joinToString()
             throw PermanentStartFailure(
-                "No IP ranges are bundled for the blocked country ${e.codes.joinToString()}, so the " +
-                    "tunnel did not start. Clear the country list in Settings and select again."
+                "No IP ranges are bundled for the blocked country $codes, so the " +
+                    "tunnel did not start. Clear the country list in Settings and select again.",
+                uiText(R.string.country_install_no_ranges, codes)
             )
         } catch (e: CountryRangesException) {
+            // The parenthesized detail is a technical English message.
             throw PermanentStartFailure(
                 "Blocked-country data could not be loaded (${e.message}), so the tunnel did not " +
-                    "start. Clear the country list in Settings or reinstall the app."
+                    "start. Clear the country list in Settings or reinstall the app.",
+                uiText(R.string.country_install_data_failed, e.message.toString())
             )
         }
         try {
             engine(prefixes, resolverIp)
         } catch (e: IllegalStateException) {
-            throw PermanentStartFailure(e.message ?: "The blocked-country list was rejected")
+            // The engine's own message (for example a DNS resolver inside a
+            // blocked country) is shown as it is.
+            throw PermanentStartFailure(
+                e.message ?: "The blocked-country list was rejected",
+                e.userFacingText(R.string.country_install_rejected)
+            )
         }
     }
 }

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="share_title">Dela den här telefonen</string>
+    <string name="share_no_limit">Ingen gräns</string>
+    <string name="share_time_left">%1$s kvar</string>
+
+    <string name="share_setup_intro">Gäster går ut på internet via den här telefonens IP-adress och använder din dataplan och ditt batteri.</string>
+    <string name="share_blocked_vpn_connected">Koppla från VPN först. Delning och klient-VPN kan inte köras samtidigt.</string>
+    <string name="share_duration_title">Varaktighet</string>
+    <string name="share_duration_hint_timed">Stoppas automatiskt när tiden går ut</string>
+    <string name="share_duration_hint_no_limit">Manuellt stopp · godkännande krävs</string>
+    <string name="share_duration_15_min">15 min</string>
+    <string name="share_duration_1_hour">1 timme</string>
+    <string name="share_duration_4_hours">4 timmar</string>
+    <string name="share_duration_24_hours">24 timmar</string>
+    <string name="share_duration_no_limit">Ingen tidsgräns</string>
+    <string name="share_admission_title">Godkännande av enheter</string>
+    <string name="share_admission_approval_title">Godkänn varje enhet</string>
+    <string name="share_admission_approval_body">Nya gäster väntar tills du tillåter dem.</string>
+    <string name="share_admission_open_title">Inget godkännande krävs</string>
+    <string name="share_admission_open_body">Alla som har koden kan ansluta tills den går ut.</string>
+    <string name="share_admission_open_needs_limit">Kräver en tidsgräns så att en läckt kod inte kan användas obegränsat.</string>
+    <string name="share_relay_title">Relä</string>
+    <string name="share_relay_automatic">Automatiskt</string>
+    <string name="share_relay_custom">Eget relä</string>
+    <string name="share_relay_automatic_body">Närmaste offentliga DERP-relä enligt uppmätt latens.</string>
+    <string name="share_relay_hostname">Reläets värdnamn</string>
+    <string name="share_relay_derp_port">DERP-port</string>
+    <string name="share_relay_stun_port">STUN-port</string>
+    <string name="share_relay_custom_body">Eget relä med giltigt TLS; bäddas in i inbjudningskoden.</string>
+    <string name="share_setup_disclosure">Låt enheten laddas eller ha skärmen på medan du delar. Inaktivera Androids ”Blockera anslutningar utan VPN” under tiden.</string>
+    <string name="share_start_sharing">Börja dela</string>
+
+    <string name="share_relay_error_empty">Ange reläets värdnamn</string>
+    <string name="share_relay_error_url">Ange bara ett värdnamn, inte en URL eller host:port</string>
+    <string name="share_relay_error_invalid">Ange ett giltigt DNS-värdnamn</string>
+    <string name="share_relay_error_localhost">localhost kan inte användas som relä</string>
+    <string name="share_relay_error_forbidden_host">Den värden kan inte användas som relä</string>
+    <string name="share_relay_error_ip">Använd ett DNS-namn, inte en IP-adress</string>
+    <string name="share_relay_error_embedded_ip">Reläets värdnamn får inte innehålla en IP-adress</string>
+    <string name="share_relay_error_derp_port">DERP-porten måste vara mellan 1 och 65535</string>
+    <string name="share_relay_error_stun_port">STUN-porten måste vara mellan 1 och 65535</string>
+    <string name="share_config_error_relay_derp_port">Reläets DERP-port måste vara mellan 1 och 65535</string>
+    <string name="share_config_error_relay_stun_port">Reläets STUN-port måste vara mellan 1 och 65535</string>
+    <string name="share_config_error_no_limit_needs_approval">Delning utan tidsgräns kräver godkännande av varje enhet</string>
+    <string name="share_config_error_ttl_range">Delningstiden måste vara mellan 1 sekund och 24 timmar</string>
+    <string name="share_error_invalid_config">Ogiltig delningskonfiguration.</string>
+
+    <string name="share_starting">Startar exitnod och ansluter till relä…</string>
+    <string name="share_code_copied">Inbjudningskoden har kopierats till urklipp</string>
+    <string name="share_pending_title">Väntar på godkännande</string>
+    <string name="share_pending_suspicious">Mer än en enhet begär åtkomst. Koden kan ha delats vidare – godkänn bara enheter som du känner igen.</string>
+    <string name="share_approved_title">Godkända enheter</string>
+    <string name="share_no_devices_connected">Inga enheter anslutna än.</string>
+    <string name="share_no_approved_devices">Inga godkända enheter än. Nya gäster visas ovan för godkännande.</string>
+    <string name="share_stop_sharing">Sluta dela</string>
+    <string name="share_stop_note">När du stoppar kasseras sessionsnycklarna direkt; koden kan inte återanvändas.</string>
+    <string name="share_running">Exitnoden körs</string>
+    <string name="share_qr_too_large">Koden är för stor för en QR-bild. Använd Kopiera inbjudningskod.</string>
+    <string name="share_copy_code">Kopiera inbjudningskod</string>
+    <string name="share_open_access_warning">Öppen åtkomst: alla som har koden kan använda din anslutning tills den går ut.</string>
+    <string name="share_approval_note">Godkännande krävs · Skärmbilder blockeras medan koden visas.</string>
+    <string name="share_stat_approved">Godkända</string>
+    <string name="share_stat_transferred">Överfört</string>
+    <string name="share_stat_open_flows">Öppna flöden</string>
+    <plurals name="share_blocked_attempts">
+        <item quantity="one">%1$d blockerat försök att nå den här telefonen eller dess lokala nätverk.</item>
+        <item quantity="other">%1$d blockerade försök att nå den här telefonen eller dess lokala nätverk.</item>
+    </plurals>
+    <string name="share_requesting_connection">Begär anslutning</string>
+    <string name="share_deny">Neka</string>
+    <string name="share_approve">Godkänn</string>
+    <string name="share_guest_no_flows">Godkänd, inga aktiva flöden</string>
+    <plurals name="share_guest_open_flows">
+        <item quantity="one">%1$d öppet</item>
+        <item quantity="other">%1$d öppna</item>
+    </plurals>
+    <string name="share_guest_idle">Inaktiv</string>
+    <string name="share_remove">Ta bort</string>
+    <string name="share_code_no_longer_valid">Den här inbjudningskoden är inte längre giltig.</string>
+    <string name="share_clip_label">OpenTailcat-inbjudningskod</string>
+
+    <string name="share_error_stop_sharing_first">Sluta dela innan du ansluter. Delning och VPN kan inte köras samtidigt.</string>
+    <string name="share_error_still_stopping">Delningen håller fortfarande på att stoppas. Vänta en stund innan du ansluter.</string>
+    <string name="share_error_already_active">Delning är redan aktiv.</string>
+    <string name="share_error_disconnect_vpn_first">Koppla från VPN först. Delning och VPN kan inte köras samtidigt.</string>
+    <string name="share_error_start_failed">Delningen kunde inte starta.</string>
+    <string name="share_error_cancelled">Delningen avbröts.</string>
+    <string name="share_error_not_active">Delning är inte aktiv.</string>
+    <string name="share_ended_lost_contact">Kontakten med delningsmotorn förlorades. Delningen har stoppats.</string>
+    <string name="share_ended_vpn_connected">VPN anslöts, så delningen stoppades.</string>
+    <string name="share_ended_expired">Delningsperioden har tagit slut. Koden är inte längre giltig.</string>
+    <string name="share_ended_stopped">Delningen har stoppats.</string>
+
+    <string name="share_engine_ready">Delningsmotorn är redo</string>
+    <string name="share_engine_not_installed">Den inbyggda motorn är inte installerad i den här versionen</string>
+    <string name="share_engine_not_included">Delning ingår inte i den här versionens inbyggda motor</string>
+    <string name="share_engine_not_included_sentence">Delning ingår inte i den här versionens inbyggda motor.</string>
+    <string name="share_error_no_code">Delningsmotorn returnerade ingen kod</string>
+    <string name="share_error_no_status">Delningsmotorn returnerade ingen status</string>
+    <string name="share_error_native_missing">Den inbyggda motorn saknar %1$s</string>
+    <string name="share_error_engine_failed">Delningsmotorn misslyckades</string>
+
+    <string name="share_notif_title">Delar den här telefonen</string>
+    <string name="share_notif_starting">Startar…</string>
+    <string name="share_notif_pending_title">Anslutningsbegäran från enhet</string>
+    <string name="share_notif_pending_text">Öppna OpenTailcat för att granska begäran.</string>
+    <string name="share_notif_summary">%1$s · %2$s · %3$s</string>
+    <plurals name="share_notif_waiting">
+        <item quantity="one">%1$d väntar på godkännande</item>
+        <item quantity="other">%1$d väntar på godkännande</item>
+    </plurals>
+    <string name="share_notif_no_devices">inga enheter</string>
+    <string name="share_notif_no_time_limit">ingen tidsgräns</string>
+    <string name="share_left_hours_minutes">%1$d tim %2$d min</string>
+    <string name="share_left_minutes">%1$d min</string>
+    <string name="share_left_seconds">%1$d s</string>
+    <string name="share_notif_ended_expired_title">Delningen är klar</string>
+    <string name="share_notif_ended_stopped_title">Delningen har stoppats</string>
+    <string name="share_notif_ended_failed_title">Delningen kunde inte fortsätta</string>
+    <string name="share_notif_ended_expired_text">Delningsperioden tog slut. Koden är inte längre giltig.</string>
+    <string name="share_notif_ended_stopped_text">Delningen har stoppats. Koden är inte längre giltig.</string>
+    <string name="share_notif_failed_vpn">Koppla från VPN innan du delar.</string>
+    <string name="share_notif_failed_lost_contact">Kontakten med delningsmotorn förlorades. Öppna OpenTailcat för mer information.</string>
+    <string name="share_notif_failed_relay">Det gick inte att nå något relä. Öppna OpenTailcat för mer information.</string>
+    <string name="share_notif_failed_other">Delningen stoppades på grund av ett fel. Öppna OpenTailcat för mer information.</string>
+</resources>

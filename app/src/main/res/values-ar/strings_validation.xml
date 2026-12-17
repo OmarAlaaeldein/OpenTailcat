@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="token_invalid_format">تنسيق رمز الاتصال غير صالح</string>
+
+    <string name="token_region_embedded">خريطة DERP مضمّنة</string>
+    <string name="token_region_default">DERP الافتراضي</string>
+    <string name="token_region_id">منطقة DERP %1$s</string>
+
+    <string name="token_err_empty">لا يمكن أن يكون رمز الاتصال فارغًا</string>
+    <string name="token_err_too_long">يتجاوز رمز الاتصال الحد الأقصى للطول</string>
+    <string name="token_err_edge_whitespace">يجب ألا يحتوي رمز الاتصال على مسافات في بدايته أو نهايته</string>
+    <string name="token_err_interior_whitespace">يجب ألا يحتوي رمز الاتصال على مسافات داخلية؛ أزِل فواصل الأسطر أو المسافات التي أُضيفت عند اللصق</string>
+    <string name="token_err_prefix">يجب أن يبدأ رمز الاتصال بالبادئة \"tc\" بأحرف صغيرة تمامًا</string>
+    <string name="token_err_empty_payload">لا يمكن أن تكون حمولة رمز الاتصال فارغة</string>
+    <string name="token_err_base64_padded">حشو Base64URL \'=\' غير مسموح به؛ يتطلّب المصدر الأصلي ترميز base64.RawURLEncoding بدون حشو</string>
+    <string name="token_err_base64_char">حرف غير صالح في حمولة رمز الاتصال بترميز Base64URL</string>
+    <string name="token_err_base64_length">طول Base64URL بدون حشو غير صالح (باقي القسمة على 4 يساوي 1)</string>
+    <string name="token_err_base64_decode">ترميز Base64URL غير صالح</string>
+    <string name="token_err_cbor_too_large">تتجاوز حمولة CBOR الحد الأقصى للحجم</string>
+    <string name="token_err_cbor_malformed">بيانات CBOR غير سليمة البنية</string>
+
+    <string name="token_err_unknown_field">حقل غير معروف في رمز الاتصال</string>
+    <plurals name="token_err_node_key_size">
+        <item quantity="zero">يجب أن يكون طول المفتاح العام للعقدة \'p\' %1$d بايت بالضبط</item>
+        <item quantity="one">يجب أن يكون طول المفتاح العام للعقدة \'p\' بايتًا واحدًا بالضبط</item>
+        <item quantity="two">يجب أن يكون طول المفتاح العام للعقدة \'p\' بايتين بالضبط</item>
+        <item quantity="few">يجب أن يكون طول المفتاح العام للعقدة \'p\' %1$d بايتات بالضبط</item>
+        <item quantity="many">يجب أن يكون طول المفتاح العام للعقدة \'p\' %1$d بايتًا بالضبط</item>
+        <item quantity="other">يجب أن يكون طول المفتاح العام للعقدة \'p\' %1$d بايت بالضبط</item>
+    </plurals>
+    <string name="token_err_node_key_zero">لا يمكن أن تكون كل بايتات المفتاح العام للعقدة أصفارًا</string>
+    <plurals name="token_err_disco_key_size">
+        <item quantity="zero">يجب أن يكون طول مفتاح disco العام \'k\' %1$d بايت بالضبط</item>
+        <item quantity="one">يجب أن يكون طول مفتاح disco العام \'k\' بايتًا واحدًا بالضبط</item>
+        <item quantity="two">يجب أن يكون طول مفتاح disco العام \'k\' بايتين بالضبط</item>
+        <item quantity="few">يجب أن يكون طول مفتاح disco العام \'k\' %1$d بايتات بالضبط</item>
+        <item quantity="many">يجب أن يكون طول مفتاح disco العام \'k\' %1$d بايتًا بالضبط</item>
+        <item quantity="other">يجب أن يكون طول مفتاح disco العام \'k\' %1$d بايت بالضبط</item>
+    </plurals>
+    <string name="token_err_disco_key_zero">لا يمكن أن تكون كل بايتات مفتاح disco العام أصفارًا</string>
+    <plurals name="token_err_psk_size">
+        <item quantity="zero">يجب أن يكون طول المفتاح المشترك مسبقًا \'q\' %1$d بايت بالضبط</item>
+        <item quantity="one">يجب أن يكون طول المفتاح المشترك مسبقًا \'q\' بايتًا واحدًا بالضبط</item>
+        <item quantity="two">يجب أن يكون طول المفتاح المشترك مسبقًا \'q\' بايتين بالضبط</item>
+        <item quantity="few">يجب أن يكون طول المفتاح المشترك مسبقًا \'q\' %1$d بايتات بالضبط</item>
+        <item quantity="many">يجب أن يكون طول المفتاح المشترك مسبقًا \'q\' %1$d بايتًا بالضبط</item>
+        <item quantity="other">يجب أن يكون طول المفتاح المشترك مسبقًا \'q\' %1$d بايت بالضبط</item>
+    </plurals>
+    <string name="token_err_psk_zero">لا يمكن أن تكون كل بايتات المفتاح المشترك مسبقًا أصفارًا</string>
+    <string name="token_err_region_id_type">يجب أن يكون معرّف المنطقة \'i\' عددًا صحيحًا موجبًا</string>
+    <string name="token_err_region_id_range">يجب أن يكون معرّف المنطقة \'i\' ضمن النطاق 1..65535</string>
+    <string name="token_err_legacy_region_range">المنطقة الرقمية القديمة \'r\' خارج النطاق</string>
+    <string name="token_err_region_array_empty">لا يمكن أن تكون مصفوفة المناطق المضمّنة \'r\' فارغة</string>
+    <string name="token_err_structured_region">منطقة منظَّمة غير صالحة</string>
+    <string name="token_err_region_type">يجب أن تكون المنطقة \'r\' عددًا صحيحًا (قديم) أو مصفوفة من مناطق DERP</string>
+    <string name="token_err_exp_type">يجب أن يكون الطابع الزمني لانتهاء الصلاحية عددًا صحيحًا</string>
+    <string name="token_err_exp_range">الطابع الزمني لانتهاء الصلاحية خارج النطاق</string>
+    <string name="token_err_iat_type">يجب أن يكون الطابع الزمني للإصدار عددًا صحيحًا</string>
+    <string name="token_err_iat_range">الطابع الزمني للإصدار خارج النطاق</string>
+    <string name="token_err_missing_node_key">المفتاح العام للعقدة \'p\' مفقود وهو مطلوب</string>
+    <string name="token_err_exp_before_iat">لا يمكن أن يكون الطابع الزمني لانتهاء الصلاحية أقدم من الطابع الزمني للإصدار</string>
+    <string name="token_err_synthetic_disco">مفتاح disco الاصطناعي المساوي للمفتاح العام للعقدة غير مسموح به</string>
+    <string name="token_err_expired">انتهت صلاحية رمز الاتصال</string>
+    <string name="token_err_numeric_r_with_disco">يجب أن تستخدم رموز الاتصال الرسمية التي تتضمّن مفتاح disco الحقل \'i\' أو \'r\' المنظَّم، وليس \'r\' الرقمي</string>
+    <string name="token_err_legacy_reissue">مخطط رمز الاتصال القديم ذو r الرقمي يفتقر إلى مفتاح disco منفصل؛ تلزم إعادة الإصدار</string>
+    <string name="token_err_missing_disco_key">رمز الاتصال الرسمي يفتقد مفتاح disco المطلوب \'k\'</string>
+    <string name="token_err_missing_region">تحديد المنطقة مفقود (لا يوجد \'i\' ولا \'r\' صالح)</string>
+    <string name="token_err_derp_wire_type">يحتوي حقل DERP المضمّن على نوع ترميز (wire type) غير صالح وفق المصدر الأصلي</string>
+
+    <string name="token_err_region_entry_not_map">يجب أن يكون إدخال المنطقة المضمّنة خريطة (map)</string>
+    <string name="token_err_region_unknown_field">تحتوي المنطقة المضمّنة على حقل غير معروف</string>
+    <string name="token_err_region_id_invalid_type">معرّف منطقة غير صالح في المنطقة المضمّنة</string>
+    <string name="token_err_region_id_invalid">تحتوي المنطقة المضمّنة على معرّف منطقة غير صالح</string>
+    <string name="token_err_region_nodes_empty">تحتوي المنطقة المضمّنة على مصفوفة عُقد فارغة</string>
+    <string name="token_err_node_not_map">يجب أن تكون عقدة DERP المضمّنة خريطة (map)</string>
+    <string name="token_err_node_insecure">الحقل InsecureForTests غير مسموح به في عقدة DERP المضمّنة</string>
+    <string name="token_err_node_unknown_field">تحتوي عقدة DERP المضمّنة على حقل غير معروف</string>
+    <string name="token_err_node_missing_host">عقدة DERP المضمّنة تفتقد الحقل المطلوب HostName \'h\'</string>
+
+    <string name="token_derp_label_hostname">اسم المضيف</string>
+    <string name="token_err_endpoint_non_ascii">يحتوي %1$s لعقدة DERP المضمّنة على أحرف غير ASCII</string>
+    <string name="token_err_endpoint_none">لا يمكن أن يكون %1$s لعقدة DERP المضمّنة \"none\"</string>
+    <string name="token_err_endpoint_loopback_name">%1$s لعقدة DERP المضمّنة اسم استرجاع (loopback)</string>
+    <string name="token_err_endpoint_colon">يحتوي %1$s لعقدة DERP المضمّنة على \':\' دون أن يكون عنوان IP صالحًا</string>
+    <string name="token_err_endpoint_embeds_ip">يتضمّن %1$s لعقدة DERP المضمّنة عنوان IP</string>
+    <string name="token_err_endpoint_loopback">%1$s لعقدة DERP المضمّنة عنوان استرجاع (loopback)</string>
+    <string name="token_err_endpoint_unspecified">%1$s لعقدة DERP المضمّنة غير محدَّد</string>
+    <string name="token_err_endpoint_link_local">%1$s لعقدة DERP المضمّنة عنوان ربط محلي (link-local)</string>
+    <string name="token_err_endpoint_multicast">%1$s لعقدة DERP المضمّنة عنوان بث متعدد (multicast)</string>
+    <string name="token_err_endpoint_ipv4_compatible">يستخدم %1$s لعقدة DERP المضمّنة صيغة IPv6 المتوافقة مع IPv4 المهملة</string>
+    <string name="token_err_endpoint_local_nat64">يستخدم %1$s لعقدة DERP المضمّنة NAT64 للاستخدام المحلي</string>
+
+    <string name="token_cbor_eof">نهاية غير متوقعة للبيانات (EOF)</string>
+    <string name="token_cbor_length_overflow">تجاوز سعة الطول</string>
+    <string name="token_cbor_indefinite">بيانات CBOR غير محددة الطول غير مسموح بها</string>
+    <string name="token_cbor_reserved_info">معلومات طول محجوزة: %1$s</string>
+    <string name="token_cbor_not_map">كان متوقعًا خريطة CBOR في المستوى الأعلى (النوع الرئيسي 5)، لكن النوع هو %1$s</string>
+    <string name="token_cbor_indefinite_map">الخريطة غير محددة الطول غير مسموح بها</string>
+    <string name="token_cbor_too_many_entries">عدد كبير جدًا من إدخالات الخريطة</string>
+    <string name="token_cbor_key_not_text">يجب أن يكون مفتاح الخريطة سلسلة نصية</string>
+    <string name="token_cbor_key_too_long">طول مفتاح الخريطة يتجاوز الحد</string>
+    <string name="token_cbor_duplicate_key">مفتاح خريطة مكرر في رمز الاتصال</string>
+    <string name="token_cbor_unknown_field">حقل غير معروف أو اسم بديل لحقل في رمز الاتصال</string>
+    <plurals name="token_cbor_trailing">
+        <item quantity="zero">%1$d بايت زائد بعد خريطة CBOR</item>
+        <item quantity="one">بايت واحد زائد بعد خريطة CBOR</item>
+        <item quantity="two">بايتان زائدان بعد خريطة CBOR</item>
+        <item quantity="few">%1$d بايتات زائدة بعد خريطة CBOR</item>
+        <item quantity="many">%1$d بايتًا زائدًا بعد خريطة CBOR</item>
+        <item quantity="other">%1$d بايت زائد بعد خريطة CBOR</item>
+    </plurals>
+    <string name="token_cbor_invalid_utf8_text">السلسلة النصية في CBOR ليست بترميز UTF-8 صالح</string>
+    <string name="token_cbor_invalid_utf8_key">مفتاح الخريطة المتداخلة ليس بترميز UTF-8 صالح</string>
+    <string name="token_cbor_depth">تم تجاوز الحد الأقصى لعمق التداخل</string>
+    <string name="token_cbor_indefinite_items">العناصر غير محددة الطول غير مسموح بها</string>
+    <string name="token_cbor_bytes_too_long">سلسلة البايتات طويلة جدًا</string>
+    <string name="token_cbor_text_too_long">السلسلة النصية طويلة جدًا</string>
+    <string name="token_cbor_array_too_large">المصفوفة كبيرة جدًا</string>
+    <string name="token_cbor_nested_map_too_large">الخريطة المتداخلة كبيرة جدًا</string>
+    <string name="token_cbor_nested_key_not_text">يجب أن يكون المفتاح المتداخل سلسلة نصية</string>
+    <string name="token_cbor_nested_key_too_long">مفتاح الخريطة المتداخلة يتجاوز الحد الأقصى للطول</string>
+    <string name="token_cbor_nested_key_overrun">المفتاح المتداخل يتجاوز بايتات CBOR المتبقية</string>
+    <string name="token_cbor_nested_duplicate">مفتاح مكرر في خريطة متداخلة</string>
+    <string name="token_cbor_float">الأعداد ذات الفاصلة العائمة غير مسموح بها</string>
+    <string name="token_cbor_simple_value">قيمة بسيطة غير متوافقة: %1$s</string>
+    <string name="token_cbor_major_type">نوع رئيسي غير متوافق: %1$s</string>
+
+    <string name="dns_err_empty">لا يمكن أن يكون عنوان IP لخادم DNS فارغًا</string>
+    <string name="dns_err_plain_ip">أدخل عنوان IP رقميًا مجردًا بدون أقواس أو منافذ أو مسارات أو مناطق (zones) أو بادئات CIDR</string>
+    <string name="dns_err_no_port">أدخل عنوان IP رقميًا مجردًا بدون منافذ أو مسارات أو مناطق (zones) أو بادئات CIDR</string>
+    <string name="dns_err_domain">لا يمكن استخدام أسماء النطاقات كعناوين IP لخادم DNS</string>
+    <string name="dns_err_format">تنسيق عنوان IP غير صالح</string>
+    <string name="dns_err_ipv4_octet_count">يجب أن يحتوي عنوان IPv4 على 4 ثُمانيات بالضبط</string>
+    <string name="dns_err_ipv4_octet_invalid">ثُمانية غير صالحة في عنوان IPv4: «%1$s»</string>
+    <string name="dns_err_ipv4_octet_non_numeric">ثُمانية غير رقمية: «%1$s»</string>
+    <string name="dns_err_ipv4_leading_zero">الأصفار البادئة غير مسموح بها في ثُمانيات IPv4</string>
+    <string name="dns_err_ipv4_octet_range">ثُمانية خارج النطاق (0-255): %1$s</string>
+    <string name="dns_err_this_network">لا يمكن استخدام 0.0.0.0/8 كخادم DNS</string>
+    <string name="dns_err_loopback">لا يمكن استخدام عنوان استرجاع (loopback) كخادم DNS للنفق</string>
+    <string name="dns_err_multicast">لا يمكن استخدام عنوان بث متعدد كخادم DNS</string>
+    <string name="dns_err_reserved">لا يمكن استخدام عنوان IPv4 محجوز كخادم DNS</string>
+    <string name="dns_err_private">لا يمكن استخدام عنوان خاص من النطاق %1$s كخادم DNS للنفق (ترفض البوابة الوجهات الخاصة)</string>
+    <string name="dns_err_cgnat">لا يمكن استخدام عنوان NAT على مستوى المشغّل 100.64.0.0/10 كخادم DNS للنفق</string>
+    <string name="dns_err_link_local">لا يمكن استخدام عنوان ربط محلي 169.254.0.0/16 كخادم DNS</string>
+    <string name="dns_err_special_purpose">لا يمكن استخدام عنوان IPv4 مخصّص لأغراض خاصة كخادم DNS</string>
+    <string name="dns_err_documentation_ipv4">لا يمكن استخدام عنوان IPv4 مخصّص للتوثيق كخادم DNS</string>
+    <string name="dns_err_ipv6_format">تنسيق عنوان IPv6 غير صالح</string>
+    <string name="dns_err_ipv6_unspecified">لا يمكن استخدام :: كخادم DNS</string>
+    <string name="dns_err_ipv6_loopback">لا يمكن استخدام عنوان استرجاع IPv6 (::1) كخادم DNS للنفق</string>
+    <string name="dns_err_ipv6_multicast">لا يمكن استخدام عنوان بث متعدد IPv6 كخادم DNS</string>
+    <string name="dns_err_ipv6_link_local">لا يمكن استخدام عنوان ربط محلي IPv6 كخادم DNS</string>
+    <string name="dns_err_ipv6_unique_local">لا يمكن استخدام عنوان IPv6 محلي فريد كخادم DNS</string>
+    <string name="dns_err_ipv6_site_local">لا يمكن استخدام عنوان IPv6 محلي للموقع كخادم DNS</string>
+    <string name="dns_err_ipv4_compatible">لا يمكن استخدام عنوان IPv6 متوافق مع IPv4 كخادم DNS</string>
+    <string name="dns_err_discard_only">لا يمكن استخدام عنوان التجاهل فقط (discard-only) 100::/64 كخادم DNS</string>
+    <string name="dns_err_documentation_ipv6">لا يمكن استخدام عنوان من نطاق التوثيق %1$s كخادم DNS</string>
+    <string name="dns_err_6to4">لا يمكن استخدام عنوان 6to4 2002::/16 كخادم DNS</string>
+    <string name="dns_err_teredo">لا يمكن استخدام عنوان Teredo 2001::/32 كخادم DNS</string>
+    <string name="dns_err_local_nat64">لا يمكن استخدام عنوان NAT64 للاستخدام المحلي 64:ff9b:1::/48 كخادم DNS</string>
+    <string name="dns_gateway_no_ipv6">خادم DNS %1$s يستخدم IPv6، لكن لا يتوفر لهذه البوابة اتصال إنترنت عبر IPv6. استخدم خادم DNS بعنوان IPv4 مثل 1.1.1.1.</string>
+
+    <string name="qr_invalid_dimensions">أبعاد صورة QR غير صالحة</string>
+    <string name="qr_not_found">لم يتم العثور على رمز QR في الصورة.</string>
+    <string name="qr_exactly_one">يجب أن تحتوي الصورة على رمز QR واحد فقط.</string>
+    <string name="qr_not_from_picker">يجب اختيار الصورة من أداة اختيار الصور.</string>
+    <string name="qr_cannot_open">تعذّر فتح صورة QR.</string>
+    <string name="qr_unsupported_image">هذا الملف ليس صورة متوافقة.</string>
+    <string name="qr_too_many_pixels">تحتوي الصورة على عدد كبير جدًا من وحدات البكسل. استخدم صورة أصغر أو لقطة شاشة لرمز QR.</string>
+    <string name="qr_too_large_for_device">الصورة كبيرة جدًا بحيث تتعذّر قراءتها على هذا الجهاز.</string>
+    <string name="qr_file_too_large">صورة QR كبيرة جدًا (الحد الأقصى 16 MB).</string>
+    <string name="qr_cannot_decode">تعذّر فك ترميز صورة QR.</string>
+    <string name="qr_cannot_resize">تعذّر تغيير حجم صورة QR بأمان.</string>
+
+    <string name="profile_unreadable">يتعذّر فك تشفير البوابات المحفوظة حاليًا، لذا تُركت دون تغيير. أعد تشغيل التطبيق، وإذا استمرت المشكلة، فامسح مساحة تخزينه من إعدادات Android ثم أعد الإقران.</string>
+    <string name="profile_invalid_dns">محلّل DNS غير صالح: %1$s</string>
+    <string name="profile_token_expired_on">انتهت صلاحية رمز اتصال البوابة هذا في %1$s</string>
+    <string name="profile_token_legacy">مخطط رمز الاتصال القديم يفتقر إلى مفتاح disco منفصل؛ تلزم إعادة الإصدار</string>
+    <string name="profile_token_empty">لا يمكن أن يكون رمز الاتصال فارغًا</string>
+    <string name="profile_save_failed">تعذّر حفظ ملف تعريف البوابة بأمان</string>
+    <string name="profile_select_failed">تم حفظ البوابة لكن تعذّر تحديدها</string>
+    <string name="profile_not_found">لم يتم العثور على ملف التعريف</string>
+    <string name="profile_dns_save_failed">تعذّر حفظ إعدادات DNS بأمان</string>
+</resources>

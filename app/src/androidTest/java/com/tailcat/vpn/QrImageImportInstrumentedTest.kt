@@ -7,6 +7,9 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
 import com.tailcat.vpn.core.qr.QrImageImporter
+import com.tailcat.vpn.ui.text.UiTextException
+import com.tailcat.vpn.ui.text.resolve
+import com.tailcat.vpn.ui.text.uiText
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -48,9 +51,13 @@ class QrImageImportInstrumentedTest {
 
     @Test fun malformedImageErrorsDoNotExposeContents() {
         val input = "synthetic-private-image-content"
-        val error = assertThrows(IllegalArgumentException::class.java) {
+        val error = assertThrows(UiTextException::class.java) {
             QrImageImporter.decode(ByteArrayInputStream(input.toByteArray()))
         }
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val shown = error.text.resolve(context)
+        assertTrue(shown.isNotBlank())
+        assertFalse(shown.contains(input))
         assertFalse(error.message.orEmpty().contains(input))
     }
 
@@ -66,6 +73,7 @@ class QrImageImportInstrumentedTest {
                 return count
             }
         }
-        assertThrows(IllegalArgumentException::class.java) { QrImageImporter.decode(stream) }
+        val error = assertThrows(UiTextException::class.java) { QrImageImporter.decode(stream) }
+        assertEquals(uiText(R.string.qr_file_too_large), error.text)
     }
 }

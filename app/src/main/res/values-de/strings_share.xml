@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="share_title">Dieses Smartphone teilen</string>
+    <string name="share_no_limit">Kein Limit</string>
+    <string name="share_time_left">Noch %1$s</string>
+
+    <string name="share_setup_intro">Gäste gehen über die IP-Adresse dieses Smartphones ins Internet und verbrauchen dessen Datenvolumen und Akku.</string>
+    <string name="share_blocked_vpn_connected">Zuerst das VPN trennen. Teilen und das Client-VPN können nicht gleichzeitig laufen.</string>
+    <string name="share_duration_title">Dauer</string>
+    <string name="share_duration_hint_timed">Stoppt automatisch bei Ablauf</string>
+    <string name="share_duration_hint_no_limit">Manueller Stopp · Genehmigung erforderlich</string>
+    <string name="share_duration_15_min">15 Min.</string>
+    <string name="share_duration_1_hour">1 Stunde</string>
+    <string name="share_duration_4_hours">4 Stunden</string>
+    <string name="share_duration_24_hours">24 Stunden</string>
+    <string name="share_duration_no_limit">Kein Zeitlimit</string>
+    <string name="share_admission_title">Gerätegenehmigung</string>
+    <string name="share_admission_approval_title">Jedes Gerät genehmigen</string>
+    <string name="share_admission_approval_body">Neue Gäste bleiben ausstehend, bis sie zugelassen werden.</string>
+    <string name="share_admission_open_title">Keine Genehmigung erforderlich</string>
+    <string name="share_admission_open_body">Jeder mit dem Code kann sich bis zum Ablauf verbinden.</string>
+    <string name="share_admission_open_needs_limit">Erfordert ein Zeitlimit, damit ein weitergegebener Code nicht unbegrenzt gültig bleibt.</string>
+    <string name="share_relay_title">Relay</string>
+    <string name="share_relay_automatic">Automatisch</string>
+    <string name="share_relay_custom">Eigenes Relay</string>
+    <string name="share_relay_automatic_body">Nächstgelegenes öffentliches DERP-Relay nach gemessener Latenz.</string>
+    <string name="share_relay_hostname">Relay-Hostname</string>
+    <string name="share_relay_derp_port">DERP-Port</string>
+    <string name="share_relay_stun_port">STUN-Port</string>
+    <string name="share_relay_custom_body">Selbst gehostetes Relay mit gültigem TLS; im Einladungscode enthalten.</string>
+    <string name="share_setup_disclosure">Während des Teilens das Gerät laden oder den Bildschirm eingeschaltet lassen. Die Android-Einstellung „Verbindungen ohne VPN blockieren“ währenddessen deaktivieren.</string>
+    <string name="share_start_sharing">Teilen starten</string>
+
+    <string name="share_relay_error_empty">Relay-Hostnamen eingeben</string>
+    <string name="share_relay_error_url">Nur einen Hostnamen verwenden, keine URL und kein host:port</string>
+    <string name="share_relay_error_invalid">Gültigen DNS-Hostnamen eingeben</string>
+    <string name="share_relay_error_localhost">localhost kann nicht als Relay verwendet werden</string>
+    <string name="share_relay_error_forbidden_host">Dieser Host kann nicht als Relay verwendet werden</string>
+    <string name="share_relay_error_ip">Einen DNS-Namen verwenden, keine IP-Adresse</string>
+    <string name="share_relay_error_embedded_ip">Der Relay-Hostname darf keine IP-Adresse enthalten</string>
+    <string name="share_relay_error_derp_port">DERP-Port muss zwischen 1 und 65535 liegen</string>
+    <string name="share_relay_error_stun_port">STUN-Port muss zwischen 1 und 65535 liegen</string>
+    <string name="share_config_error_relay_derp_port">DERP-Port des Relays muss zwischen 1 und 65535 liegen</string>
+    <string name="share_config_error_relay_stun_port">STUN-Port des Relays muss zwischen 1 und 65535 liegen</string>
+    <string name="share_config_error_no_limit_needs_approval">Teilen ohne Zeitlimit erfordert eine Genehmigung für jedes Gerät</string>
+    <string name="share_config_error_ttl_range">Die Dauer des Teilens muss zwischen 1 Sekunde und 24 Stunden liegen</string>
+    <string name="share_error_invalid_config">Ungültige Konfiguration für das Teilen.</string>
+
+    <string name="share_starting">Exit-Node wird gestartet und mit dem Relay verbunden…</string>
+    <string name="share_code_copied">Einladungscode in die Zwischenablage kopiert</string>
+    <string name="share_pending_title">Genehmigung ausstehend</string>
+    <string name="share_pending_suspicious">Mehr als ein Gerät fordert Zugriff an. Der Code wurde möglicherweise weitergegeben – nur bekannte Geräte genehmigen.</string>
+    <string name="share_approved_title">Genehmigte Geräte</string>
+    <string name="share_no_devices_connected">Noch keine Geräte verbunden.</string>
+    <string name="share_no_approved_devices">Noch keine genehmigten Geräte. Neue Gäste erscheinen oben zur Genehmigung.</string>
+    <string name="share_stop_sharing">Teilen beenden</string>
+    <string name="share_stop_note">Beim Beenden werden die Sitzungsschlüssel sofort verworfen; dieser Code kann nicht wiederverwendet werden.</string>
+    <string name="share_running">Exit-Node aktiv</string>
+    <string name="share_qr_too_large">Der Code ist zu groß für ein QR-Bild. „Einladungscode kopieren“ verwenden.</string>
+    <string name="share_copy_code">Einladungscode kopieren</string>
+    <string name="share_open_access_warning">Offener Zugang: Jeder mit diesem Code kann die Verbindung bis zum Ablauf nutzen.</string>
+    <string name="share_approval_note">Genehmigung erforderlich · Screenshots sind blockiert, solange dieser Code sichtbar ist.</string>
+    <string name="share_stat_approved">Genehmigt</string>
+    <string name="share_stat_transferred">Übertragen</string>
+    <string name="share_stat_open_flows">Aktive Verbindungen</string>
+    <plurals name="share_blocked_attempts">
+        <item quantity="one">%1$d blockierter Versuch, dieses Smartphone oder sein lokales Netzwerk zu erreichen.</item>
+        <item quantity="other">%1$d blockierte Versuche, dieses Smartphone oder sein lokales Netzwerk zu erreichen.</item>
+    </plurals>
+    <string name="share_requesting_connection">Fordert Verbindung an</string>
+    <string name="share_deny">Ablehnen</string>
+    <string name="share_approve">Genehmigen</string>
+    <string name="share_guest_no_flows">Genehmigt, keine aktiven Verbindungen</string>
+    <plurals name="share_guest_open_flows">
+        <item quantity="one">%1$d aktiv</item>
+        <item quantity="other">%1$d aktiv</item>
+    </plurals>
+    <string name="share_guest_idle">Inaktiv</string>
+    <string name="share_remove">Entfernen</string>
+    <string name="share_code_no_longer_valid">Dieser Einladungscode ist nicht mehr gültig.</string>
+    <string name="share_clip_label">OpenTailcat-Einladungscode</string>
+
+    <string name="share_error_stop_sharing_first">Vor dem Verbinden das Teilen beenden. Teilen und das VPN können nicht gleichzeitig laufen.</string>
+    <string name="share_error_still_stopping">Das Teilen wird noch beendet. Vor dem Verbinden einen Moment warten.</string>
+    <string name="share_error_already_active">Teilen ist bereits aktiv.</string>
+    <string name="share_error_disconnect_vpn_first">Zuerst das VPN trennen. Teilen und das VPN können nicht gleichzeitig laufen.</string>
+    <string name="share_error_start_failed">Teilen konnte nicht gestartet werden.</string>
+    <string name="share_error_cancelled">Teilen wurde abgebrochen.</string>
+    <string name="share_error_not_active">Teilen ist nicht aktiv.</string>
+    <string name="share_ended_lost_contact">Verbindung zur Teilen-Engine verloren. Teilen beendet.</string>
+    <string name="share_ended_vpn_connected">Das VPN wurde verbunden, daher wurde das Teilen beendet.</string>
+    <string name="share_ended_expired">Der Zeitraum für das Teilen ist abgelaufen. Der Code ist nicht mehr gültig.</string>
+    <string name="share_ended_stopped">Teilen beendet.</string>
+
+    <string name="share_engine_ready">Teilen-Engine bereit</string>
+    <string name="share_engine_not_installed">Die native Engine ist in diesem Build nicht installiert</string>
+    <string name="share_engine_not_included">Teilen ist in der nativen Engine dieses Builds nicht enthalten</string>
+    <string name="share_engine_not_included_sentence">Teilen ist in der nativen Engine dieses Builds nicht enthalten.</string>
+    <string name="share_error_no_code">Die Teilen-Engine hat keinen Code zurückgegeben</string>
+    <string name="share_error_no_status">Die Teilen-Engine hat keinen Status zurückgegeben</string>
+    <string name="share_error_native_missing">In der nativen Engine fehlt %1$s</string>
+    <string name="share_error_engine_failed">Die Teilen-Engine ist fehlgeschlagen</string>
+
+    <string name="share_notif_title">Smartphone wird geteilt</string>
+    <string name="share_notif_starting">Wird gestartet…</string>
+    <string name="share_notif_pending_title">Verbindungsanfrage eines Geräts</string>
+    <string name="share_notif_pending_text">OpenTailcat öffnen, um die Anfrage zu prüfen.</string>
+    <string name="share_notif_summary">%1$s · %2$s · %3$s</string>
+    <plurals name="share_notif_waiting">
+        <item quantity="one">%1$d wartet auf Genehmigung</item>
+        <item quantity="other">%1$d warten auf Genehmigung</item>
+    </plurals>
+    <string name="share_notif_no_devices">keine Geräte</string>
+    <string name="share_notif_no_time_limit">kein Zeitlimit</string>
+    <string name="share_left_hours_minutes">%1$d Std. %2$d Min.</string>
+    <string name="share_left_minutes">%1$d Min.</string>
+    <string name="share_left_seconds">%1$d Sek.</string>
+    <string name="share_notif_ended_expired_title">Teilen abgeschlossen</string>
+    <string name="share_notif_ended_stopped_title">Teilen beendet</string>
+    <string name="share_notif_ended_failed_title">Teilen konnte nicht fortgesetzt werden</string>
+    <string name="share_notif_ended_expired_text">Der Zeitraum für das Teilen ist abgelaufen. Der Code ist nicht mehr gültig.</string>
+    <string name="share_notif_ended_stopped_text">Teilen beendet. Der Code ist nicht mehr gültig.</string>
+    <string name="share_notif_failed_vpn">Vor dem Teilen das VPN trennen.</string>
+    <string name="share_notif_failed_lost_contact">Verbindung zur Teilen-Engine verloren. Details in OpenTailcat ansehen.</string>
+    <string name="share_notif_failed_relay">Kein Relay erreichbar. Details in OpenTailcat ansehen.</string>
+    <string name="share_notif_failed_other">Teilen wegen eines Fehlers beendet. Details in OpenTailcat ansehen.</string>
+</resources>

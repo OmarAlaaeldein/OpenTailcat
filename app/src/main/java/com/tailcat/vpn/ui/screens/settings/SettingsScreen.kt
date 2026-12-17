@@ -43,12 +43,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tailcat.vpn.BuildConfig
+import com.tailcat.vpn.R
 import com.tailcat.vpn.TailcatApplication
 import com.tailcat.vpn.core.geo.CountryInfo
+import com.tailcat.vpn.ui.text.ltr
+import com.tailcat.vpn.ui.text.ltrContent
+import com.tailcat.vpn.ui.text.resolve
 import com.tailcat.vpn.ui.theme.BorderSubtle
 import com.tailcat.vpn.ui.theme.SurfaceElevated
 import com.tailcat.vpn.ui.theme.TailcatText
@@ -80,7 +86,8 @@ fun SettingsScreen(
     if (updatesViewModel != null) {
         LaunchedEffect(updatesViewModel) {
             updatesViewModel.uiEvent.collect { message ->
-                scope.launch { snackbarHostState.showSnackbar(message) }
+                val text = message.resolve(context)
+                scope.launch { snackbarHostState.showSnackbar(text) }
             }
         }
     }
@@ -127,15 +134,19 @@ fun SettingsScreen(
                     title = {
                         Text(
                             text = when (activeSubScreen) {
-                                SettingsSubScreen.APPS -> "Split tunnel apps"
-                                SettingsSubScreen.COUNTRIES -> "Country filter"
+                                SettingsSubScreen.APPS -> stringResource(R.string.settings_split_tunnel_title)
+                                SettingsSubScreen.COUNTRIES -> stringResource(R.string.country_filter_title)
                             },
                             color = TextPrimary
                         )
                     },
                     navigationIcon = {
                         IconButton(onClick = { onSubScreenChange(null) }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = TextPrimary)
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                stringResource(R.string.common_back),
+                                tint = TextPrimary
+                            )
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
@@ -154,13 +165,13 @@ fun SettingsScreen(
                             .padding(horizontal = 16.dp, vertical = 10.dp)
                     ) {
                         Text(
-                            text = "Settings",
+                            text = stringResource(R.string.settings_title),
                             style = MaterialTheme.typography.headlineLarge,
                             color = TextPrimary
                         )
                         Text(
-                            text = "v${BuildConfig.VERSION_NAME}",
-                            style = TailcatText.MonoSmall,
+                            text = ltr("v${BuildConfig.VERSION_NAME}"),
+                            style = TailcatText.MonoSmall.ltrContent(),
                             color = TextMuted
                         )
                     }
@@ -221,7 +232,7 @@ fun SettingsScreen(
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
                 ) {
-                    SettingsSectionLabel("Network")
+                    SettingsSectionLabel(stringResource(R.string.settings_section_network))
                     ActiveProfileDnsCard(app)
                     SettingsRowDivider()
                     ProfileDefaultsCard(
@@ -234,24 +245,28 @@ fun SettingsScreen(
                     SettingsRowDivider()
                     val excludedCount = excludedApps.size
                     SettingsNavRow(
-                        title = "Split tunnel apps",
-                        subtitle = "Selected apps bypass the VPN directly",
-                        value = if (excludedCount == 1) "1 app" else "$excludedCount apps",
+                        title = stringResource(R.string.settings_split_tunnel_title),
+                        subtitle = stringResource(R.string.settings_split_tunnel_subtitle),
+                        value = pluralStringResource(R.plurals.settings_split_tunnel_count, excludedCount, excludedCount),
                         valueColor = if (excludedCount > 0) YellowWarning else TextSecondary,
                         onClick = { onSubScreenChange(SettingsSubScreen.APPS) }
                     )
                     SettingsRowDivider()
                     val blockedCount = blockedCountries.size
                     SettingsNavRow(
-                        title = "Country filter",
-                        subtitle = "Refuse traffic to offline RIR ranges",
-                        value = if (blockedCount > 0) "$blockedCount blocked" else "Off",
+                        title = stringResource(R.string.country_filter_title),
+                        subtitle = stringResource(R.string.country_filter_subtitle),
+                        value = if (blockedCount > 0) {
+                            pluralStringResource(R.plurals.country_blocked_count, blockedCount, blockedCount)
+                        } else {
+                            stringResource(R.string.common_off)
+                        },
                         onClick = { onSubScreenChange(SettingsSubScreen.COUNTRIES) }
                     )
                     SettingsRowDivider()
                     AlwaysOnCard()
 
-                    SettingsSectionLabel("Diagnostics & app")
+                    SettingsSectionLabel(stringResource(R.string.settings_section_diagnostics_app))
                     DiagnosticsCard(
                         debugMode = debugMode,
                         onDebugModeChange = { checked ->

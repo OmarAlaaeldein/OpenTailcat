@@ -30,11 +30,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.tailcat.vpn.R
 import com.tailcat.vpn.TailcatApplication
 import com.tailcat.vpn.core.model.TunnelState
 import com.tailcat.vpn.service.SplitTunnelExclusions
+import com.tailcat.vpn.ui.text.isolateLtr
+import com.tailcat.vpn.ui.text.ltr
+import com.tailcat.vpn.ui.text.ltrContent
 import com.tailcat.vpn.ui.theme.AccentMint
 import com.tailcat.vpn.ui.theme.TailcatButtons
 import com.tailcat.vpn.ui.theme.TailcatShapes
@@ -89,14 +99,25 @@ internal fun AppExclusionsTab(
     excludedApps: Set<String>,
     onExcludedAppsChange: (Set<String>) -> Unit
 ) {
-    // Re-filtered only when the list or the query changes, not on every
-    // recomposition (the list can hold hundreds of apps).
-    val visibleApps = remember(installedApps, excludedApps, appQuery) {
+    val resources = LocalContext.current.resources
+    val configuration = LocalConfiguration.current
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    // Re-filtered only when the list, the query or the locale changes, not on
+    // every recomposition (the list can hold hundreds of apps).
+    val visibleApps = remember(installedApps, excludedApps, appQuery, configuration, rtl) {
         val installed = installedApps.orEmpty()
         val installedPackages = installed.mapTo(HashSet(installed.size)) { it.packageName }
         val uninstalledExcluded = (excludedApps - installedPackages)
             .sorted()
-            .map { pkg -> AppInfoItem(packageName = pkg, appName = "$pkg (not installed)") }
+            .map { pkg ->
+                AppInfoItem(
+                    packageName = pkg,
+                    appName = resources.getString(
+                        R.string.settings_apps_not_installed,
+                        if (rtl) isolateLtr(pkg) else pkg
+                    )
+                )
+            }
         (uninstalledExcluded + installed).filter { item ->
             appQuery.isBlank() ||
                 item.appName.contains(appQuery, ignoreCase = true) ||
@@ -113,7 +134,7 @@ internal fun AppExclusionsTab(
             value = appQuery,
             onValueChange = onAppQueryChange,
             singleLine = true,
-            placeholder = { Text("Search apps", color = TextMuted) },
+            placeholder = { Text(stringResource(R.string.settings_apps_search), color = TextMuted) },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 10.dp)
@@ -127,8 +148,7 @@ internal fun AppExclusionsTab(
             item {
                 val appliedExclusions by app.tunnelController.appliedExclusions.collectAsStateWithLifecycle()
                 Text(
-                    "Selected apps bypass the VPN and use the device network directly. Changes apply " +
-                        "the next time the tunnel starts. The tunnel is not leak-free while any app is excluded.",
+                    stringResource(R.string.settings_apps_intro),
                     style = MaterialTheme.typography.bodyMedium.copy(color = TextSecondary),
                     modifier = Modifier.padding(bottom = 12.dp, top = 6.dp)
                 )
@@ -137,20 +157,20 @@ internal fun AppExclusionsTab(
                     appliedExclusions != null && excludedApps != appliedExclusions
                 ) {
                     Text(
-                        "The exclusion list changed while the tunnel is active. Disconnect and reconnect to apply it.",
+                        stringResource(R.string.settings_apps_changed_while_active),
                         style = MaterialTheme.typography.bodySmall.copy(color = YellowWarning),
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
                 } else if (tunnelState != TunnelState.DISCONNECTED) {
                     Text(
-                        "Changes take effect on the next connection.",
+                        stringResource(R.string.settings_changes_next_connection),
                         style = MaterialTheme.typography.bodySmall.copy(color = TextMuted),
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
                 }
                 if (installedApps == null) {
                     Text(
-                        "Loading installed apps…",
+                        stringResource(R.string.settings_apps_loading),
                         style = MaterialTheme.typography.bodySmall.copy(color = TextMuted),
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
@@ -188,19 +208,23 @@ internal fun AppExclusionsTab(
                         Text(item.appName, style = MaterialTheme.typography.bodyLarge)
                         Text(
                             item.packageName,
-                            style = MaterialTheme.typography.labelMedium.copy(color = TextMuted)
+                            style = MaterialTheme.typography.labelMedium.ltrContent().copy(color = TextMuted)
                         )
                         if (item.sharedWith.isNotEmpty()) {
+                            val shown = item.sharedWith.take(3).map { ltr(it) }.joinToString()
+                            val more = item.sharedWith.size - 3
                             Text(
-                                "Shares its network identity with ${item.sharedWith.take(3).joinToString()}" +
-                                    (if (item.sharedWith.size > 3) " and ${item.sharedWith.size - 3} more" else "") +
-                                    "; excluding one excludes all of them.",
+                                if (more > 0) {
+                                    pluralStringResource(R.plurals.settings_apps_shared_uid_more, more, shown, more)
+                                } else {
+                                    stringResource(R.string.settings_apps_shared_uid, shown)
+                                },
                                 style = MaterialTheme.typography.labelMedium.copy(color = YellowWarning)
                             )
                         }
                         if (SplitTunnelExclusions.isSystemUid(item.uid)) {
                             Text(
-                                "System component (uid ${item.uid}).",
+                                stringResource(R.string.settings_apps_system_uid, ltr(item.uid.toString())),
                                 style = MaterialTheme.typography.labelMedium.copy(color = YellowWarning)
                             )
                         }

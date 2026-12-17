@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_service_desc">การเชื่อมต่อ VPN ของ OpenTailcat</string>
+    <string name="vpn_channel_name">สถานะ VPN</string>
+    <string name="vpn_channel_desc">สถานะการเชื่อมต่อและสถิติการรับส่งข้อมูล</string>
+    <string name="share_channel_name">การแชร์การเชื่อมต่อ</string>
+    <string name="share_channel_desc">แสดงขณะที่โทรศัพท์เครื่องนี้กำลังแชร์การเชื่อมต่อ</string>
+    <string name="share_alert_channel_name">คำขอการแชร์</string>
+    <string name="share_alert_channel_desc">แจ้งเตือนเมื่อมีอุปกรณ์ขอเชื่อมต่อ</string>
+    <string name="common_cancel">ยกเลิก</string>
+    <string name="common_close">ปิด</string>
+    <string name="common_delete">ลบ</string>
+    <string name="common_retry">ลองอีกครั้ง</string>
+    <string name="common_back">กลับ</string>
+    <string name="common_off">ปิด</string>
+    <string name="common_unknown">ไม่ทราบ</string>
+    <string name="common_request_failed">คำขอล้มเหลว</string>
+    <plurals name="common_devices">
+        <item quantity="other">อุปกรณ์ %d เครื่อง</item>
+    </plurals>
+</resources>

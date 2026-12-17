@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_title">Κοινή χρήση αυτού του τηλεφώνου</string>
+    <string name="share_no_limit">Χωρίς όριο</string>
+    <string name="share_time_left">Απομένουν %1$s</string>
+
+    <string name="share_setup_intro">Οι επισκέπτες βγαίνουν στο διαδίκτυο μέσω της διεύθυνσης IP αυτού του τηλεφώνου και χρησιμοποιούν τα δεδομένα και την μπαταρία σας.</string>
+    <string name="share_blocked_vpn_connected">Αποσυνδέστε πρώτα το VPN. Η κοινή χρήση και το VPN πελάτη δεν μπορούν να λειτουργούν ταυτόχρονα.</string>
+    <string name="share_duration_title">Διάρκεια</string>
+    <string name="share_duration_hint_timed">Αυτόματη διακοπή στη λήξη</string>
+    <string name="share_duration_hint_no_limit">Χειροκίνητη διακοπή · απαιτείται έγκριση</string>
+    <string name="share_duration_15_min">15 λεπτά</string>
+    <string name="share_duration_1_hour">1 ώρα</string>
+    <string name="share_duration_4_hours">4 ώρες</string>
+    <string name="share_duration_24_hours">24 ώρες</string>
+    <string name="share_duration_no_limit">Χωρίς χρονικό όριο</string>
+    <string name="share_admission_title">Έγκριση συσκευών</string>
+    <string name="share_admission_approval_title">Έγκριση κάθε συσκευής</string>
+    <string name="share_admission_approval_body">Οι νέοι επισκέπτες παραμένουν σε αναμονή μέχρι να τους επιτρέψετε.</string>
+    <string name="share_admission_open_title">Χωρίς έγκριση</string>
+    <string name="share_admission_open_body">Οποιοσδήποτε έχει τον κωδικό μπορεί να συνδεθεί μέχρι να λήξει.</string>
+    <string name="share_admission_open_needs_limit">Απαιτεί χρονικό όριο, ώστε ένας κωδικός που διέρρευσε να μην ισχύει επ᾽ αόριστον.</string>
+    <string name="share_relay_title">Αναμεταδότης</string>
+    <string name="share_relay_automatic">Αυτόματα</string>
+    <string name="share_relay_custom">Προσαρμοσμένος αναμεταδότης</string>
+    <string name="share_relay_automatic_body">Ο πλησιέστερος δημόσιος αναμεταδότης DERP βάσει μετρημένης καθυστέρησης.</string>
+    <string name="share_relay_hostname">Όνομα κεντρικού υπολογιστή αναμεταδότη</string>
+    <string name="share_relay_derp_port">Θύρα DERP</string>
+    <string name="share_relay_stun_port">Θύρα STUN</string>
+    <string name="share_relay_custom_body">Αναμεταδότης δικής σας φιλοξενίας με έγκυρο TLS· ενσωματώνεται στον κωδικό πρόσκλησης.</string>
+    <string name="share_setup_disclosure">Κατά την κοινή χρήση, κρατήστε τη συσκευή σε φόρτιση ή την οθόνη ενεργή. Όσο είναι ενεργή, απενεργοποιήστε τη ρύθμιση «Αποκλεισμός συνδέσεων χωρίς VPN» του Android.</string>
+    <string name="share_start_sharing">Έναρξη κοινής χρήσης</string>
+
+    <string name="share_relay_error_empty">Εισαγάγετε το όνομα κεντρικού υπολογιστή του αναμεταδότη</string>
+    <string name="share_relay_error_url">Χρησιμοποιήστε μόνο όνομα κεντρικού υπολογιστή, όχι URL ή host:port</string>
+    <string name="share_relay_error_invalid">Εισαγάγετε ένα έγκυρο όνομα κεντρικού υπολογιστή DNS</string>
+    <string name="share_relay_error_localhost">Το localhost δεν μπορεί να χρησιμοποιηθεί ως αναμεταδότης</string>
+    <string name="share_relay_error_forbidden_host">Αυτός ο κεντρικός υπολογιστής δεν μπορεί να χρησιμοποιηθεί ως αναμεταδότης</string>
+    <string name="share_relay_error_ip">Χρησιμοποιήστε όνομα DNS, όχι διεύθυνση IP</string>
+    <string name="share_relay_error_embedded_ip">Το όνομα κεντρικού υπολογιστή του αναμεταδότη δεν μπορεί να περιέχει διεύθυνση IP</string>
+    <string name="share_relay_error_derp_port">Η θύρα DERP πρέπει να είναι μεταξύ 1 και 65535</string>
+    <string name="share_relay_error_stun_port">Η θύρα STUN πρέπει να είναι μεταξύ 1 και 65535</string>
+    <string name="share_config_error_relay_derp_port">Η θύρα DERP του αναμεταδότη πρέπει να είναι μεταξύ 1 και 65535</string>
+    <string name="share_config_error_relay_stun_port">Η θύρα STUN του αναμεταδότη πρέπει να είναι μεταξύ 1 και 65535</string>
+    <string name="share_config_error_no_limit_needs_approval">Η κοινή χρήση χωρίς χρονικό όριο απαιτεί έγκριση για κάθε συσκευή</string>
+    <string name="share_config_error_ttl_range">Ο χρόνος κοινής χρήσης πρέπει να είναι από 1 δευτερόλεπτο έως 24 ώρες</string>
+    <string name="share_error_invalid_config">Μη έγκυρη διαμόρφωση κοινής χρήσης.</string>
+
+    <string name="share_starting">Εκκίνηση κόμβου εξόδου και σύνδεση στον αναμεταδότη…</string>
+    <string name="share_code_copied">Ο κωδικός πρόσκλησης αντιγράφηκε στο πρόχειρο</string>
+    <string name="share_pending_title">Σε αναμονή έγκρισης</string>
+    <string name="share_pending_suspicious">Περισσότερες από μία συσκευές ζητούν πρόσβαση. Ο κωδικός μπορεί να έχει διαρρεύσει — εγκρίνετε μόνο συσκευές που αναγνωρίζετε.</string>
+    <string name="share_approved_title">Εγκεκριμένες συσκευές</string>
+    <string name="share_no_devices_connected">Δεν έχουν συνδεθεί ακόμη συσκευές.</string>
+    <string name="share_no_approved_devices">Δεν υπάρχουν ακόμη εγκεκριμένες συσκευές. Οι νέοι επισκέπτες εμφανίζονται παραπάνω για έγκριση.</string>
+    <string name="share_stop_sharing">Διακοπή κοινής χρήσης</string>
+    <string name="share_stop_note">Η διακοπή απορρίπτει αμέσως τα κλειδιά της συνεδρίας· αυτός ο κωδικός δεν μπορεί να χρησιμοποιηθεί ξανά.</string>
+    <string name="share_running">Ο κόμβος εξόδου λειτουργεί</string>
+    <string name="share_qr_too_large">Ο κωδικός είναι πολύ μεγάλος για εικόνα QR. Χρησιμοποιήστε την Αντιγραφή κωδικού πρόσκλησης.</string>
+    <string name="share_copy_code">Αντιγραφή κωδικού πρόσκλησης</string>
+    <string name="share_open_access_warning">Ανοιχτή πρόσβαση: οποιοσδήποτε έχει αυτόν τον κωδικό μπορεί να χρησιμοποιεί τη σύνδεσή σας μέχρι τη λήξη.</string>
+    <string name="share_approval_note">Απαιτείται έγκριση · Τα στιγμιότυπα οθόνης αποκλείονται όσο εμφανίζεται αυτός ο κωδικός.</string>
+    <string name="share_stat_approved">Εγκεκριμένες</string>
+    <string name="share_stat_transferred">Μεταφέρθηκαν</string>
+    <string name="share_stat_open_flows">Ανοιχτές ροές</string>
+    <plurals name="share_blocked_attempts">
+        <item quantity="one">%1$d αποκλεισμένη απόπειρα πρόσβασης σε αυτό το τηλέφωνο ή στο τοπικό του δίκτυο.</item>
+        <item quantity="other">%1$d αποκλεισμένες απόπειρες πρόσβασης σε αυτό το τηλέφωνο ή στο τοπικό του δίκτυο.</item>
+    </plurals>
+    <string name="share_requesting_connection">Ζητά σύνδεση</string>
+    <string name="share_deny">Απόρριψη</string>
+    <string name="share_approve">Έγκριση</string>
+    <string name="share_guest_no_flows">Εγκρίθηκε, καμία ενεργή ροή</string>
+    <plurals name="share_guest_open_flows">
+        <item quantity="one">%1$d ανοιχτή</item>
+        <item quantity="other">%1$d ανοιχτές</item>
+    </plurals>
+    <string name="share_guest_idle">Αδρανής</string>
+    <string name="share_remove">Αφαίρεση</string>
+    <string name="share_code_no_longer_valid">Αυτός ο κωδικός πρόσκλησης δεν ισχύει πλέον.</string>
+    <string name="share_clip_label">Κωδικός κοινής χρήσης OpenTailcat</string>
+
+    <string name="share_error_stop_sharing_first">Διακόψτε την κοινή χρήση πριν από τη σύνδεση. Η κοινή χρήση και το VPN δεν μπορούν να λειτουργούν ταυτόχρονα.</string>
+    <string name="share_error_still_stopping">Η κοινή χρήση διακόπτεται ακόμη. Περιμένετε λίγο πριν συνδεθείτε.</string>
+    <string name="share_error_already_active">Η κοινή χρήση είναι ήδη ενεργή.</string>
+    <string name="share_error_disconnect_vpn_first">Αποσυνδέστε πρώτα το VPN. Η κοινή χρήση και το VPN δεν μπορούν να λειτουργούν ταυτόχρονα.</string>
+    <string name="share_error_start_failed">Δεν ήταν δυνατή η έναρξη της κοινής χρήσης.</string>
+    <string name="share_error_cancelled">Η κοινή χρήση ακυρώθηκε.</string>
+    <string name="share_error_not_active">Η κοινή χρήση δεν είναι ενεργή.</string>
+    <string name="share_ended_lost_contact">Χάθηκε η επικοινωνία με τη μηχανή κοινής χρήσης. Η κοινή χρήση διακόπηκε.</string>
+    <string name="share_ended_vpn_connected">Το VPN συνδέθηκε, οπότε η κοινή χρήση διακόπηκε.</string>
+    <string name="share_ended_expired">Η περίοδος κοινής χρήσης έληξε. Ο κωδικός δεν ισχύει πλέον.</string>
+    <string name="share_ended_stopped">Η κοινή χρήση διακόπηκε.</string>
+
+    <string name="share_engine_ready">Η μηχανή κοινής χρήσης είναι έτοιμη</string>
+    <string name="share_engine_not_installed">Η εγγενής μηχανή δεν είναι εγκατεστημένη σε αυτή την έκδοση</string>
+    <string name="share_engine_not_included">Η κοινή χρήση δεν περιλαμβάνεται στην εγγενή μηχανή αυτής της έκδοσης</string>
+    <string name="share_engine_not_included_sentence">Η κοινή χρήση δεν περιλαμβάνεται στην εγγενή μηχανή αυτής της έκδοσης.</string>
+    <string name="share_error_no_code">Η μηχανή κοινής χρήσης δεν επέστρεψε κωδικό</string>
+    <string name="share_error_no_status">Η μηχανή κοινής χρήσης δεν επέστρεψε κατάσταση</string>
+    <string name="share_error_native_missing">Από την εγγενή μηχανή λείπει η %1$s</string>
+    <string name="share_error_engine_failed">Η μηχανή κοινής χρήσης απέτυχε</string>
+
+    <string name="share_notif_title">Κοινή χρήση αυτού του τηλεφώνου</string>
+    <string name="share_notif_starting">Εκκίνηση…</string>
+    <string name="share_notif_pending_title">Αίτημα σύνδεσης συσκευής</string>
+    <string name="share_notif_pending_text">Ανοίξτε το OpenTailcat για να εξετάσετε το αίτημα.</string>
+    <string name="share_notif_summary">%1$s · %2$s · %3$s</string>
+    <plurals name="share_notif_waiting">
+        <item quantity="one">%1$d σε αναμονή έγκρισης</item>
+        <item quantity="other">%1$d σε αναμονή έγκρισης</item>
+    </plurals>
+    <string name="share_notif_no_devices">καμία συσκευή</string>
+    <string name="share_notif_no_time_limit">χωρίς χρονικό όριο</string>
+    <string name="share_left_hours_minutes">%1$d ώρ. %2$d λεπ.</string>
+    <string name="share_left_minutes">%1$d λεπ.</string>
+    <string name="share_left_seconds">%1$d δευτ.</string>
+    <string name="share_notif_ended_expired_title">Η κοινή χρήση ολοκληρώθηκε</string>
+    <string name="share_notif_ended_stopped_title">Η κοινή χρήση διακόπηκε</string>
+    <string name="share_notif_ended_failed_title">Η κοινή χρήση δεν μπόρεσε να συνεχιστεί</string>
+    <string name="share_notif_ended_expired_text">Η περίοδος κοινής χρήσης έληξε. Ο κωδικός δεν ισχύει πλέον.</string>
+    <string name="share_notif_ended_stopped_text">Η κοινή χρήση διακόπηκε. Ο κωδικός δεν ισχύει πλέον.</string>
+    <string name="share_notif_failed_vpn">Αποσυνδέστε το VPN πριν από την κοινή χρήση.</string>
+    <string name="share_notif_failed_lost_contact">Χάθηκε η επικοινωνία με τη μηχανή κοινής χρήσης. Ανοίξτε το OpenTailcat για λεπτομέρειες.</string>
+    <string name="share_notif_failed_relay">Δεν ήταν δυνατή η πρόσβαση σε αναμεταδότη. Ανοίξτε το OpenTailcat για λεπτομέρειες.</string>
+    <string name="share_notif_failed_other">Η κοινή χρήση διακόπηκε λόγω σφάλματος. Ανοίξτε το OpenTailcat για λεπτομέρειες.</string>
+</resources>

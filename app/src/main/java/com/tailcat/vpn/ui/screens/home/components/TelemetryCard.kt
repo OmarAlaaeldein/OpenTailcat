@@ -39,12 +39,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.tailcat.vpn.R
 import com.tailcat.vpn.core.metrics.TrafficFormat
 import com.tailcat.vpn.core.model.DnsPolicy
 import com.tailcat.vpn.core.model.EgressInfo
@@ -54,6 +57,10 @@ import com.tailcat.vpn.core.model.TunnelState
 import com.tailcat.vpn.service.AlwaysOnStatus
 import com.tailcat.vpn.service.LockdownProbe
 import com.tailcat.vpn.service.VpnInterfaceSpec
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.asString
+import com.tailcat.vpn.ui.text.ltr
+import com.tailcat.vpn.ui.text.uiText
 import com.tailcat.vpn.ui.theme.AccentMint
 import com.tailcat.vpn.ui.theme.BorderSubtle
 import com.tailcat.vpn.ui.theme.MintBorder
@@ -104,13 +111,18 @@ fun ConnectionOverview(
     val egress = TelemetryDisplay.egress(metrics, egressInfo.ip, nowSec, tunnelState)
     val deviceLookup = !tunnelActive && TelemetryDisplay.canShowDeviceIp(tunnelState)
     val hops = TelemetryDisplay.routeHops(tunnelState, metrics, nowSec)
-    val statusText = TelemetryDisplay.statusLabel(tunnelState, isDeviceOffline, engineAvailable)
-    val statusSubtitle = if (tunnelState == TunnelState.DISCONNECTED && !hasProfiles && !isDeviceOffline && engineAvailable) {
-        "Tap to pair a gateway"
+    val statusText = TelemetryDisplay.statusLabel(tunnelState, isDeviceOffline, engineAvailable).asString()
+    val statusSubtitleText = if (tunnelState == TunnelState.DISCONNECTED && !hasProfiles && !isDeviceOffline && engineAvailable) {
+        uiText(R.string.home_subtitle_tap_to_pair)
     } else {
         TelemetryDisplay.statusSubtitle(tunnelState, metrics, isDeviceOffline, engineAvailable)
     }
-    val rttBadge = if (tunnelState != TunnelState.DISCONNECTED) TelemetryDisplay.rttBadge(metrics, nowSec) else null
+    val statusSubtitle = statusSubtitleText.asString()
+    val rttBadge = if (tunnelState != TunnelState.DISCONNECTED) {
+        TelemetryDisplay.rttBadge(metrics, nowSec)?.asDisplayText()
+    } else {
+        null
+    }
     val mtu = activeProfile?.mtu ?: 1280
 
     val statusDotColor = when {
@@ -205,15 +217,19 @@ fun ConnectionOverview(
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
                 val deviceLocation = listOfNotNull(egressInfo.city, egressInfo.country).joinToString(", ")
+                val egressValue = egress.value.asDisplayText()
                 val deviceValue = when {
+                    // Interface and protocol names only; not translated.
                     tunnelActive && metrics.ipv6Egress -> "TUN · IPv4 + IPv6"
                     tunnelActive -> "TUN · IPv4"
-                    tunnelState == TunnelState.CONNECTING || tunnelState == TunnelState.RECONNECTING -> "Starting TUN"
-                    deviceLocation.isNotBlank() -> "${egress.value} · $deviceLocation"
-                    else -> egress.value
+                    tunnelState == TunnelState.CONNECTING || tunnelState == TunnelState.RECONNECTING ->
+                        stringResource(R.string.home_route_starting_tun)
+                    // Address and location are independent values; the separator stays in code.
+                    deviceLocation.isNotBlank() -> "$egressValue · $deviceLocation"
+                    else -> egressValue
                 }
                 RouteHopLine(
-                    label = "This device",
+                    label = stringResource(R.string.home_route_this_device),
                     value = deviceValue,
                     state = hops.device,
                     showConnector = true,
@@ -235,7 +251,7 @@ fun ConnectionOverview(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Refresh,
-                                        contentDescription = "Refresh IP",
+                                        contentDescription = stringResource(R.string.home_refresh_ip),
                                         tint = TextMuted,
                                         modifier = Modifier.size(15.dp)
                                     )
@@ -247,16 +263,19 @@ fun ConnectionOverview(
                     }
                 )
 
-                val gatewayLabel = activeProfile?.name ?: "No gateway"
+                val gatewayLabel = activeProfile?.name ?: stringResource(R.string.home_route_no_gateway)
                 val gatewayValue = when {
-                    activeProfile == null -> "Pair a tc… token"
+                    activeProfile == null -> stringResource(R.string.home_route_pair_token)
                     tunnelState == TunnelState.DISCONNECTED -> {
-                        val region = activeProfile.derpRegionId?.let { "Region $it" } ?: "Default"
+                        val region = activeProfile.derpRegionId
+                            ?.let { stringResource(R.string.home_region_id, it.toString()) }
+                            ?: stringResource(R.string.home_route_default_region)
                         val keyTag = TelemetryDisplay.shortKey(activeProfile.serverPublicKey)
-                        if (keyTag.isNotEmpty()) "$region · $keyTag" else region
+                        if (keyTag.isNotEmpty()) "$region · ${ltr(keyTag)}" else region
                     }
-                    tunnelState == TunnelState.CONNECTING || tunnelState == TunnelState.RECONNECTING -> "Handshaking…"
-                    else -> TelemetryDisplay.transport(metrics).text
+                    tunnelState == TunnelState.CONNECTING || tunnelState == TunnelState.RECONNECTING ->
+                        stringResource(R.string.home_route_handshaking)
+                    else -> TelemetryDisplay.transport(metrics).text.asString()
                 }
                 val showExitHop = tunnelState != TunnelState.DISCONNECTED
                 RouteHopLine(
@@ -269,13 +288,14 @@ fun ConnectionOverview(
 
                 if (showExitHop) {
                     val exitValue = when {
-                        tunnelActive && metrics.tunnelEgressIp != null -> metrics.tunnelEgressIp
-                        tunnelActive && !metrics.egressAuditError.isNullOrBlank() -> "Audit failed"
-                        tunnelActive -> "Checking…"
-                        else -> "Pending"
+                        tunnelActive && metrics.tunnelEgressIp != null -> ltr(metrics.tunnelEgressIp)
+                        tunnelActive && !metrics.egressAuditError.isNullOrBlank() ->
+                            stringResource(R.string.home_audit_failed)
+                        tunnelActive -> stringResource(R.string.home_checking)
+                        else -> stringResource(R.string.home_pending)
                     }
                     RouteHopLine(
-                        label = "Exit IP",
+                        label = stringResource(R.string.home_exit_ip),
                         value = exitValue,
                         state = hops.exit,
                         showConnector = false,
@@ -302,17 +322,17 @@ fun ConnectionOverview(
                 ) {
                     CompactTrafficPair(
                         prefix = "↓",
-                        bytes = TrafficFormat.formatBytes(metrics.tunRxBytes),
-                        rate = if (tunnelActive) TrafficFormat.formatRate(metrics.rxRateKbps) else null
+                        bytes = ltr(TrafficFormat.formatBytes(metrics.tunRxBytes)),
+                        rate = if (tunnelActive) ltr(TrafficFormat.formatRate(metrics.rxRateKbps)) else null
                     )
                     CompactTrafficPair(
                         prefix = "↑",
-                        bytes = TrafficFormat.formatBytes(metrics.tunTxBytes),
-                        rate = if (tunnelActive) TrafficFormat.formatRate(metrics.txRateKbps) else null
+                        bytes = ltr(TrafficFormat.formatBytes(metrics.tunTxBytes)),
+                        rate = if (tunnelActive) ltr(TrafficFormat.formatRate(metrics.txRateKbps)) else null
                     )
                 }
                 Text(
-                    text = "Details",
+                    text = stringResource(R.string.home_details),
                     style = MaterialTheme.typography.bodySmall,
                     color = TextMuted,
                     maxLines = 1,
@@ -321,7 +341,7 @@ fun ConnectionOverview(
                 Spacer(modifier = Modifier.width(2.dp))
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = "Show connection details",
+                    contentDescription = stringResource(R.string.home_show_details),
                     tint = TextMuted,
                     modifier = Modifier.size(16.dp)
                 )
@@ -345,27 +365,39 @@ fun ConnectionOverview(
                         .padding(horizontal = 16.dp, vertical = 9.dp)
                 ) {
                     if (activeProfile != null) {
-                        val policyTag = if (activeProfile.dnsPolicy == DnsPolicy.FORCED_RESOLVER) "Forced" else "Profile"
+                        val policyTag = stringResource(
+                            if (activeProfile.dnsPolicy == DnsPolicy.FORCED_RESOLVER) {
+                                R.string.home_policy_dns_forced
+                            } else {
+                                R.string.home_policy_dns_profile
+                            }
+                        )
                         InlinePolicyTag(
-                            text = "DNS ${activeProfile.customDns} · $policyTag",
+                            text = stringResource(R.string.home_policy_dns, ltr(activeProfile.customDns), policyTag),
                             color = TextSecondary,
                             fill = SurfaceElevated,
                             onClick = onOpenDnsSettings
                         )
                     }
                     if (excludedAppsCount > 0) {
-                        val noun = if (excludedAppsCount == 1) "app bypasses" else "apps bypass"
                         InlinePolicyTag(
-                            text = "$excludedAppsCount $noun VPN",
+                            text = pluralStringResource(
+                                R.plurals.home_policy_apps_bypass,
+                                excludedAppsCount,
+                                excludedAppsCount
+                            ),
                             color = YellowWarning,
                             fill = WarningSurface,
                             onClick = onOpenApps
                         )
                     }
                     if (blockedCountriesCount > 0) {
-                        val noun = if (blockedCountriesCount == 1) "country" else "countries"
                         InlinePolicyTag(
-                            text = "$blockedCountriesCount $noun blocked",
+                            text = pluralStringResource(
+                                R.plurals.home_policy_countries_blocked,
+                                blockedCountriesCount,
+                                blockedCountriesCount
+                            ),
                             color = TextSecondary,
                             fill = SurfaceElevated,
                             onClick = onOpenCountries
@@ -373,21 +405,21 @@ fun ConnectionOverview(
                     }
                     if (tunnelActive && metrics.tcpOnly) {
                         InlinePolicyTag(
-                            text = "TCP-only",
+                            text = stringResource(R.string.home_policy_tcp_only),
                             color = YellowWarning,
                             fill = WarningSurface
                         )
                     }
                     if (tunnelActive && !metrics.ipv6Egress) {
                         InlinePolicyTag(
-                            text = "IPv4 only",
+                            text = stringResource(R.string.home_policy_ipv4_only),
                             color = TextSecondary,
                             fill = SurfaceElevated
                         )
                     }
                     if (LockdownProbe.isProtected(alwaysOnStatus)) {
                         InlinePolicyTag(
-                            text = "Always-on",
+                            text = stringResource(R.string.home_policy_always_on),
                             color = AccentMint,
                             fill = MintSurface,
                             onClick = onOpenDnsSettings
@@ -415,30 +447,74 @@ fun ConnectionOverview(
                     .padding(bottom = 28.dp)
             ) {
                 Text(
-                    text = "Connection details",
+                    text = stringResource(R.string.home_details_title),
                     style = MaterialTheme.typography.titleMedium,
                     color = TextPrimary
                 )
                 HorizontalDivider(color = BorderSubtle, thickness = 0.5.dp)
-                DetailRow("Status", statusText)
-                DetailRow("Transport", TelemetryDisplay.transport(metrics).text)
-                DetailRow("Latency (Disco)", TelemetryDisplay.rtt(metrics, nowSec), mono = true)
-                DetailRow("Downloaded", "${TrafficFormat.formatBytes(metrics.tunRxBytes)} (${TrafficFormat.formatRate(metrics.rxRateKbps)})", mono = true)
-                DetailRow("Uploaded", "${TrafficFormat.formatBytes(metrics.tunTxBytes)} (${TrafficFormat.formatRate(metrics.txRateKbps)})", mono = true)
-                DetailRow("MTU", "$mtu bytes", mono = true)
+                DetailRow(stringResource(R.string.home_detail_status), statusText)
+                DetailRow(stringResource(R.string.home_detail_transport), TelemetryDisplay.transport(metrics).text.asString())
+                DetailRow(
+                    stringResource(R.string.home_detail_latency),
+                    TelemetryDisplay.rtt(metrics, nowSec).asDisplayText(),
+                    mono = true
+                )
+                // Byte and rate values use fixed unit symbols; the layout around them stays in code.
+                DetailRow(
+                    stringResource(R.string.home_detail_downloaded),
+                    ltr("${TrafficFormat.formatBytes(metrics.tunRxBytes)} (${TrafficFormat.formatRate(metrics.rxRateKbps)})"),
+                    mono = true
+                )
+                DetailRow(
+                    stringResource(R.string.home_detail_uploaded),
+                    ltr("${TrafficFormat.formatBytes(metrics.tunTxBytes)} (${TrafficFormat.formatRate(metrics.txRateKbps)})"),
+                    mono = true
+                )
+                DetailRow(
+                    stringResource(R.string.home_detail_mtu),
+                    pluralStringResource(R.plurals.home_detail_mtu_bytes, mtu, mtu.toString()),
+                    mono = true
+                )
                 if (tunnelActive) {
-                    DetailRow("Tunnel IPv4", VpnInterfaceSpec.IPV4_ADDRESS, mono = true)
-                    DetailRow("Tunnel IPv6", VpnInterfaceSpec.IPV6_ADDRESS, mono = true)
+                    DetailRow(
+                        stringResource(R.string.home_detail_tunnel_ipv4),
+                        ltr(VpnInterfaceSpec.IPV4_ADDRESS),
+                        mono = true
+                    )
+                    DetailRow(
+                        stringResource(R.string.home_detail_tunnel_ipv6),
+                        ltr(VpnInterfaceSpec.IPV6_ADDRESS),
+                        mono = true
+                    )
                     if (metrics.tunnelEgressIp != null) {
-                        DetailRow("Confirmed exit IP", metrics.tunnelEgressIp, mono = true)
+                        DetailRow(
+                            stringResource(R.string.home_detail_confirmed_exit_ip),
+                            ltr(metrics.tunnelEgressIp),
+                            mono = true
+                        )
                     }
                 }
-                DetailRow("Unencrypted DNS queries", metrics.dnsQueries.toString(), mono = true)
-                DetailRow("Policy rejections", metrics.dropCounters.policyRejections.toString(), mono = true)
+                DetailRow(
+                    stringResource(R.string.home_detail_dns_queries),
+                    metrics.dnsQueries.toString(),
+                    mono = true
+                )
+                DetailRow(
+                    stringResource(R.string.home_detail_policy_rejections),
+                    metrics.dropCounters.policyRejections.toString(),
+                    mono = true
+                )
             }
         }
     }
 }
+
+/**
+ * Resolves telemetry text; [UiText.Raw] values are technical (IPs, "23 ms",
+ * "—") and are kept left to right inside a right-to-left layout.
+ */
+@Composable
+private fun UiText.asDisplayText(): String = if (this is UiText.Raw) ltr(value) else asString()
 
 @Composable
 private fun RouteHopLine(

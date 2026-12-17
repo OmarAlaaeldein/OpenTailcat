@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_service_desc">اتصال VPN OpenTailcat</string>
+    <string name="vpn_channel_name">وضعیت VPN</string>
+    <string name="vpn_channel_desc">وضعیت اتصال و آمار ترافیک</string>
+    <string name="share_channel_name">اشتراک‌گذاری اتصال</string>
+    <string name="share_channel_desc">هنگامی که این تلفن اتصالش را به اشتراک می‌گذارد نمایش داده می‌شود</string>
+    <string name="share_alert_channel_name">درخواست‌های اشتراک‌گذاری</string>
+    <string name="share_alert_channel_desc">هشدار هنگامی که دستگاهی درخواست اتصال می‌دهد</string>
+    <string name="common_cancel">لغو</string>
+    <string name="common_close">بستن</string>
+    <string name="common_delete">حذف</string>
+    <string name="common_retry">تلاش دوباره</string>
+    <string name="common_back">بازگشت</string>
+    <string name="common_off">خاموش</string>
+    <string name="common_unknown">نامشخص</string>
+    <string name="common_request_failed">درخواست ناموفق بود.</string>
+    <plurals name="common_devices">
+        <item quantity="one">%d دستگاه</item>
+        <item quantity="other">%d دستگاه</item>
+    </plurals>
+</resources>

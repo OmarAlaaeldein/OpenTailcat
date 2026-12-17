@@ -10,6 +10,9 @@ import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import androidx.core.content.pm.PackageInfoCompat
+import com.tailcat.vpn.R
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.uiText
 import java.io.File
 import java.security.MessageDigest
 
@@ -40,7 +43,7 @@ object ApkInstaller {
         context: Context,
         apkFile: File,
         expectedVersionName: String? = null
-    ): String? {
+    ): UiText? {
         return runCatching {
             val pm = context.packageManager
             val flags = if (Build.VERSION.SDK_INT >= 28) {
@@ -50,19 +53,19 @@ object ApkInstaller {
                 PackageManager.GET_SIGNATURES
             }
             val archive = pm.getPackageArchiveInfo(apkFile.absolutePath, flags)
-                ?: return "Downloaded file is not a valid APK"
+                ?: return uiText(R.string.update_error_not_apk)
             if (archive.packageName != context.packageName) {
-                return "Downloaded APK is a different app"
+                return uiText(R.string.update_error_different_app)
             }
             val installed = pm.getPackageInfo(context.packageName, flags)
             if (PackageInfoCompat.getLongVersionCode(archive) <= PackageInfoCompat.getLongVersionCode(installed)) {
-                return "Downloaded APK is not a newer version"
+                return uiText(R.string.update_error_not_newer)
             }
             if (expectedVersionName != null) {
                 val archiveVer = LatestRelease.normalizeVersion(archive.versionName.orEmpty())
                 val expectedVer = LatestRelease.normalizeVersion(expectedVersionName)
                 if (archiveVer != expectedVer) {
-                    return "Downloaded APK version ($archiveVer) does not match release ($expectedVer)"
+                    return uiText(R.string.update_error_version_mismatch, archiveVer, expectedVer)
                 }
             }
             UpdatePolicy.signerRejection(
@@ -70,7 +73,7 @@ object ApkInstaller {
                 archiveCurrent = currentSignerDigests(archive),
                 archiveHistory = signerHistoryDigests(archive)
             )
-        }.getOrElse { e -> "Could not verify the APK signature (${e.message})" }
+        }.getOrElse { e -> uiText(R.string.update_error_signature_unverifiable, e.message.toString()) }
     }
 
     fun installIntent(context: Context, apkFile: File): Intent {

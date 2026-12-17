@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="settings_title">Configurações</string>
+    <string name="settings_section_network">Rede</string>
+    <string name="settings_section_diagnostics_app">Diagnóstico e app</string>
+    <string name="settings_footer_copyright">OpenTailcat %1$s · Copyright © 2026 Omar Alaaeldein</string>
+    <string name="settings_footer_license">Apache License 2.0 · Os tokens de gateway são criptografados neste dispositivo.</string>
+
+    <string name="settings_split_tunnel_title">Apps fora do túnel</string>
+    <string name="settings_split_tunnel_subtitle">Os apps selecionados ignoram a VPN e se conectam diretamente</string>
+    <plurals name="settings_split_tunnel_count">
+        <item quantity="one">%d app</item>
+        <item quantity="many">%d apps</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <string name="settings_apps_search">Pesquisar apps</string>
+    <string name="settings_apps_intro">Os apps selecionados ignoram a VPN e usam diretamente a rede do dispositivo. As alterações serão aplicadas na próxima vez que o túnel for iniciado. O túnel não está livre de vazamentos enquanto algum app estiver excluído.</string>
+    <string name="settings_apps_changed_while_active">A lista de exclusão foi alterada com o túnel ativo. Desconecte e conecte novamente para aplicá-la.</string>
+    <string name="settings_changes_next_connection">As alterações entram em vigor na próxima conexão.</string>
+    <string name="settings_apps_loading">Carregando apps instalados…</string>
+    <string name="settings_apps_not_installed">%1$s (não instalado)</string>
+    <string name="settings_apps_shared_uid">Compartilha a identidade de rede com %1$s; excluir um exclui todos.</string>
+    <plurals name="settings_apps_shared_uid_more">
+        <item quantity="one">Compartilha a identidade de rede com %1$s e mais %2$d; excluir um exclui todos.</item>
+        <item quantity="many">Compartilha a identidade de rede com %1$s e mais %2$d; excluir um exclui todos.</item>
+        <item quantity="other">Compartilha a identidade de rede com %1$s e mais %2$d; excluir um exclui todos.</item>
+    </plurals>
+    <string name="settings_apps_system_uid">Componente do sistema (uid %1$s).</string>
+
+    <string name="settings_always_on_title">VPN sempre ativa e bloqueio</string>
+
+    <string name="settings_dns_title">DNS do gateway</string>
+    <string name="settings_dns_policy_forced_short">Forçado</string>
+    <string name="settings_dns_policy_profile_short">Perfil</string>
+    <string name="settings_dns_no_gateway">Nenhum gateway pareado</string>
+    <string name="settings_dns_pair_first">Primeiro, pareie um perfil de gateway na guia Conectar.</string>
+    <string name="settings_dns_applies_to">Aplica-se a %1$s.</string>
+    <string name="settings_dns_resolver_ip">IP do resolvedor</string>
+    <string name="settings_dns_policy_profile">Resolvedor do perfil</string>
+    <string name="settings_dns_policy_forced">Resolvedor forçado</string>
+    <string name="settings_dns_save">Salvar DNS do perfil</string>
+    <string name="settings_dns_saved_reconnect">DNS salvo. Reconecte para aplicar o novo resolvedor.</string>
+    <string name="settings_dns_saved_for">DNS salvo para %1$s.</string>
+    <string name="settings_dns_save_failed">Não foi possível salvar as configurações de DNS</string>
+
+    <string name="settings_defaults_title">Padrões de novos perfis</string>
+    <string name="settings_defaults_subtitle">MTU e DNS para gateways recém-pareados</string>
+    <string name="settings_defaults_mtu_value">MTU %1$s</string>
+    <string name="settings_defaults_mtu_hint">%1$s é recomendado para redes móveis e túneis aninhados.</string>
+    <string name="settings_defaults_mtu_label">MTU do TUN (%1$s–%2$s)</string>
+    <string name="settings_defaults_mtu_error">Insira um valor de %1$s a %2$s</string>
+    <string name="settings_defaults_dns_label">IP do resolvedor DNS padrão</string>
+    <string name="settings_defaults_dns_hint">Aplicado ao parear um novo gateway (ex.: %1$s)</string>
+
+    <string name="settings_diagnostics_title">Relatórios de falha detalhados</string>
+    <string name="settings_diagnostics_subtitle">Registra IPs e relays localmente a partir da próxima conexão</string>
+
+    <string name="settings_engine_title">Mecanismo do túnel</string>
+    <string name="settings_engine_unavailable">Indisponível</string>
+    <string name="settings_engine_preview">Prévia</string>
+    <string name="settings_engine_ready">Pronto</string>
+    <string name="settings_engine_test_routing">Prévia de desenvolvimento com roteamento de teste</string>
+    <string name="settings_engine_leak_warning">Os testes físicos de aceitação contra vazamentos ainda estão pendentes; esta prévia não é uma VPN de privacidade reforçada.</string>
+    <string name="settings_engine_disabled">As conexões permanecem desativadas até que um mecanismo nativo compatível informe um plano de dados WireGuard e Magicsock ativo.</string>
+
+    <string name="settings_licenses_title">Licenças de código aberto</string>
+    <string name="settings_licenses_subtitle">Avisos de terceiros do Go e do Android</string>
+    <string name="settings_licenses_loading">Carregando…</string>
+    <string name="settings_licenses_load_failed">Não foi possível carregar os avisos de licença.</string>
+
+    <string name="country_filter_title">Filtro de países</string>
+    <string name="country_filter_subtitle">Recusa tráfego para intervalos RIR off-line</string>
+    <plurals name="country_blocked_count">
+        <item quantity="one">%d bloqueado</item>
+        <item quantity="many">%d bloqueados</item>
+        <item quantity="other">%d bloqueados</item>
+    </plurals>
+    <string name="country_search">Pesquisar países</string>
+    <string name="country_intro">Conexões de apps para países bloqueados são recusadas e falham imediatamente. Este filtro é de melhor esforço: os intervalos são atribuídos ao país onde um registro os alocou, então sites servidos por CDNs ou provedores de nuvem em outros países não são bloqueados. A lista só é atualizada com novas versões do app. Se o resolvedor DNS configurado estiver em um país bloqueado, a conexão não será iniciada. As alterações serão aplicadas na próxima vez que o túnel for iniciado.</string>
+    <string name="country_changed_while_active">A lista de países foi alterada com o túnel ativo. Desconecte e conecte novamente para aplicá-la.</string>
+    <string name="country_selection_unreadable">Não é possível ler a seleção de países salva. As conexões não serão iniciadas e a seleção não poderá ser alterada até que ela possa ser lida novamente.</string>
+    <string name="country_data_unreadable_reinstall">Não foi possível ler os dados de países. Reinstale o app para restaurá-los.</string>
+    <string name="country_data_unreadable_preserved">Não foi possível ler os dados de países. A seleção foi mantida, mas as conexões não serão iniciadas até que os dados sejam restaurados ou a seleção seja limpa.</string>
+    <string name="country_loading">Carregando países…</string>
+    <string name="country_blocking">Bloqueando: %1$s</string>
+    <string name="country_clear">Limpar</string>
+    <plurals name="country_range_count">
+        <item quantity="one">%1$s intervalo</item>
+        <item quantity="many">%1$s intervalos</item>
+        <item quantity="other">%1$s intervalos</item>
+    </plurals>
+
+    <string name="country_install_no_ranges">Não há intervalos de IP incluídos para o país bloqueado %1$s, por isso o túnel não foi iniciado. Limpe a lista de países em Configurações e selecione novamente.</string>
+    <string name="country_install_data_failed">Não foi possível carregar os dados dos países bloqueados (%1$s), por isso o túnel não foi iniciado. Limpe a lista de países em Configurações ou reinstale o app.</string>
+    <string name="country_install_rejected">A lista de países bloqueados foi rejeitada</string>
+
+    <string name="update_title">Atualizações do app</string>
+    <string name="update_row_subtitle">GitHub Releases · v%1$s</string>
+    <string name="update_row_check">Verificar</string>
+    <string name="update_row_checking">Verificando…</string>
+    <string name="update_row_up_to_date">Atualizado</string>
+    <string name="update_percent">%1$d%%</string>
+    <string name="update_install">Instalar</string>
+    <string name="update_installed_version">v%1$s instalada · GitHub Releases</string>
+    <string name="update_check_for_update">Verificar atualizações</string>
+    <string name="update_releases">Versões</string>
+    <string name="update_checking_github">Verificando versões no GitHub…</string>
+    <string name="update_up_to_date_version">Atualizado (v%1$s).</string>
+    <string name="update_check_again">Verificar novamente</string>
+    <string name="update_available">Atualização disponível: %1$s (instalada: v%2$s)</string>
+    <string name="update_download">Baixar</string>
+    <string name="update_dismiss">Dispensar</string>
+    <string name="update_downloading">Baixando %1$s… %2$d%%</string>
+    <string name="update_ready">Atualização baixada. Instalar a %1$s?</string>
+    <string name="update_install_permission_hint">Se necessário, o Android vai pedir permissão para instalar desta fonte.</string>
+    <string name="update_release_notes">Notas da versão</string>
+    <string name="update_no_description">Esta versão não tem descrição.</string>
+    <string name="update_downloaded">Atualização baixada.</string>
+    <string name="update_allow_install_source">Permita instalações desta fonte e toque em Instalar novamente.</string>
+
+    <string name="update_error_check_failed">Falha ao verificar atualizações.</string>
+    <string name="update_error_no_package_for_abi">Nenhum pacote de atualização disponível para a arquitetura deste dispositivo (%1$s).</string>
+    <string name="update_error_download_failed">Falha no download.</string>
+    <string name="update_error_file_missing">O arquivo baixado não foi encontrado.</string>
+    <string name="update_error_installer_failed">Não foi possível iniciar o instalador.</string>
+    <string name="update_error_github_rate_limit">Limite de solicitações do GitHub atingido ou acesso bloqueado (HTTP %1$s)</string>
+    <string name="update_error_no_release">Nenhuma versão publicada encontrada</string>
+    <string name="update_error_github_http">O GitHub retornou HTTP %1$s</string>
+    <string name="update_error_metadata_too_large">A resposta com os metadados da versão é grande demais</string>
+    <string name="update_error_download_too_large">O download é maior que o arquivo da versão</string>
+    <string name="update_error_download_ended_early">O download terminou antes do previsto</string>
+    <string name="update_error_sha256_mismatch">SHA-256 do APK não confere. Instalação recusada.</string>
+    <string name="update_error_redirected_off_github">O download foi redirecionado para fora do GitHub</string>
+    <string name="update_error_redirect_no_location">Redirecionamento do download sem destino</string>
+    <string name="update_error_download_http">Falha no download: HTTP %1$s</string>
+    <string name="update_error_too_many_redirects">Redirecionamentos de download em excesso</string>
+    <string name="update_error_asset_name">O arquivo da versão tem um nome inesperado.</string>
+    <string name="update_error_asset_size">O arquivo da versão tem um tamanho inesperado.</string>
+    <string name="update_error_asset_no_digest">A versão não tem resumo SHA-256. O download foi recusado.</string>
+    <string name="update_error_asset_host">O arquivo da versão não está hospedado no GitHub.</string>
+    <string name="update_error_not_apk">O arquivo baixado não é um APK válido</string>
+    <string name="update_error_different_app">O APK baixado é de outro app</string>
+    <string name="update_error_not_newer">O APK baixado não é uma versão mais recente</string>
+    <string name="update_error_version_mismatch">A versão do APK baixado (%1$s) não corresponde à versão publicada (%2$s)</string>
+    <string name="update_error_signature_unverifiable">Não foi possível verificar a assinatura do APK (%1$s)</string>
+    <string name="update_error_no_archive_signature">O APK baixado não tem uma assinatura legível.</string>
+    <string name="update_error_no_installed_signature">Não foi possível ler o certificado de assinatura deste app.</string>
+    <string name="update_error_untrusted_key">O APK não está assinado com uma chave de versão confiável do OpenTailcat.</string>
+    <string name="update_error_key_mismatch">O APK não está assinado com a chave deste app; a instalação falharia.</string>
+</resources>

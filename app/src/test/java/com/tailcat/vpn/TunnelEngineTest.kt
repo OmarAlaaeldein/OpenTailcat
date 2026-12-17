@@ -3,8 +3,10 @@ package com.tailcat.vpn
 import com.tailcat.vpn.core.model.NetworkMetrics
 import com.tailcat.vpn.core.model.TransportType
 import com.tailcat.vpn.service.EngineCapabilities
+import com.tailcat.vpn.service.EngineException
 import com.tailcat.vpn.service.EngineHealth
 import com.tailcat.vpn.service.TunnelEngine
+import com.tailcat.vpn.ui.text.uiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -74,6 +76,11 @@ class TunnelEngineTest {
         } catch (e: IllegalStateException) {
             assertTrue(e.message?.contains("unknown capability fields") == true)
             assertTrue(e.message?.contains("experimentalLeak") == true)
+            // The user sees the same message from resources; the field names stay as they are.
+            assertEquals(
+                uiText(R.string.vpn_engine_unknown_capabilities, "experimentalLeak"),
+                (e as EngineException).text
+            )
         }
     }
 
@@ -180,6 +187,7 @@ class TunnelEngineTest {
         assertNotNull(availability)
         assertNotNull(availability.message)
         assertFalse("Host unit tests cannot load native JNI; engine must stay unavailable here", availability.isAvailable)
+        assertEquals(uiText(R.string.vpn_engine_not_installed), availability.message)
     }
 
     @Test
@@ -192,6 +200,8 @@ class TunnelEngineTest {
             fail("Expected prepare to fail when engine is unavailable")
         } catch (e: IllegalStateException) {
             assertTrue(e.message?.contains("VPN engine") == true)
+            // English message for logs and retry classification, translated text for the user.
+            assertEquals(uiText(R.string.vpn_engine_not_installed), (e as EngineException).text)
         }
     }
 

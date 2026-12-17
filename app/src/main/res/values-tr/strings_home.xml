@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tab_connect">Bağlan</string>
+    <string name="home_tab_share">Paylaşım</string>
+    <string name="home_tab_settings">Ayarlar</string>
+
+    <string name="home_network_benchmark">Ağ performans testi</string>
+    <string name="home_alert_offline">İnternet bağlantısı yok. Kablosuz ağa veya mobil veriye bağlanın.</string>
+    <string name="home_alert_sharing">Çıkış düğümü bu telefonun bağlantısını paylaşıyor.</string>
+    <string name="home_alert_sharing_manage">Yönet</string>
+
+    <string name="home_vpn_permission_denied">VPN izni verilmedi. Bağlantı başlatılmadı.</string>
+    <string name="home_vpn_permission_request_failed">Android, VPN izni isteyemedi.</string>
+    <string name="home_refresh_ip_offline">Cihaz çevrimdışıyken IP adresi yenilenemez.</string>
+    <string name="home_profile_select_failed">Ağ geçidi seçimi kaydedilemedi. Önceki ağ geçidi hâlâ seçili.</string>
+    <string name="home_gateway_changed">Ağ geçidi değiştirildi. Yeni tüneli başlatmak için bağlanın.</string>
+    <string name="home_gateway_updated">Ağ geçidi güncellendi. Yeni belirteci kullanmak için bağlantıyı kesip yeniden bağlanın.</string>
+    <string name="home_profile_deleted">Ağ geçidi profili silindi.</string>
+
+    <string name="home_add_gateway">Ağ geçidi ekle</string>
+    <string name="home_profile_selector_desc">Profil, %1$s, Seç</string>
+    <string name="home_profile_selector_desc_empty">Profil, Eşlenmiş ağ geçidi yok, Seç</string>
+    <string name="home_profiles_title">Ağ geçidi profilleri</string>
+    <string name="home_profiles_subtitle">Kayıtlı bir ağ geçidi seçin veya yeni bir belirteç eşleyin.</string>
+    <string name="home_profile_default_relay">Varsayılan röle</string>
+    <string name="home_profile_subtitle_with_key">%1$s · anahtar %2$s</string>
+    <string name="home_profile_selected">Seçili</string>
+    <string name="home_profile_show_qr">%1$s için QR kodunu göster</string>
+    <string name="home_profile_delete">%1$s öğesini sil</string>
+
+    <string name="home_delete_profile_title">%1$s silinsin mi?</string>
+    <string name="home_delete_profile_title_with_key">%1$s (%2$s) silinsin mi?</string>
+    <string name="home_delete_profile_body">Belirteç bu cihazdan kaldırılacak ve burada geri yüklenemeyecek. Bu ağ geçidine olan etkin bağlantı kesilecek.</string>
+
+    <string name="home_pair_title">Ağ geçidi belirteci eşle</string>
+    <string name="home_pair_intro">Ağ geçidi profili eklemek için bir Tailcat bağlantı belirteci (tc...) yapıştırın.</string>
+    <string name="home_pair_offline_icon">Çevrimdışı uyarısı</string>
+    <string name="home_pair_offline_notice">Cihaz çevrimdışı. Belirteç yerel olarak kaydedilecek; bağlanmak için internet bağlantısı gerekir.</string>
+    <string name="home_pair_token_label">Bağlantı belirteci (tc...)</string>
+    <string name="home_pair_show_token">Belirteci göster</string>
+    <string name="home_pair_hide_token">Belirteci gizle</string>
+    <string name="home_pair_token_hint">Bir çıkış ağ geçidi tarafından oluşturulur (örneğin, tailcat serve exit-node)</string>
+    <string name="home_pair_no_image_picker">Kullanılabilir görüntü seçici yok. Belirteci yapıştırın.</string>
+    <string name="home_pair_reading_qr">QR okunuyor…</string>
+    <string name="home_pair_import_qr">QR görüntüsü içe aktar</string>
+    <string name="home_pair_show_qr">QR göster</string>
+    <string name="home_pair_qr_hint">Bir QR görüntüsü seçin. Görüntü bu cihazda çözülür; kamera erişimi gerekmez.</string>
+    <string name="home_pair_qr_import_failed">QR görüntüsü içe aktarılamadı.</string>
+    <string name="home_pair_qr_unreadable">QR görüntüsü okunamadı. Başka bir görüntü kullanın veya belirteci yapıştırın.</string>
+    <string name="home_pair_name_label">Ağ geçidi adı (isteğe bağlı)</string>
+    <string name="home_pair_dns_label">DNS çözümleyici IP adresi</string>
+    <string name="home_pair_dns_forced_hint">Zorunlu çözümleyici: tüm tünel DNS sorguları bu adresi kullanır</string>
+    <string name="home_pair_dns_profile_hint">Profil çözümleyicisi: DNS sorguları tünel hedefini izler</string>
+    <string name="home_pair_dns_profile_option">Profil çözümleyicisi</string>
+    <string name="home_pair_dns_forced_option">Zorunlu çözümleyici</string>
+    <string name="home_pair_invalid_profile">Geçersiz profil</string>
+    <string name="home_pair_save">Kaydet ve eşle</string>
+
+    <string name="home_token_valid_icon">Geçerli</string>
+    <string name="home_token_expired_icon">Süresi dolmuş</string>
+    <string name="home_token_reissue_icon">Yeniden oluşturulmalı</string>
+    <string name="home_token_invalid_icon">Geçersiz</string>
+    <string name="home_token_summary">%1$s • Anahtar: %2$s</string>
+    <string name="home_token_summary_with_expiry">%1$s • Anahtar: %2$s • Bitiş: %3$s</string>
+    <string name="home_token_expired_on">Bu belirtecin süresi %1$s tarihinde doldu. Yeni bir belirteç isteyin.</string>
+    <string name="home_token_legacy">Bu belirteç, disco anahtarı içermeyen eski bir biçim kullanıyor. Ağ geçidinin yeni bir belirteç oluşturması gerekir.</string>
+
+    <string name="home_qr_title">Ağ geçidi belirteci</string>
+    <string name="home_qr_title_named">Ağ geçidi belirteci: %1$s</string>
+    <string name="home_qr_warning">Bu kodu taramak ağ geçidi belirtecini açığa çıkarır. Yalnızca güvendiğiniz kişilerle paylaşın.</string>
+    <string name="home_qr_too_large">Bu belirteç QR kodu olarak gösterilemeyecek kadar büyük.</string>
+
+    <string name="home_power_connect">VPN\'e bağlan</string>
+    <string name="home_power_disconnect">VPN bağlantısını kes</string>
+    <string name="home_state_disconnected">bağlı değil</string>
+    <string name="home_state_connecting">bağlanıyor</string>
+    <string name="home_state_connected">bağlı</string>
+    <string name="home_state_reconnecting">yeniden bağlanıyor</string>
+    <string name="home_state_degraded">sorunlu</string>
+
+    <string name="home_status_offline">Çevrimdışı</string>
+    <string name="home_status_engine_unavailable">Motor kullanılamıyor</string>
+    <string name="home_status_connected">Bağlı</string>
+    <string name="home_status_connecting">Bağlanıyor…</string>
+    <string name="home_status_reconnecting">Yeniden bağlanıyor…</string>
+    <string name="home_status_degraded">Sorunlu</string>
+    <string name="home_status_not_connected">Bağlı değil</string>
+    <string name="home_subtitle_no_internet">İnternet bağlantısı yok</string>
+    <string name="home_subtitle_vpn_disabled">VPN devre dışı</string>
+    <string name="home_subtitle_tunnel_active">WireGuard tüneli etkin</string>
+    <string name="home_subtitle_establishing">Tünel kuruluyor</string>
+    <string name="home_subtitle_restoring">Ağ geçidi oturumu geri yükleniyor</string>
+    <string name="home_gateway_not_responding">Ağ geçidi yanıt vermiyor</string>
+    <string name="home_subtitle_ready">Bağlanmaya hazır</string>
+    <string name="home_subtitle_tap_to_pair">Ağ geçidi eşlemek için dokunun</string>
+
+    <string name="home_transport_disconnected">Bağlı değil</string>
+    <string name="home_transport_direct_p2p">Doğrudan P2P</string>
+    <string name="home_transport_derp_relay">DERP rölesi</string>
+    <string name="home_region_id">Bölge %1$s</string>
+    <string name="home_rtt_no_reply">yanıt yok</string>
+    <string name="home_rtt_no_reply_for">%1$s sn yanıt yok</string>
+    <string name="home_rtt_silent_for">%1$s sn sessiz</string>
+
+    <string name="home_route_this_device">Bu cihaz</string>
+    <string name="home_refresh_ip">IP adresini yenile</string>
+    <string name="home_route_no_gateway">Ağ geçidi yok</string>
+    <string name="home_route_pair_token">tc… belirteci eşleyin</string>
+    <string name="home_route_default_region">Varsayılan</string>
+    <string name="home_route_handshaking">El sıkışılıyor…</string>
+    <string name="home_route_starting_tun">TUN başlatılıyor</string>
+    <string name="home_exit_ip">Çıkış IP adresi</string>
+    <string name="home_device_ip">Cihaz IP adresi</string>
+    <string name="home_checking">Kontrol ediliyor…</string>
+    <string name="home_audit_failed">Denetim başarısız</string>
+    <string name="home_pending">Bekliyor</string>
+    <string name="home_egress_unavailable_cause">kullanılamıyor (%1$s)</string>
+    <string name="home_ip_not_checked">Kontrol edilmedi</string>
+    <string name="home_ip_unavailable">Kullanılamıyor</string>
+
+    <string name="home_details">Ayrıntılar</string>
+    <string name="home_show_details">Bağlantı ayrıntılarını göster</string>
+    <string name="home_policy_dns">DNS %1$s · %2$s</string>
+    <string name="home_policy_dns_forced">Zorunlu</string>
+    <string name="home_policy_dns_profile">Profil</string>
+    <plurals name="home_policy_apps_bypass">
+        <item quantity="one">%d uygulama VPN\'i atlıyor</item>
+        <item quantity="other">%d uygulama VPN\'i atlıyor</item>
+    </plurals>
+    <plurals name="home_policy_countries_blocked">
+        <item quantity="one">%d ülke engellendi</item>
+        <item quantity="other">%d ülke engellendi</item>
+    </plurals>
+    <string name="home_policy_tcp_only">Yalnızca TCP</string>
+    <string name="home_policy_ipv4_only">Yalnızca IPv4</string>
+    <string name="home_policy_always_on">Her zaman açık</string>
+
+    <string name="home_details_title">Bağlantı ayrıntıları</string>
+    <string name="home_detail_status">Durum</string>
+    <string name="home_detail_transport">Aktarım yolu</string>
+    <string name="home_detail_latency">Gecikme (Disco)</string>
+    <string name="home_detail_downloaded">İndirilen</string>
+    <string name="home_detail_uploaded">Yüklenen</string>
+    <plurals name="home_detail_mtu_bytes">
+        <item quantity="one">%1$s bayt</item>
+        <item quantity="other">%1$s bayt</item>
+    </plurals>
+    <string name="home_detail_tunnel_ipv4">Tünel IPv4</string>
+    <string name="home_detail_tunnel_ipv6">Tünel IPv6</string>
+    <string name="home_detail_confirmed_exit_ip">Doğrulanmış çıkış IP adresi</string>
+    <string name="home_detail_dns_queries">Şifrelenmemiş DNS sorguları</string>
+    <string name="home_detail_policy_rejections">Politika gereği reddedilenler</string>
+</resources>

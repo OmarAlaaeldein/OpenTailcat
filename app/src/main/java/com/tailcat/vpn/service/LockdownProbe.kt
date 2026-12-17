@@ -1,5 +1,9 @@
 package com.tailcat.vpn.service
 
+import com.tailcat.vpn.R
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.uiText
+
 /**
  * Always-on VPN and "Block connections without VPN" state, as reported by
  * the running [android.net.VpnService] (`isAlwaysOn()` / `isLockdownEnabled()`,
@@ -14,17 +18,12 @@ object LockdownProbe {
     const val STATUS_API = 29
 
     /** Settings text for [status], which is null unless the VPN service is running. */
-    fun statusText(sdkInt: Int, status: AlwaysOnStatus?): String = when {
-        sdkInt < STATUS_API ->
-            "Status: Android 8–9 do not report Always-on state to apps. Check Android VPN settings."
-        status == null ->
-            "Status: known only while the VPN is connected."
-        status.alwaysOn && status.lockdown ->
-            "Status: Always-on VPN with ‘Block connections without VPN’ is ON for this app."
-        status.alwaysOn ->
-            "Status: Always-on VPN is on, but ‘Block connections without VPN’ is off: apps use the device network whenever the VPN is reconnecting."
-        else ->
-            "Status: Always-on VPN is off for this app."
+    fun statusText(sdkInt: Int, status: AlwaysOnStatus?): UiText = when {
+        sdkInt < STATUS_API -> uiText(R.string.vpn_lockdown_status_unsupported)
+        status == null -> uiText(R.string.vpn_lockdown_status_unknown)
+        status.alwaysOn && status.lockdown -> uiText(R.string.vpn_lockdown_status_protected)
+        status.alwaysOn -> uiText(R.string.vpn_lockdown_status_no_lockdown)
+        else -> uiText(R.string.vpn_lockdown_status_off)
     }
 
     fun isProtected(status: AlwaysOnStatus?): Boolean = status?.alwaysOn == true && status.lockdown

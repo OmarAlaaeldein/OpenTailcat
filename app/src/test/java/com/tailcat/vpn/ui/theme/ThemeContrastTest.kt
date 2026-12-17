@@ -38,6 +38,7 @@ class ThemeContrastTest {
         "TextSecondary" to TextSecondary,
         "TextMuted" to TextMuted,
         "AccentMint" to AccentMint,
+        "ActiveBlue" to ActiveBlue,
         "EmeraldConnected" to EmeraldConnected,
         "YellowWarning" to YellowWarning,
         "RedDegraded" to RedDegraded

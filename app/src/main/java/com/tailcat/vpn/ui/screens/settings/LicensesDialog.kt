@@ -22,11 +22,13 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.tailcat.vpn.R
 import com.tailcat.vpn.ui.theme.BgDark
 import com.tailcat.vpn.ui.theme.TextMuted
 import com.tailcat.vpn.ui.theme.TextPrimary
@@ -40,7 +42,7 @@ private const val NOTICES_ASSET = "THIRD_PARTY_NOTICES.txt"
 private fun readNotices(context: Context): List<String> =
     runCatching {
         context.assets.open(NOTICES_ASSET).bufferedReader().use { it.readLines() }
-    }.getOrElse { listOf("The license notices could not be loaded.") }
+    }.getOrElse { listOf(context.getString(R.string.settings_licenses_load_failed)) }
 
 /** Full-screen list of the third-party notices shipped in the APK. */
 @Composable
@@ -63,18 +65,18 @@ internal fun LicensesDialog(onDismiss: () -> Unit) {
                         .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 4.dp)
                 ) {
                     Text(
-                        "Open-source licenses",
+                        stringResource(R.string.settings_licenses_title),
                         style = MaterialTheme.typography.titleMedium.copy(color = TextPrimary),
                         modifier = Modifier.weight(1f)
                     )
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, "Close", tint = TextPrimary)
+                        Icon(Icons.Default.Close, stringResource(R.string.common_close), tint = TextPrimary)
                     }
                 }
                 val loaded = lines
                 if (loaded == null) {
                     Text(
-                        "Loading…",
+                        stringResource(R.string.settings_licenses_loading),
                         style = MaterialTheme.typography.bodySmall.copy(color = TextMuted),
                         modifier = Modifier.padding(16.dp)
                     )

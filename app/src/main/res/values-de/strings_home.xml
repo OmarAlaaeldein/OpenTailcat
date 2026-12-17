@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="home_tab_connect">Verbinden</string>
+    <string name="home_tab_share">Teilen</string>
+    <string name="home_tab_settings">Einstellungen</string>
+
+    <string name="home_network_benchmark">Netzwerk-Benchmark</string>
+    <string name="home_alert_offline">Keine Internetverbindung. Mit WLAN oder mobilen Daten verbinden.</string>
+    <string name="home_alert_sharing">Exit-Node teilt die Verbindung dieses Smartphones.</string>
+    <string name="home_alert_sharing_manage">Verwalten</string>
+
+    <string name="home_vpn_permission_denied">VPN-Berechtigung wurde nicht erteilt. Es wurde keine Verbindung gestartet.</string>
+    <string name="home_vpn_permission_request_failed">Android konnte die VPN-Berechtigung nicht anfordern.</string>
+    <string name="home_refresh_ip_offline">Die IP-Adresse kann nicht aktualisiert werden, solange das Gerät offline ist.</string>
+    <string name="home_profile_select_failed">Die Gateway-Auswahl konnte nicht gespeichert werden. Das vorherige Gateway bleibt ausgewählt.</string>
+    <string name="home_gateway_changed">Gateway geändert. Verbinden, um den neuen Tunnel zu starten.</string>
+    <string name="home_gateway_updated">Gateway aktualisiert. Trennen und neu verbinden, um das neue Token zu verwenden.</string>
+    <string name="home_profile_deleted">Gateway-Profil gelöscht.</string>
+
+    <string name="home_add_gateway">Gateway hinzufügen</string>
+    <string name="home_profile_selector_desc">Profil, %1$s, Auswählen</string>
+    <string name="home_profile_selector_desc_empty">Profil, Kein Gateway gekoppelt, Auswählen</string>
+    <string name="home_profiles_title">Gateway-Profile</string>
+    <string name="home_profiles_subtitle">Gespeichertes Gateway auswählen oder neues Token koppeln.</string>
+    <string name="home_profile_default_relay">Standard-Relay</string>
+    <string name="home_profile_subtitle_with_key">%1$s · Schlüssel %2$s</string>
+    <string name="home_profile_selected">Ausgewählt</string>
+    <string name="home_profile_show_qr">QR-Code für %1$s anzeigen</string>
+    <string name="home_profile_delete">%1$s löschen</string>
+
+    <string name="home_delete_profile_title">%1$s löschen?</string>
+    <string name="home_delete_profile_title_with_key">%1$s (%2$s) löschen?</string>
+    <string name="home_delete_profile_body">Das Token wird von diesem Gerät entfernt und kann hier nicht wiederhergestellt werden. Eine aktive Verbindung zu diesem Gateway wird getrennt.</string>
+
+    <string name="home_pair_title">Gateway-Token koppeln</string>
+    <string name="home_pair_intro">Ein Tailcat-Verbindungstoken (tc...) einfügen, um ein Gateway-Profil hinzuzufügen.</string>
+    <string name="home_pair_offline_icon">Offline-Hinweis</string>
+    <string name="home_pair_offline_notice">Das Gerät ist offline. Das Token wird lokal gespeichert; zum Verbinden ist eine Internetverbindung erforderlich.</string>
+    <string name="home_pair_token_label">Verbindungstoken (tc...)</string>
+    <string name="home_pair_show_token">Token anzeigen</string>
+    <string name="home_pair_hide_token">Token ausblenden</string>
+    <string name="home_pair_token_hint">Von einem Exit-Gateway erzeugt (zum Beispiel tailcat serve exit-node)</string>
+    <string name="home_pair_no_image_picker">Keine Bildauswahl verfügbar. Token einfügen.</string>
+    <string name="home_pair_reading_qr">QR wird gelesen…</string>
+    <string name="home_pair_import_qr">QR-Bild importieren</string>
+    <string name="home_pair_show_qr">QR anzeigen</string>
+    <string name="home_pair_qr_hint">QR-Bild auswählen. Es wird auf diesem Gerät dekodiert; Kamerazugriff ist nicht erforderlich.</string>
+    <string name="home_pair_qr_import_failed">Das QR-Bild konnte nicht importiert werden.</string>
+    <string name="home_pair_qr_unreadable">Das QR-Bild konnte nicht gelesen werden. Ein anderes Bild verwenden oder das Token einfügen.</string>
+    <string name="home_pair_name_label">Gateway-Name (optional)</string>
+    <string name="home_pair_dns_label">IP des DNS-Resolvers</string>
+    <string name="home_pair_dns_forced_hint">Erzwungener Resolver: Alle DNS-Anfragen im Tunnel verwenden diese Adresse</string>
+    <string name="home_pair_dns_profile_hint">Profil-Resolver: DNS-Anfragen folgen dem Ziel im Tunnel</string>
+    <string name="home_pair_dns_profile_option">Profil-Resolver</string>
+    <string name="home_pair_dns_forced_option">Erzwungener Resolver</string>
+    <string name="home_pair_invalid_profile">Ungültiges Profil</string>
+    <string name="home_pair_save">Speichern und koppeln</string>
+
+    <string name="home_token_valid_icon">Gültig</string>
+    <string name="home_token_expired_icon">Abgelaufen</string>
+    <string name="home_token_reissue_icon">Neuausstellung erforderlich</string>
+    <string name="home_token_invalid_icon">Ungültig</string>
+    <string name="home_token_summary">%1$s • Schlüssel: %2$s</string>
+    <string name="home_token_summary_with_expiry">%1$s • Schlüssel: %2$s • Abl.: %3$s</string>
+    <string name="home_token_expired_on">Dieses Token ist am %1$s abgelaufen. Ein neues Token anfordern.</string>
+    <string name="home_token_legacy">Dieses Token verwendet ein veraltetes Format ohne Disco-Schlüssel. Das Gateway muss ein neues Token ausstellen.</string>
+
+    <string name="home_qr_title">Gateway-Token</string>
+    <string name="home_qr_title_named">Gateway-Token: %1$s</string>
+    <string name="home_qr_warning">Wer diesen Code scannt, erhält das Gateway-Token. Nur mit vertrauenswürdigen Empfängern teilen.</string>
+    <string name="home_qr_too_large">Dieses Token ist zu groß für die Anzeige als QR-Code.</string>
+
+    <string name="home_power_connect">VPN verbinden</string>
+    <string name="home_power_disconnect">VPN trennen</string>
+    <string name="home_state_disconnected">getrennt</string>
+    <string name="home_state_connecting">wird verbunden</string>
+    <string name="home_state_connected">verbunden</string>
+    <string name="home_state_reconnecting">wird neu verbunden</string>
+    <string name="home_state_degraded">eingeschränkt</string>
+
+    <string name="home_status_offline">Offline</string>
+    <string name="home_status_engine_unavailable">Engine nicht verfügbar</string>
+    <string name="home_status_connected">Verbunden</string>
+    <string name="home_status_connecting">Wird verbunden…</string>
+    <string name="home_status_reconnecting">Wird neu verbunden…</string>
+    <string name="home_status_degraded">Eingeschränkt</string>
+    <string name="home_status_not_connected">Nicht verbunden</string>
+    <string name="home_subtitle_no_internet">Keine Internetverbindung</string>
+    <string name="home_subtitle_vpn_disabled">VPN deaktiviert</string>
+    <string name="home_subtitle_tunnel_active">WireGuard-Tunnel aktiv</string>
+    <string name="home_subtitle_establishing">Tunnel wird aufgebaut</string>
+    <string name="home_subtitle_restoring">Gateway-Sitzung wird wiederhergestellt</string>
+    <string name="home_gateway_not_responding">Gateway antwortet nicht</string>
+    <string name="home_subtitle_ready">Bereit zum Verbinden</string>
+    <string name="home_subtitle_tap_to_pair">Tippen, um ein Gateway zu koppeln</string>
+
+    <string name="home_transport_disconnected">Getrennt</string>
+    <string name="home_transport_direct_p2p">Direkt P2P</string>
+    <string name="home_transport_derp_relay">DERP-Relay</string>
+    <string name="home_region_id">Region %1$s</string>
+    <string name="home_rtt_no_reply">keine Antwort</string>
+    <string name="home_rtt_no_reply_for">keine Antwort %1$s s</string>
+    <string name="home_rtt_silent_for">stumm %1$s s</string>
+
+    <string name="home_route_this_device">Dieses Gerät</string>
+    <string name="home_refresh_ip">IP aktualisieren</string>
+    <string name="home_route_no_gateway">Kein Gateway</string>
+    <string name="home_route_pair_token">tc…-Token koppeln</string>
+    <string name="home_route_default_region">Standard</string>
+    <string name="home_route_handshaking">Handshake…</string>
+    <string name="home_route_starting_tun">TUN wird gestartet</string>
+    <string name="home_exit_ip">Exit-IP</string>
+    <string name="home_device_ip">Geräte-IP</string>
+    <string name="home_checking">Wird geprüft…</string>
+    <string name="home_audit_failed">Prüfung fehlgeschlagen</string>
+    <string name="home_pending">Ausstehend</string>
+    <string name="home_egress_unavailable_cause">nicht verfügbar (%1$s)</string>
+    <string name="home_ip_not_checked">Nicht geprüft</string>
+    <string name="home_ip_unavailable">Nicht verfügbar</string>
+
+    <string name="home_details">Details</string>
+    <string name="home_show_details">Verbindungsdetails anzeigen</string>
+    <string name="home_policy_dns">DNS %1$s · %2$s</string>
+    <string name="home_policy_dns_forced">Erzwungen</string>
+    <string name="home_policy_dns_profile">Profil</string>
+    <plurals name="home_policy_apps_bypass">
+        <item quantity="one">%d App umgeht VPN</item>
+        <item quantity="other">%d Apps umgehen VPN</item>
+    </plurals>
+    <plurals name="home_policy_countries_blocked">
+        <item quantity="one">%d Land blockiert</item>
+        <item quantity="other">%d Länder blockiert</item>
+    </plurals>
+    <string name="home_policy_tcp_only">Nur TCP</string>
+    <string name="home_policy_ipv4_only">Nur IPv4</string>
+    <string name="home_policy_always_on">Durchgehend aktiv</string>
+
+    <string name="home_details_title">Verbindungsdetails</string>
+    <string name="home_detail_status">Status</string>
+    <string name="home_detail_transport">Transport</string>
+    <string name="home_detail_latency">Latenz (Disco)</string>
+    <string name="home_detail_downloaded">Empfangen</string>
+    <string name="home_detail_uploaded">Gesendet</string>
+    <plurals name="home_detail_mtu_bytes">
+        <item quantity="one">%1$s Byte</item>
+        <item quantity="other">%1$s Byte</item>
+    </plurals>
+    <string name="home_detail_tunnel_ipv4">Tunnel-IPv4</string>
+    <string name="home_detail_tunnel_ipv6">Tunnel-IPv6</string>
+    <string name="home_detail_confirmed_exit_ip">Bestätigte Exit-IP</string>
+    <string name="home_detail_dns_queries">Unverschlüsselte DNS-Anfragen</string>
+    <string name="home_detail_policy_rejections">Ablehnungen durch Richtlinien</string>
+</resources>

@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="share_title">Partajați acest telefon</string>
+    <string name="share_no_limit">Fără limită</string>
+    <string name="share_time_left">Au mai rămas %1$s</string>
+
+    <string name="share_setup_intro">Invitații ies prin adresa IP a acestui telefon și vă folosesc planul de date și bateria.</string>
+    <string name="share_blocked_vpn_connected">Mai întâi deconectați VPN-ul. Partajarea și VPN-ul client nu pot funcționa simultan.</string>
+    <string name="share_duration_title">Durată</string>
+    <string name="share_duration_hint_timed">Se oprește automat la expirare</string>
+    <string name="share_duration_hint_no_limit">Oprire manuală · necesită aprobare</string>
+    <string name="share_duration_15_min">15 min</string>
+    <string name="share_duration_1_hour">1 oră</string>
+    <string name="share_duration_4_hours">4 ore</string>
+    <string name="share_duration_24_hours">24 de ore</string>
+    <string name="share_duration_no_limit">Fără limită de timp</string>
+    <string name="share_admission_title">Aprobarea dispozitivelor</string>
+    <string name="share_admission_approval_title">Aprobați fiecare dispozitiv</string>
+    <string name="share_admission_approval_body">Invitații noi rămân în așteptare până când îi permiteți.</string>
+    <string name="share_admission_open_title">Fără aprobare</string>
+    <string name="share_admission_open_body">Oricine are codul se poate conecta până la expirarea acestuia.</string>
+    <string name="share_admission_open_needs_limit">Necesită o limită de timp, ca un cod divulgat să nu funcționeze la nesfârșit.</string>
+    <string name="share_relay_title">Releu</string>
+    <string name="share_relay_automatic">Automat</string>
+    <string name="share_relay_custom">Releu personalizat</string>
+    <string name="share_relay_automatic_body">Cel mai apropiat releu DERP public, după latența măsurată.</string>
+    <string name="share_relay_hostname">Numele de gazdă al releului</string>
+    <string name="share_relay_derp_port">Port DERP</string>
+    <string name="share_relay_stun_port">Port STUN</string>
+    <string name="share_relay_custom_body">Releu găzduit de dvs., cu TLS valid; inclus în codul de invitație.</string>
+    <string name="share_setup_disclosure">Țineți dispozitivul la încărcat sau cu ecranul pornit în timpul partajării. Dezactivați opțiunea Android „Blochează conexiunile fără VPN” cât timp partajarea este activă.</string>
+    <string name="share_start_sharing">Începeți partajarea</string>
+
+    <string name="share_relay_error_empty">Introduceți numele de gazdă al releului</string>
+    <string name="share_relay_error_url">Folosiți doar un nume de gazdă, nu un URL sau gazdă:port</string>
+    <string name="share_relay_error_invalid">Introduceți un nume de gazdă DNS valid</string>
+    <string name="share_relay_error_localhost">localhost nu poate fi folosit ca releu</string>
+    <string name="share_relay_error_forbidden_host">Această gazdă nu poate fi folosită ca releu</string>
+    <string name="share_relay_error_ip">Folosiți un nume DNS, nu o adresă IP</string>
+    <string name="share_relay_error_embedded_ip">Numele de gazdă al releului nu poate conține o adresă IP</string>
+    <string name="share_relay_error_derp_port">Portul DERP trebuie să fie între 1 și 65535</string>
+    <string name="share_relay_error_stun_port">Portul STUN trebuie să fie între 1 și 65535</string>
+    <string name="share_config_error_relay_derp_port">Portul DERP al releului trebuie să fie între 1 și 65535</string>
+    <string name="share_config_error_relay_stun_port">Portul STUN al releului trebuie să fie între 1 și 65535</string>
+    <string name="share_config_error_no_limit_needs_approval">Partajarea fără limită de timp necesită aprobarea fiecărui dispozitiv</string>
+    <string name="share_config_error_ttl_range">Durata partajării trebuie să fie între 1 secundă și 24 de ore</string>
+    <string name="share_error_invalid_config">Configurație de partajare nevalidă.</string>
+
+    <string name="share_starting">Se pornește nodul de ieșire și se conectează la releu…</string>
+    <string name="share_code_copied">Codul de invitație a fost copiat în clipboard</string>
+    <string name="share_pending_title">În așteptarea aprobării</string>
+    <string name="share_pending_suspicious">Mai multe dispozitive solicită acces. Este posibil ca codul să fi fost partajat. Aprobați doar dispozitivele pe care le recunoașteți.</string>
+    <string name="share_approved_title">Dispozitive aprobate</string>
+    <string name="share_no_devices_connected">Încă nu s-a conectat niciun dispozitiv.</string>
+    <string name="share_no_approved_devices">Încă nu există dispozitive aprobate. Invitații noi apar mai sus pentru aprobare.</string>
+    <string name="share_stop_sharing">Opriți partajarea</string>
+    <string name="share_stop_note">Oprirea elimină imediat cheile sesiunii; acest cod nu mai poate fi refolosit.</string>
+    <string name="share_running">Nodul de ieșire rulează</string>
+    <string name="share_qr_too_large">Codul este prea mare pentru o imagine QR. Folosiți Copiați codul de invitație.</string>
+    <string name="share_copy_code">Copiați codul de invitație</string>
+    <string name="share_open_access_warning">Acces deschis: oricine are acest cod vă poate folosi conexiunea până la expirare.</string>
+    <string name="share_approval_note">Necesită aprobare · Capturile de ecran sunt blocate cât timp acest cod este vizibil.</string>
+    <string name="share_stat_approved">Aprobate</string>
+    <string name="share_stat_transferred">Transferat</string>
+    <string name="share_stat_open_flows">Fluxuri deschise</string>
+    <plurals name="share_blocked_attempts">
+        <item quantity="one">%1$d încercare blocată de a accesa acest telefon sau rețeaua sa locală.</item>
+        <item quantity="few">%1$d încercări blocate de a accesa acest telefon sau rețeaua sa locală.</item>
+        <item quantity="other">%1$d de încercări blocate de a accesa acest telefon sau rețeaua sa locală.</item>
+    </plurals>
+    <string name="share_requesting_connection">Solicită conexiune</string>
+    <string name="share_deny">Refuzați</string>
+    <string name="share_approve">Aprobați</string>
+    <string name="share_guest_no_flows">Aprobat, fără fluxuri active</string>
+    <plurals name="share_guest_open_flows">
+        <item quantity="one">%1$d flux deschis</item>
+        <item quantity="few">%1$d fluxuri deschise</item>
+        <item quantity="other">%1$d de fluxuri deschise</item>
+    </plurals>
+    <string name="share_guest_idle">Inactiv</string>
+    <string name="share_remove">Eliminați</string>
+    <string name="share_code_no_longer_valid">Acest cod de invitație nu mai este valid.</string>
+    <string name="share_clip_label">Cod de partajare OpenTailcat</string>
+
+    <string name="share_error_stop_sharing_first">Opriți partajarea înainte de conectare. Partajarea și VPN-ul nu pot funcționa simultan.</string>
+    <string name="share_error_still_stopping">Partajarea încă se oprește. Așteptați puțin înainte de conectare.</string>
+    <string name="share_error_already_active">Partajarea este deja activă.</string>
+    <string name="share_error_disconnect_vpn_first">Mai întâi deconectați VPN-ul. Partajarea și VPN-ul nu pot funcționa simultan.</string>
+    <string name="share_error_start_failed">Partajarea nu a putut porni.</string>
+    <string name="share_error_cancelled">Partajarea a fost anulată.</string>
+    <string name="share_error_not_active">Partajarea nu este activă.</string>
+    <string name="share_ended_lost_contact">S-a pierdut legătura cu motorul de partajare. Partajarea s-a oprit.</string>
+    <string name="share_ended_vpn_connected">VPN-ul s-a conectat, așa că partajarea a fost oprită.</string>
+    <string name="share_ended_expired">Perioada de partajare s-a încheiat. Codul nu mai este valid.</string>
+    <string name="share_ended_stopped">Partajarea s-a oprit.</string>
+
+    <string name="share_engine_ready">Motorul de partajare este pregătit</string>
+    <string name="share_engine_not_installed">Motorul nativ nu este instalat în această versiune</string>
+    <string name="share_engine_not_included">Partajarea nu este inclusă în motorul nativ al acestei versiuni</string>
+    <string name="share_engine_not_included_sentence">Partajarea nu este inclusă în motorul nativ al acestei versiuni.</string>
+    <string name="share_error_no_code">Motorul de partajare nu a returnat niciun cod</string>
+    <string name="share_error_no_status">Motorul de partajare nu a returnat nicio stare</string>
+    <string name="share_error_native_missing">Motorului nativ îi lipsește %1$s</string>
+    <string name="share_error_engine_failed">Motorul de partajare a eșuat</string>
+
+    <string name="share_notif_title">Se partajează acest telefon</string>
+    <string name="share_notif_starting">Se pornește…</string>
+    <string name="share_notif_pending_title">Solicitare de conectare a unui dispozitiv</string>
+    <string name="share_notif_pending_text">Deschideți OpenTailcat pentru a examina solicitarea.</string>
+    <string name="share_notif_summary">%1$s · %2$s · %3$s</string>
+    <plurals name="share_notif_waiting">
+        <item quantity="one">%1$d așteaptă aprobarea</item>
+        <item quantity="few">%1$d așteaptă aprobarea</item>
+        <item quantity="other">%1$d așteaptă aprobarea</item>
+    </plurals>
+    <string name="share_notif_no_devices">niciun dispozitiv</string>
+    <string name="share_notif_no_time_limit">fără limită de timp</string>
+    <string name="share_left_hours_minutes">%1$d h %2$d min</string>
+    <string name="share_left_minutes">%1$d min</string>
+    <string name="share_left_seconds">%1$d s</string>
+    <string name="share_notif_ended_expired_title">Partajarea s-a încheiat</string>
+    <string name="share_notif_ended_stopped_title">Partajarea s-a oprit</string>
+    <string name="share_notif_ended_failed_title">Partajarea nu a putut continua</string>
+    <string name="share_notif_ended_expired_text">Perioada de partajare s-a încheiat. Codul nu mai este valid.</string>
+    <string name="share_notif_ended_stopped_text">Partajarea s-a oprit. Codul nu mai este valid.</string>
+    <string name="share_notif_failed_vpn">Deconectați VPN-ul înainte de partajare.</string>
+    <string name="share_notif_failed_lost_contact">S-a pierdut legătura cu motorul de partajare. Deschideți OpenTailcat pentru detalii.</string>
+    <string name="share_notif_failed_relay">Nu s-a putut accesa niciun releu. Deschideți OpenTailcat pentru detalii.</string>
+    <string name="share_notif_failed_other">Partajarea s-a oprit din cauza unei erori. Deschideți OpenTailcat pentru detalii.</string>
+</resources>

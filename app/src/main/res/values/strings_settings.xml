@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Settings tab, its sub-screens and sheets, the in-app updater (github flavor
+    only) and the country filter.
+    Prefixes: settings_ (screens), update_ (updater), country_ (country filter).
+-->
+<resources>
+
+    <!-- ===== Settings screen ===== -->
+    <!-- Screen title at the top of the Settings tab. -->
+    <string name="settings_title">Settings</string>
+    <!-- Section heading above the network settings rows. -->
+    <string name="settings_section_network">Network</string>
+    <!-- Section heading above the diagnostics, engine, update and license rows. -->
+    <string name="settings_section_diagnostics_app">Diagnostics &amp; app</string>
+    <!-- Footer. Keep the name, the year and the © sign as they are. %1$s is the app version, e.g. 1.9.0. -->
+    <string name="settings_footer_copyright">OpenTailcat %1$s · Copyright © 2026 Omar Alaaeldein</string>
+    <!-- Footer. "Apache License 2.0" is the license name; keep it as is. -->
+    <string name="settings_footer_license">Apache License 2.0 · Gateway tokens are encrypted on this device.</string>
+
+    <!-- ===== Split tunnel apps (row and sub-screen) ===== -->
+    <!-- Row title and sub-screen title: apps that bypass the VPN. -->
+    <string name="settings_split_tunnel_title">Split tunnel apps</string>
+    <string name="settings_split_tunnel_subtitle">Selected apps bypass the VPN directly</string>
+    <!-- Row value: how many apps are excluded from the VPN. -->
+    <plurals name="settings_split_tunnel_count">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <!-- Placeholder of the search field above the app list. -->
+    <string name="settings_apps_search">Search apps</string>
+    <string name="settings_apps_intro">Selected apps bypass the VPN and use the device network directly. Changes apply the next time the tunnel starts. The tunnel is not leak-free while any app is excluded.</string>
+    <string name="settings_apps_changed_while_active">The exclusion list changed while the tunnel is active. Disconnect and reconnect to apply it.</string>
+    <string name="settings_changes_next_connection">Changes take effect on the next connection.</string>
+    <string name="settings_apps_loading">Loading installed apps…</string>
+    <!-- An excluded app that is no longer installed. %1$s is its package name, e.g. com.example.app. -->
+    <string name="settings_apps_not_installed">%1$s (not installed)</string>
+    <!-- %1$s is a comma-separated list of package names that share one Android user ID. -->
+    <string name="settings_apps_shared_uid">Shares its network identity with %1$s; excluding one excludes all of them.</string>
+    <!-- %1$s is a comma-separated list of the first three package names; %2$d is how many more share the same Android user ID. -->
+    <plurals name="settings_apps_shared_uid_more">
+        <item quantity="one">Shares its network identity with %1$s and %2$d more; excluding one excludes all of them.</item>
+        <item quantity="other">Shares its network identity with %1$s and %2$d more; excluding one excludes all of them.</item>
+    </plurals>
+    <!-- %1$s is the Android user ID number (uid), e.g. 1000. -->
+    <string name="settings_apps_system_uid">System component (uid %1$s).</string>
+
+    <!-- ===== Always-on ===== -->
+    <!-- Row title: Android's Always-on VPN and "Block connections without VPN" settings. -->
+    <string name="settings_always_on_title">Always-on &amp; lockdown</string>
+
+    <!-- ===== Gateway DNS (active profile) ===== -->
+    <!-- Row and sheet title: DNS settings of the selected gateway profile. -->
+    <string name="settings_dns_title">Gateway DNS</string>
+    <!-- Short summary of the DNS policy "Forced resolver". -->
+    <string name="settings_dns_policy_forced_short">Forced</string>
+    <!-- Short summary of the DNS policy "Profile resolver". -->
+    <string name="settings_dns_policy_profile_short">Profile</string>
+    <string name="settings_dns_no_gateway">No gateway paired</string>
+    <!-- "Connect" is the name of the first tab in the bottom bar; use the same translation as that tab. -->
+    <string name="settings_dns_pair_first">Pair a gateway profile on the Connect tab first.</string>
+    <!-- %1$s is the gateway profile name. -->
+    <string name="settings_dns_applies_to">Applies to %1$s.</string>
+    <!-- Text field label: IP address of the DNS resolver. -->
+    <string name="settings_dns_resolver_ip">Resolver IP</string>
+    <!-- DNS policy option: use the resolver set in the profile. -->
+    <string name="settings_dns_policy_profile">Profile resolver</string>
+    <!-- DNS policy option: force all DNS queries to the resolver. -->
+    <string name="settings_dns_policy_forced">Forced resolver</string>
+    <!-- Button. -->
+    <string name="settings_dns_save">Save profile DNS</string>
+    <string name="settings_dns_saved_reconnect">DNS saved. Reconnect to apply the new resolver.</string>
+    <!-- %1$s is the gateway profile name. -->
+    <string name="settings_dns_saved_for">DNS saved for %1$s.</string>
+    <string name="settings_dns_save_failed">Could not save DNS settings</string>
+
+    <!-- ===== New profile defaults ===== -->
+    <!-- Row and sheet title: default settings applied to newly paired gateways. -->
+    <string name="settings_defaults_title">New profile defaults</string>
+    <string name="settings_defaults_subtitle">MTU and DNS for newly paired gateways</string>
+    <!-- Row value. %1$s is the MTU in bytes, e.g. 1280. -->
+    <string name="settings_defaults_mtu_value">MTU %1$s</string>
+    <!-- %1$s is an MTU value, 1280. -->
+    <string name="settings_defaults_mtu_hint">%1$s is recommended for mobile networks and nested tunnels.</string>
+    <!-- Text field label. %1$s and %2$s are the lowest and highest allowed MTU values (1280 and 1500). -->
+    <string name="settings_defaults_mtu_label">TUN MTU (%1$s–%2$s)</string>
+    <!-- %1$s and %2$s are the lowest and highest allowed MTU values (1280 and 1500). -->
+    <string name="settings_defaults_mtu_error">Enter a value from %1$s to %2$s</string>
+    <!-- Text field label. -->
+    <string name="settings_defaults_dns_label">Default DNS resolver IP</string>
+    <!-- %1$s is an example IP address, 1.1.1.1. -->
+    <string name="settings_defaults_dns_hint">Applied when pairing a new gateway (e.g. %1$s)</string>
+
+    <!-- ===== Diagnostics ===== -->
+    <!-- Switch title: write detailed failure reports. -->
+    <string name="settings_diagnostics_title">Detailed failure reports</string>
+    <string name="settings_diagnostics_subtitle">Log IPs and relays locally from next connect</string>
+
+    <!-- ===== Tunnel engine ===== -->
+    <!-- Row and sheet title: the native VPN engine. -->
+    <string name="settings_engine_title">Tunnel engine</string>
+    <!-- Engine status value. -->
+    <string name="settings_engine_unavailable">Unavailable</string>
+    <!-- Engine status value: a development preview build of the engine. -->
+    <string name="settings_engine_preview">Preview</string>
+    <!-- Engine status value. -->
+    <string name="settings_engine_ready">Ready</string>
+    <string name="settings_engine_test_routing">Test-routing development preview</string>
+    <string name="settings_engine_leak_warning">Physical leak acceptance testing is still pending; this preview is not a hardened privacy VPN.</string>
+    <string name="settings_engine_disabled">Connections remain disabled until a compatible native engine reports a live WireGuard and Magicsock data plane.</string>
+
+    <!-- ===== Licenses ===== -->
+    <!-- Row and dialog title. -->
+    <string name="settings_licenses_title">Open-source licenses</string>
+    <string name="settings_licenses_subtitle">Go and Android third-party notices</string>
+    <string name="settings_licenses_loading">Loading…</string>
+    <string name="settings_licenses_load_failed">The license notices could not be loaded.</string>
+
+    <!-- ===== Country filter (row and sub-screen) ===== -->
+    <!-- Row and sub-screen title: blocks traffic to chosen countries. -->
+    <string name="country_filter_title">Country filter</string>
+    <!-- "RIR" = Regional Internet Registry. -->
+    <string name="country_filter_subtitle">Refuse traffic to offline RIR ranges</string>
+    <!-- Row value: how many countries are blocked. -->
+    <plurals name="country_blocked_count">
+        <item quantity="one">%d blocked</item>
+        <item quantity="other">%d blocked</item>
+    </plurals>
+    <!-- Placeholder of the search field above the country list. -->
+    <string name="country_search">Search countries</string>
+    <string name="country_intro">Connections from apps to blocked countries are refused and fail immediately. This filter is best effort: ranges are attributed to the country where a registry allocated them, so sites served from CDNs or cloud providers in other countries are not blocked. The list updates only with app releases. If the configured DNS resolver is in a blocked country, the connection will not start. Changes apply the next time the tunnel starts.</string>
+    <string name="country_changed_while_active">The country list changed while the tunnel is active. Disconnect and reconnect to apply it.</string>
+    <string name="country_selection_unreadable">The saved country selection cannot be read. Connections will not start, and the selection cannot be changed, until it can be read again.</string>
+    <string name="country_data_unreadable_reinstall">The country data could not be read. Reinstall the app to restore it.</string>
+    <string name="country_data_unreadable_preserved">The country data could not be read. The selection is preserved, but connections will not start until the data is restored or the selection is cleared.</string>
+    <string name="country_loading">Loading countries…</string>
+    <!-- %1$s is a comma-separated list of country names. -->
+    <string name="country_blocking">Blocking: %1$s</string>
+    <!-- Button (verb): unblock every country. -->
+    <string name="country_clear">Clear</string>
+    <!-- How many IP address ranges the data lists for a country. %1$s is the formatted number. -->
+    <plurals name="country_range_count">
+        <item quantity="one">%1$s range</item>
+        <item quantity="other">%1$s ranges</item>
+    </plurals>
+
+    <!-- Start failures caused by the country filter. "Settings" is the name of the Settings tab. -->
+    <!-- %1$s is a comma-separated list of two-letter country codes, e.g. CN. -->
+    <string name="country_install_no_ranges">No IP ranges are bundled for the blocked country %1$s, so the tunnel did not start. Clear the country list in Settings and select again.</string>
+    <!-- %1$s is a technical detail of the failure (English). -->
+    <string name="country_install_data_failed">Blocked-country data could not be loaded (%1$s), so the tunnel did not start. Clear the country list in Settings or reinstall the app.</string>
+    <string name="country_install_rejected">The blocked-country list was rejected</string>
+
+    <!-- ===== App updates (GitHub flavor) ===== -->
+    <!-- Row and sheet title. -->
+    <string name="update_title">App updates</string>
+    <!-- Row subtitle. "GitHub Releases" is the name of the download page. %1$s is the installed version, e.g. 1.9.0. -->
+    <string name="update_row_subtitle">GitHub Releases · v%1$s</string>
+    <!-- Row value (verb): tap to check for an update. -->
+    <string name="update_row_check">Check</string>
+    <string name="update_row_checking">Checking…</string>
+    <string name="update_row_up_to_date">Up to date</string>
+    <!-- Download progress. %1$d is a number from 0 to 100. -->
+    <string name="update_percent">%1$d%%</string>
+    <!-- Button and row value (verb): install the downloaded update. -->
+    <string name="update_install">Install</string>
+    <!-- %1$s is the installed version, e.g. 1.9.0. -->
+    <string name="update_installed_version">Installed v%1$s · GitHub Releases</string>
+    <!-- Button. -->
+    <string name="update_check_for_update">Check for update</string>
+    <!-- Button: opens the GitHub releases page in the browser. -->
+    <string name="update_releases">Releases</string>
+    <string name="update_checking_github">Checking GitHub releases…</string>
+    <!-- %1$s is the installed version, e.g. 1.9.0. -->
+    <string name="update_up_to_date_version">Up to date (v%1$s).</string>
+    <!-- Button. -->
+    <string name="update_check_again">Check again</string>
+    <!-- %1$s is the new version, %2$s the installed version, e.g. 1.9.1 and 1.9.0. -->
+    <string name="update_available">Update available: %1$s (installed v%2$s)</string>
+    <!-- Button (verb). -->
+    <string name="update_download">Download</string>
+    <!-- Button: opens the release on GitHub. -->
+    <string name="update_github" translatable="false">GitHub</string>
+    <!-- Button (verb): hide the available update. -->
+    <string name="update_dismiss">Dismiss</string>
+    <!-- %1$s is the version being downloaded; %2$d is the progress from 0 to 100. -->
+    <string name="update_downloading">Downloading %1$s… %2$d%%</string>
+    <!-- %1$s is the downloaded version, e.g. 1.9.1. -->
+    <string name="update_ready">Update downloaded. Install %1$s?</string>
+    <string name="update_install_permission_hint">Android will request permission to install from this source if needed.</string>
+    <!-- Button and dialog title. -->
+    <string name="update_release_notes">Release notes</string>
+    <string name="update_no_description">This release has no description.</string>
+    <!-- Snackbar. -->
+    <string name="update_downloaded">Update downloaded.</string>
+    <!-- Snackbar. "Install" is the button of that name. -->
+    <string name="update_allow_install_source">Allow installs from this source, then select Install again.</string>
+
+    <!-- Update errors -->
+    <string name="update_error_check_failed">The update check failed.</string>
+    <!-- %1$s is a CPU architecture name, e.g. arm64-v8a. -->
+    <string name="update_error_no_package_for_abi">No update package is available for this device architecture (%1$s).</string>
+    <string name="update_error_download_failed">The download failed.</string>
+    <string name="update_error_file_missing">The downloaded file is missing.</string>
+    <string name="update_error_installer_failed">The installer could not be started.</string>
+    <!-- %1$s is an HTTP status code, e.g. 403. -->
+    <string name="update_error_github_rate_limit">GitHub rate limit or blocked (HTTP %1$s)</string>
+    <string name="update_error_no_release">No published release found</string>
+    <!-- %1$s is an HTTP status code, e.g. 500. -->
+    <string name="update_error_github_http">GitHub returned HTTP %1$s</string>
+    <string name="update_error_metadata_too_large">Release metadata response is too large</string>
+    <string name="update_error_download_too_large">Download is larger than the release asset</string>
+    <string name="update_error_download_ended_early">Download ended early</string>
+    <string name="update_error_sha256_mismatch">APK SHA-256 mismatch. Installation refused.</string>
+    <string name="update_error_redirected_off_github">Download redirected off GitHub</string>
+    <string name="update_error_redirect_no_location">Download redirect without a location</string>
+    <!-- %1$s is an HTTP status code, e.g. 404. -->
+    <string name="update_error_download_http">Download failed: HTTP %1$s</string>
+    <string name="update_error_too_many_redirects">Too many download redirects</string>
+    <string name="update_error_asset_name">The release asset has an unexpected name.</string>
+    <string name="update_error_asset_size">The release asset has an unexpected size.</string>
+    <string name="update_error_asset_no_digest">The release has no SHA-256 digest. The download was refused.</string>
+    <string name="update_error_asset_host">The release asset is not hosted on GitHub.</string>
+    <string name="update_error_not_apk">Downloaded file is not a valid APK</string>
+    <string name="update_error_different_app">Downloaded APK is a different app</string>
+    <string name="update_error_not_newer">Downloaded APK is not a newer version</string>
+    <!-- %1$s is the version inside the APK, %2$s the version of the release, e.g. 1.9.0 and 1.9.1. -->
+    <string name="update_error_version_mismatch">Downloaded APK version (%1$s) does not match release (%2$s)</string>
+    <!-- %1$s is a technical error detail (English). -->
+    <string name="update_error_signature_unverifiable">Could not verify the APK signature (%1$s)</string>
+    <string name="update_error_no_archive_signature">The downloaded APK has no readable signature.</string>
+    <string name="update_error_no_installed_signature">The signing certificate of this app could not be read.</string>
+    <string name="update_error_untrusted_key">The APK is not signed with a trusted OpenTailcat release key.</string>
+    <string name="update_error_key_mismatch">The APK is not signed with this app\'s key; installation would fail.</string>
+</resources>

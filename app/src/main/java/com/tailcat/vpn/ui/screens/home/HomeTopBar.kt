@@ -33,11 +33,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.tailcat.vpn.R
 import com.tailcat.vpn.core.model.GatewayProfile
 import com.tailcat.vpn.service.EngineAvailability
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.asString
 import com.tailcat.vpn.ui.theme.AccentMint
 import com.tailcat.vpn.ui.theme.ErrorBorder
 import com.tailcat.vpn.ui.theme.ErrorSurface
@@ -60,7 +64,7 @@ fun HomeTopBar(
     isDeviceOffline: Boolean,
     isSharing: Boolean,
     engineAvailability: EngineAvailability,
-    lastError: String?,
+    lastError: UiText?,
     onSelectProfile: (GatewayProfile) -> Unit,
     onDeleteProfile: (GatewayProfile) -> Unit,
     onAddProfile: () -> Unit,
@@ -81,7 +85,7 @@ fun HomeTopBar(
                 .padding(start = 16.dp, end = 10.dp, top = 6.dp, bottom = 6.dp)
         ) {
             Text(
-                text = "OpenTailcat",
+                text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.headlineLarge,
                 color = TextPrimary,
                 maxLines = 1,
@@ -105,7 +109,7 @@ fun HomeTopBar(
             ) {
                 Icon(
                     imageVector = Icons.Default.Speed,
-                    contentDescription = "Network benchmark",
+                    contentDescription = stringResource(R.string.home_network_benchmark),
                     tint = TextSecondary,
                     modifier = Modifier.size(20.dp)
                 )
@@ -119,7 +123,7 @@ fun HomeTopBar(
         ) {
             AlertTile(
                 icon = Icons.Default.SignalWifiOff,
-                message = "No internet connection. Connect to Wi-Fi or mobile data.",
+                message = stringResource(R.string.home_alert_offline),
                 tint = RedDegraded,
                 fill = ErrorSurface,
                 border = ErrorBorder
@@ -133,7 +137,7 @@ fun HomeTopBar(
         ) {
             AlertTile(
                 icon = Icons.Default.WarningAmber,
-                message = engineAvailability.message,
+                message = engineAvailability.message.asString(),
                 tint = YellowWarning,
                 fill = WarningSurface,
                 border = WarningBorder
@@ -147,7 +151,7 @@ fun HomeTopBar(
         ) {
             AlertTile(
                 icon = Icons.Default.WarningAmber,
-                message = lastError.orEmpty(),
+                message = lastError?.asString().orEmpty(),
                 tint = RedDegraded,
                 fill = ErrorSurface,
                 border = ErrorBorder
@@ -177,7 +181,7 @@ fun HomeTopBar(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Exit node is sharing this phone’s connection.",
+                    text = stringResource(R.string.home_alert_sharing),
                     style = MaterialTheme.typography.bodySmall.copy(
                         color = TextPrimary,
                         fontWeight = FontWeight.Medium
@@ -188,7 +192,7 @@ fun HomeTopBar(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Manage",
+                    text = stringResource(R.string.home_alert_sharing_manage),
                     style = MaterialTheme.typography.bodySmall.copy(
                         color = AccentMint,
                         fontWeight = FontWeight.SemiBold

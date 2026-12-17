@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_service_desc">OpenTailcat VPN সংযোগ</string>
+    <string name="vpn_channel_name">VPN-এর স্ট্যাটাস</string>
+    <string name="vpn_channel_desc">সংযোগের স্ট্যাটাস ও ট্রাফিকের পরিসংখ্যান</string>
+    <string name="share_channel_name">সংযোগ শেয়ারিং</string>
+    <string name="share_channel_desc">এই ফোন নিজের সংযোগ শেয়ার করার সময় দেখানো হয়</string>
+    <string name="share_alert_channel_name">শেয়ারিংয়ের অনুরোধ</string>
+    <string name="share_alert_channel_desc">কোনো ডিভাইস সংযোগের অনুরোধ করলে সতর্কতা</string>
+    <string name="common_cancel">বাতিল করুন</string>
+    <string name="common_close">বন্ধ করুন</string>
+    <string name="common_delete">মুছুন</string>
+    <string name="common_retry">আবার চেষ্টা করুন</string>
+    <string name="common_back">ফিরে যান</string>
+    <string name="common_off">বন্ধ</string>
+    <string name="common_unknown">অজানা</string>
+    <string name="common_request_failed">অনুরোধটি সম্পন্ন হয়নি।</string>
+    <plurals name="common_devices">
+        <item quantity="one">%dটি ডিভাইস</item>
+        <item quantity="other">%dটি ডিভাইস</item>
+    </plurals>
+</resources>

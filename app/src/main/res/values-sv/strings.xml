@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_service_desc">OpenTailcat VPN-anslutning</string>
+    <string name="vpn_channel_name">VPN-status</string>
+    <string name="vpn_channel_desc">Anslutningsstatus och trafikstatistik</string>
+    <string name="share_channel_name">Anslutningsdelning</string>
+    <string name="share_channel_desc">Visas medan den här telefonen delar sin anslutning</string>
+    <string name="share_alert_channel_name">Anslutningsförfrågningar</string>
+    <string name="share_alert_channel_desc">Aviseringar när en enhet begär en anslutning</string>
+
+    <string name="common_cancel">Avbryt</string>
+    <string name="common_close">Stäng</string>
+    <string name="common_delete">Radera</string>
+    <string name="common_retry">Försök igen</string>
+    <string name="common_back">Tillbaka</string>
+    <string name="common_off">Av</string>
+    <string name="common_unknown">Okänd</string>
+    <string name="common_request_failed">Begäran misslyckades.</string>
+
+    <plurals name="common_devices">
+        <item quantity="one">%d enhet</item>
+        <item quantity="other">%d enheter</item>
+    </plurals>
+</resources>

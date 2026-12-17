@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_service_desc">OpenTailcat VPN 连接</string>
+    <string name="vpn_channel_name">VPN 状态</string>
+    <string name="vpn_channel_desc">连接状态和流量统计</string>
+    <string name="share_channel_name">连接共享</string>
+    <string name="share_channel_desc">在此手机共享其连接时显示</string>
+    <string name="share_alert_channel_name">共享请求</string>
+    <string name="share_alert_channel_desc">有设备请求连接时提醒</string>
+    <string name="common_cancel">取消</string>
+    <string name="common_close">关闭</string>
+    <string name="common_delete">删除</string>
+    <string name="common_retry">重试</string>
+    <string name="common_back">返回</string>
+    <string name="common_off">关闭</string>
+    <string name="common_unknown">未知</string>
+    <string name="common_request_failed">请求失败。</string>
+    <plurals name="common_devices">
+        <item quantity="other">%d 台设备</item>
+    </plurals>
+</resources>

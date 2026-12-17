@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="token_invalid_format">Format de token nevalid</string>
+
+    <string name="token_region_embedded">Hartă DERP încorporată</string>
+    <string name="token_region_default">DERP implicit</string>
+    <string name="token_region_id">Regiunea DERP %1$s</string>
+
+    <string name="token_err_empty">tokenul nu poate fi gol</string>
+    <string name="token_err_too_long">tokenul depășește lungimea maximă</string>
+    <string name="token_err_edge_whitespace">tokenul nu trebuie să înceapă sau să se termine cu spații</string>
+    <string name="token_err_interior_whitespace">tokenul nu trebuie să conțină spații interioare; eliminați rândurile noi sau spațiile introduse la inserare</string>
+    <string name="token_err_prefix">tokenul trebuie să înceapă exact cu prefixul \"tc\" scris cu litere mici</string>
+    <string name="token_err_empty_payload">conținutul tokenului nu poate fi gol</string>
+    <string name="token_err_base64_padded">completarea Base64URL \'=\' este interzisă; upstream necesită base64.RawURLEncoding fără completare</string>
+    <string name="token_err_base64_char">caracter nevalid în conținutul Base64URL al tokenului</string>
+    <string name="token_err_base64_length">lungime Base64URL fără completare nevalidă (mod 4 este 1)</string>
+    <string name="token_err_base64_decode">codificare Base64URL nevalidă</string>
+    <string name="token_err_cbor_too_large">conținutul CBOR depășește dimensiunea maximă</string>
+    <string name="token_err_cbor_malformed">CBOR malformat</string>
+
+    <string name="token_err_unknown_field">câmp de token necunoscut</string>
+    <plurals name="token_err_node_key_size">
+        <item quantity="one">cheia publică a nodului \'p\' trebuie să aibă exact %1$d octet</item>
+        <item quantity="few">cheia publică a nodului \'p\' trebuie să aibă exact %1$d octeți</item>
+        <item quantity="other">cheia publică a nodului \'p\' trebuie să aibă exact %1$d de octeți</item>
+    </plurals>
+    <string name="token_err_node_key_zero">cheia publică a nodului nu poate avea toți octeții zero</string>
+    <plurals name="token_err_disco_key_size">
+        <item quantity="one">cheia publică disco \'k\' trebuie să aibă exact %1$d octet</item>
+        <item quantity="few">cheia publică disco \'k\' trebuie să aibă exact %1$d octeți</item>
+        <item quantity="other">cheia publică disco \'k\' trebuie să aibă exact %1$d de octeți</item>
+    </plurals>
+    <string name="token_err_disco_key_zero">cheia publică disco nu poate avea toți octeții zero</string>
+    <plurals name="token_err_psk_size">
+        <item quantity="one">cheia prepartajată \'q\' trebuie să aibă exact %1$d octet</item>
+        <item quantity="few">cheia prepartajată \'q\' trebuie să aibă exact %1$d octeți</item>
+        <item quantity="other">cheia prepartajată \'q\' trebuie să aibă exact %1$d de octeți</item>
+    </plurals>
+    <string name="token_err_psk_zero">cheia prepartajată nu poate avea toți octeții zero</string>
+    <string name="token_err_region_id_type">ID-ul regiunii \'i\' trebuie să fie un număr întreg pozitiv</string>
+    <string name="token_err_region_id_range">ID-ul regiunii \'i\' trebuie să fie în intervalul 1..65535</string>
+    <string name="token_err_legacy_region_range">regiunea numerică veche \'r\' este în afara intervalului</string>
+    <string name="token_err_region_array_empty">matricea de regiuni încorporată \'r\' nu poate fi goală</string>
+    <string name="token_err_structured_region">Regiune structurată nevalidă</string>
+    <string name="token_err_region_type">regiunea \'r\' trebuie să fie un număr întreg (format vechi) sau o matrice de regiuni DERP</string>
+    <string name="token_err_exp_type">marcajul de timp al expirării trebuie să fie un număr întreg</string>
+    <string name="token_err_exp_range">marcajul de timp al expirării este în afara intervalului</string>
+    <string name="token_err_iat_type">marcajul de timp al emiterii trebuie să fie un număr întreg</string>
+    <string name="token_err_iat_range">marcajul de timp al emiterii este în afara intervalului</string>
+    <string name="token_err_missing_node_key">lipsește cheia publică obligatorie a nodului \'p\'</string>
+    <string name="token_err_exp_before_iat">marcajul de timp al expirării nu poate fi anterior celui al emiterii</string>
+    <string name="token_err_synthetic_disco">cheia disco sintetică identică cu cheia publică a nodului este interzisă</string>
+    <string name="token_err_expired">tokenul de conexiune a expirat</string>
+    <string name="token_err_numeric_r_with_disco">tokenurile oficiale cu cheie disco trebuie să folosească \'i\' sau \'r\' structurat, nu \'r\' numeric</string>
+    <string name="token_err_legacy_reissue">schema veche de token cu r numeric nu are cheie disco separată; este necesară reemiterea</string>
+    <string name="token_err_missing_disco_key">tokenului oficial îi lipsește cheia disco obligatorie \'k\'</string>
+    <string name="token_err_missing_region">lipsește specificația regiunii (nu există nici \'i\', nici un \'r\' valid)</string>
+    <string name="token_err_derp_wire_type">câmpul DERP încorporat are un tip de codificare upstream nevalid</string>
+
+    <string name="token_err_region_entry_not_map">intrarea de regiune încorporată trebuie să fie o hartă</string>
+    <string name="token_err_region_unknown_field">regiunea încorporată are un câmp necunoscut</string>
+    <string name="token_err_region_id_invalid_type">ID de regiune nevalid în regiunea încorporată</string>
+    <string name="token_err_region_id_invalid">regiunea încorporată are un ID de regiune nevalid</string>
+    <string name="token_err_region_nodes_empty">regiunea încorporată are o matrice de noduri goală</string>
+    <string name="token_err_node_not_map">nodul DERP încorporat trebuie să fie o hartă</string>
+    <string name="token_err_node_insecure">InsecureForTests este interzis în nodul DERP încorporat</string>
+    <string name="token_err_node_unknown_field">nodul DERP încorporat are un câmp necunoscut</string>
+    <string name="token_err_node_missing_host">nodului DERP încorporat îi lipsește câmpul obligatoriu HostName \'h\'</string>
+
+    <string name="token_derp_label_hostname">numele de gazdă</string>
+    <string name="token_err_endpoint_non_ascii">%1$s din DERP-ul încorporat conține caractere non-ASCII</string>
+    <string name="token_err_endpoint_none">%1$s din DERP-ul încorporat nu poate fi \"none\"</string>
+    <string name="token_err_endpoint_loopback_name">%1$s din DERP-ul încorporat este un nume de loopback</string>
+    <string name="token_err_endpoint_colon">%1$s din DERP-ul încorporat conține \':\' fără a fi un IP valid</string>
+    <string name="token_err_endpoint_embeds_ip">%1$s din DERP-ul încorporat conține o adresă IP</string>
+    <string name="token_err_endpoint_loopback">%1$s din DERP-ul încorporat este o adresă de loopback</string>
+    <string name="token_err_endpoint_unspecified">%1$s din DERP-ul încorporat are o valoare nespecificată</string>
+    <string name="token_err_endpoint_link_local">%1$s din DERP-ul încorporat este o adresă link-local</string>
+    <string name="token_err_endpoint_multicast">%1$s din DERP-ul încorporat este o adresă multicast</string>
+    <string name="token_err_endpoint_ipv4_compatible">%1$s din DERP-ul încorporat folosește IPv6 compatibil cu IPv4, care este învechit</string>
+    <string name="token_err_endpoint_local_nat64">%1$s din DERP-ul încorporat folosește NAT64 de uz local</string>
+
+    <string name="token_cbor_eof">EOF neașteptat</string>
+    <string name="token_cbor_length_overflow">depășire de lungime</string>
+    <string name="token_cbor_indefinite">CBOR cu lungime nedefinită este interzis</string>
+    <string name="token_cbor_reserved_info">informație de lungime rezervată: %1$s</string>
+    <string name="token_cbor_not_map">se aștepta o hartă CBOR de nivel superior (major 5), s-a primit %1$s</string>
+    <string name="token_cbor_indefinite_map">harta cu lungime nedefinită este interzisă</string>
+    <string name="token_cbor_too_many_entries">prea multe intrări în hartă</string>
+    <string name="token_cbor_key_not_text">cheia hărții trebuie să fie un text string</string>
+    <string name="token_cbor_key_too_long">lungimea cheii hărții depășește limita</string>
+    <string name="token_cbor_duplicate_key">cheie de hartă duplicată în token</string>
+    <string name="token_cbor_unknown_field">câmp de token necunoscut sau alias</string>
+    <plurals name="token_cbor_trailing">
+        <item quantity="one">%1$d octet în plus după harta CBOR</item>
+        <item quantity="few">%1$d octeți în plus după harta CBOR</item>
+        <item quantity="other">%1$d de octeți în plus după harta CBOR</item>
+    </plurals>
+    <string name="token_cbor_invalid_utf8_text">text string-ul CBOR nu este UTF-8 valid</string>
+    <string name="token_cbor_invalid_utf8_key">cheia hărții imbricate nu este UTF-8 valid</string>
+    <string name="token_cbor_depth">adâncimea de recursivitate a fost depășită</string>
+    <string name="token_cbor_indefinite_items">elementele cu lungime nedefinită sunt interzise</string>
+    <string name="token_cbor_bytes_too_long">byte string prea lung</string>
+    <string name="token_cbor_text_too_long">text string prea lung</string>
+    <string name="token_cbor_array_too_large">matrice prea mare</string>
+    <string name="token_cbor_nested_map_too_large">hartă imbricată prea mare</string>
+    <string name="token_cbor_nested_key_not_text">cheia imbricată trebuie să fie un text string</string>
+    <string name="token_cbor_nested_key_too_long">cheia hărții imbricate depășește lungimea maximă</string>
+    <string name="token_cbor_nested_key_overrun">cheia imbricată depășește octeții CBOR rămași</string>
+    <string name="token_cbor_nested_duplicate">cheie duplicată în harta imbricată</string>
+    <string name="token_cbor_float">numerele în virgulă mobilă sunt interzise</string>
+    <string name="token_cbor_simple_value">simple value neacceptat: %1$s</string>
+    <string name="token_cbor_major_type">major type neacceptat: %1$s</string>
+
+    <string name="dns_err_empty">IP-ul serverului DNS nu poate fi gol</string>
+    <string name="dns_err_plain_ip">Introduceți un IP numeric simplu, fără paranteze, porturi, căi, zone sau prefixe CIDR</string>
+    <string name="dns_err_no_port">Introduceți un IP numeric simplu, fără porturi, căi, zone sau prefixe CIDR</string>
+    <string name="dns_err_domain">Numele de domeniu nu pot fi folosite ca IP-uri de server DNS</string>
+    <string name="dns_err_format">Format de adresă IP nevalid</string>
+    <string name="dns_err_ipv4_octet_count">Adresa IPv4 trebuie să conțină exact 4 octeți</string>
+    <string name="dns_err_ipv4_octet_invalid">Octet nevalid în adresa IPv4: \'%1$s\'</string>
+    <string name="dns_err_ipv4_octet_non_numeric">Octet nenumeric: \'%1$s\'</string>
+    <string name="dns_err_ipv4_leading_zero">Zerourile inițiale nu sunt permise în octeții IPv4</string>
+    <string name="dns_err_ipv4_octet_range">Octet în afara intervalului (0-255): %1$s</string>
+    <string name="dns_err_this_network">0.0.0.0/8 nu poate fi folosit ca server DNS</string>
+    <string name="dns_err_loopback">O adresă de loopback nu poate fi folosită ca server DNS al tunelului</string>
+    <string name="dns_err_multicast">O adresă multicast nu poate fi folosită ca server DNS</string>
+    <string name="dns_err_reserved">O adresă IPv4 rezervată nu poate fi folosită ca server DNS</string>
+    <string name="dns_err_private">O adresă privată %1$s nu poate fi folosită ca server DNS al tunelului (gateway-ul respinge destinațiile private)</string>
+    <string name="dns_err_cgnat">O adresă NAT de operator 100.64.0.0/10 nu poate fi folosită ca server DNS al tunelului</string>
+    <string name="dns_err_link_local">O adresă link-local 169.254.0.0/16 nu poate fi folosită ca server DNS</string>
+    <string name="dns_err_special_purpose">O adresă IPv4 cu destinație specială nu poate fi folosită ca server DNS</string>
+    <string name="dns_err_documentation_ipv4">O adresă IPv4 de documentare nu poate fi folosită ca server DNS</string>
+    <string name="dns_err_ipv6_format">Format de adresă IPv6 nevalid</string>
+    <string name="dns_err_ipv6_unspecified">:: nu poate fi folosit ca server DNS</string>
+    <string name="dns_err_ipv6_loopback">Adresa de loopback IPv6 (::1) nu poate fi folosită ca server DNS al tunelului</string>
+    <string name="dns_err_ipv6_multicast">O adresă multicast IPv6 nu poate fi folosită ca server DNS</string>
+    <string name="dns_err_ipv6_link_local">O adresă link-local IPv6 nu poate fi folosită ca server DNS</string>
+    <string name="dns_err_ipv6_unique_local">O adresă unique-local IPv6 nu poate fi folosită ca server DNS</string>
+    <string name="dns_err_ipv6_site_local">O adresă site-local IPv6 nu poate fi folosită ca server DNS</string>
+    <string name="dns_err_ipv4_compatible">O adresă IPv6 compatibilă cu IPv4 nu poate fi folosită ca server DNS</string>
+    <string name="dns_err_discard_only">O adresă de eliminare 100::/64 nu poate fi folosită ca server DNS</string>
+    <string name="dns_err_documentation_ipv6">O adresă de documentare %1$s nu poate fi folosită ca server DNS</string>
+    <string name="dns_err_6to4">O adresă 6to4 2002::/16 nu poate fi folosită ca server DNS</string>
+    <string name="dns_err_teredo">O adresă Teredo 2001::/32 nu poate fi folosită ca server DNS</string>
+    <string name="dns_err_local_nat64">O adresă NAT64 de uz local 64:ff9b:1::/48 nu poate fi folosită ca server DNS</string>
+    <string name="dns_gateway_no_ipv6">Serverul DNS %1$s este IPv6, dar acest gateway nu are internet IPv6. Folosiți un server DNS IPv4, cum ar fi 1.1.1.1.</string>
+
+    <string name="qr_invalid_dimensions">Dimensiuni nevalide ale imaginii QR</string>
+    <string name="qr_not_found">Nu s-a găsit niciun cod QR în imagine.</string>
+    <string name="qr_exactly_one">Imaginea trebuie să conțină exact un cod QR.</string>
+    <string name="qr_not_from_picker">Imaginea trebuie să provină din selectorul de imagini.</string>
+    <string name="qr_cannot_open">Imaginea QR nu a putut fi deschisă.</string>
+    <string name="qr_unsupported_image">Acest fișier nu este o imagine acceptată.</string>
+    <string name="qr_too_many_pixels">Imaginea are prea mulți pixeli. Folosiți o imagine mai mică sau o captură de ecran a codului QR.</string>
+    <string name="qr_too_large_for_device">Imaginea este prea mare pentru a fi citită pe acest dispozitiv.</string>
+    <string name="qr_file_too_large">Imaginea QR este prea mare (maximum 16 MB).</string>
+    <string name="qr_cannot_decode">Imaginea QR nu a putut fi decodificată.</string>
+    <string name="qr_cannot_resize">Imaginea QR nu a putut fi redimensionată în siguranță.</string>
+
+    <string name="profile_unreadable">Gateway-urile salvate nu pot fi decriptate acum, așa că au rămas neschimbate. Reporniți aplicația; dacă problema persistă, ștergeți-i datele stocate din setările Android și asociați din nou.</string>
+    <string name="profile_invalid_dns">Resolver DNS nevalid: %1$s</string>
+    <string name="profile_token_expired_on">Acest token de gateway a expirat pe %1$s</string>
+    <string name="profile_token_legacy">Schema veche de token nu are cheie disco separată; este necesară reemiterea</string>
+    <string name="profile_token_empty">Tokenul de conexiune nu poate fi gol</string>
+    <string name="profile_save_failed">Profilul de gateway nu a putut fi salvat în siguranță</string>
+    <string name="profile_select_failed">Gateway-ul a fost salvat, dar nu a putut fi selectat</string>
+    <string name="profile_not_found">Profilul nu a fost găsit</string>
+    <string name="profile_dns_save_failed">Setările DNS nu au putut fi salvate în siguranță</string>
+</resources>

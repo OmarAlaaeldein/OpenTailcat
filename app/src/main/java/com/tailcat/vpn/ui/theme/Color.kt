@@ -19,6 +19,10 @@ val AccentFill = Color(0xFF1A7D4D)
 val MintSurface = Color(0xFF13221B)
 val MintBorder = Color(0xFF224534)
 
+// Blue marks a tab whose feature is running (Connect while the tunnel is up,
+// Share while this device is sharing), whichever tab is selected.
+val ActiveBlue = Color(0xFF5AA9FF)
+
 // Semantic status tokens (used only for real state, warnings, and errors).
 val EmeraldConnected = AccentMint
 val YellowWarning = Color(0xFFE5B349)

@@ -1,7 +1,13 @@
 package com.tailcat.vpn.core.update
 
+import androidx.annotation.StringRes
 import com.tailcat.vpn.BuildConfig
+import com.tailcat.vpn.R
 import com.tailcat.vpn.core.net.AppHttp
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.UiTextException
+import com.tailcat.vpn.ui.text.toUiText
+import com.tailcat.vpn.ui.text.uiText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -19,6 +25,8 @@ import java.security.MessageDigest
  * Streams a release APK into the app cache. Refuses assets without a GitHub
  * SHA-256 digest, hosts outside GitHub, and sizes that do not match the
  * release metadata; the file is kept only when the digest matches.
+ *
+ * Refusals are thrown as [UiTextException] so the UI can show them translated.
  */
 class ApkDownloader(private val cacheDir: File) {
 
@@ -31,7 +39,7 @@ class ApkDownloader(private val cacheDir: File) {
         val bytes: Long = 0L,
         val total: Long = -1L,
         val path: String? = null,
-        val error: String? = null
+        val error: UiText? = null
     )
 
     suspend fun download(asset: ReleaseAsset): Result<File> = withContext(Dispatchers.IO) {
@@ -39,7 +47,7 @@ class ApkDownloader(private val cacheDir: File) {
         var target: File? = null
         var connection: HttpURLConnection? = null
         runCatching {
-            UpdatePolicy.assetRejection(asset)?.let { error(it) }
+            UpdatePolicy.assetRejection(asset)?.let { throw UiTextException(it) }
             val expectedSha256 = checkNotNull(asset.sha256)
             val dir = File(cacheDir, "updates").apply { mkdirs() }
             // Only one downloaded APK is ever kept.
@@ -57,7 +65,7 @@ class ApkDownloader(private val cacheDir: File) {
                         val n = input.read(buffer)
                         if (n <= 0) break
                         readTotal += n
-                        check(readTotal <= total) { "Download is larger than the release asset" }
+                        if (readTotal > total) fail(R.string.update_error_download_too_large)
                         output.write(buffer, 0, n)
                         digest.update(buffer, 0, n)
                         _progress.value = DownloadProgress(
@@ -69,9 +77,9 @@ class ApkDownloader(private val cacheDir: File) {
                     }
                 }
             }
-            check(readTotal == total) { "Download ended early" }
+            if (readTotal != total) fail(R.string.update_error_download_ended_early)
             val actual = digest.digest().joinToString("") { "%02x".format(it) }
-            check(actual == expectedSha256) { "APK SHA-256 mismatch. Installation refused." }
+            if (actual != expectedSha256) fail(R.string.update_error_sha256_mismatch)
             _progress.value = DownloadProgress(
                 active = false,
                 fraction = 1f,
@@ -83,7 +91,10 @@ class ApkDownloader(private val cacheDir: File) {
         }.onFailure { e ->
             target?.delete()
             if (e is CancellationException) throw e
-            _progress.value = DownloadProgress(active = false, error = e.message ?: "Download failed")
+            _progress.value = DownloadProgress(
+                active = false,
+                error = e.toUiText(R.string.update_error_download_failed)
+            )
         }.also {
             connection?.disconnect()
         }
@@ -93,7 +104,7 @@ class ApkDownloader(private val cacheDir: File) {
     private fun openFollowingAllowedRedirects(startUrl: String): HttpURLConnection {
         var url = startUrl
         repeat(MAX_REDIRECTS + 1) {
-            check(UpdatePolicy.isAllowedDownloadUrl(url)) { "Download redirected off GitHub" }
+            if (!UpdatePolicy.isAllowedDownloadUrl(url)) fail(R.string.update_error_redirected_off_github)
             val connection = AppHttp.open(url)
             connection.connectTimeout = 15_000
             connection.readTimeout = 30_000
@@ -108,17 +119,17 @@ class ApkDownloader(private val cacheDir: File) {
             if (code in 300..399) {
                 val location = connection.getHeaderField("Location")
                 connection.disconnect()
-                checkNotNull(location) { "Download redirect without a location" }
+                if (location == null) fail(R.string.update_error_redirect_no_location)
                 url = URL(URL(url), location).toString()
                 return@repeat
             }
             if (code !in 200..299) {
                 connection.disconnect()
-                error("Download failed: HTTP $code")
+                fail(R.string.update_error_download_http, code.toString())
             }
             return connection
         }
-        error("Too many download redirects")
+        fail(R.string.update_error_too_many_redirects)
     }
 
     fun reset() {
@@ -128,5 +139,7 @@ class ApkDownloader(private val cacheDir: File) {
 
     private companion object {
         const val MAX_REDIRECTS = 5
+
+        fun fail(@StringRes id: Int, vararg args: Any): Nothing = throw UiTextException(uiText(id, *args))
     }
 }

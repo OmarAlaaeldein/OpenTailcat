@@ -26,11 +26,15 @@ class IpAuditor {
 
         val result = fetchCloudflareTrace()
         _egressInfo.value = result ?: EgressInfo(
-            ip = "Unavailable",
+            // A marker, not display text: the UI shows its own translated
+            // label for it (TelemetryDisplay.deviceIpText).
+            ip = EgressInfo.UNAVAILABLE,
             isChecking = false
         )
     }
 
+    // The failure messages below are internal; runCatching drops them and
+    // they never reach the UI.
     private fun fetchCloudflareTrace(): EgressInfo? = runCatching {
         request("https://1.1.1.1/cdn-cgi/trace").let { body ->
             val fields = body.lineSequence()

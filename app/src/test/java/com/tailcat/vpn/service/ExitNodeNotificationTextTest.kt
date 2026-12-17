@@ -1,16 +1,32 @@
 package com.tailcat.vpn.service
 
+import com.tailcat.vpn.R
 import com.tailcat.vpn.core.exitnode.ExitNodeStats
+import com.tailcat.vpn.service.ExitNodeNotificationText.FailureCategory
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.pluralText
+import com.tailcat.vpn.ui.text.uiText
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ExitNodeNotificationTextTest {
 
     private val now = 1_800_000_000L
     private val secretKey = "nodekey:" + "ab".repeat(32)
+
+    // The texts are resources, so these tests compare the structure the
+    // notification resolves: summary(who, bytes, left).
+    private fun summary(who: UiText, bytes: String, left: UiText) =
+        uiText(R.string.share_notif_summary, who, bytes, left)
+
+    private fun leftHoursMinutes(h: Long, m: Long) =
+        uiText(R.string.share_time_left, uiText(R.string.share_left_hours_minutes, h, m))
+
+    private val noDevices = uiText(R.string.share_notif_no_devices)
 
     private fun stats(
         pending: Int = 0,
@@ -43,43 +59,57 @@ class ExitNodeNotificationTextTest {
 
     @Test
     fun describesAnEmptyShare() {
-        assertEquals("no devices · 0 B · 1 h 0 min left", ExitNodeNotificationText.sharingText(stats(), now))
+        assertEquals(
+            summary(noDevices, "0 B", leftHoursMinutes(1, 0)),
+            ExitNodeNotificationText.sharingText(stats(), now)
+        )
     }
 
     @Test
     fun countsOnlyDevicesWithOpenFlows() {
-        assertEquals("1 device · 1.5 kB · 59 min left",
-            ExitNodeNotificationText.sharingText(stats(activeGuests = 1, bytes = 1500, expiresIn = 3599), now))
-        assertEquals("3 devices · 0 B · 1 h 0 min left",
-            ExitNodeNotificationText.sharingText(stats(activeGuests = 3), now))
+        assertEquals(
+            summary(
+                pluralText(R.plurals.common_devices, 1),
+                "1.5 kB",
+                uiText(R.string.share_time_left, uiText(R.string.share_left_minutes, 59L))
+            ),
+            ExitNodeNotificationText.sharingText(stats(activeGuests = 1, bytes = 1500, expiresIn = 3599), now)
+        )
+        assertEquals(
+            summary(pluralText(R.plurals.common_devices, 3), "0 B", leftHoursMinutes(1, 0)),
+            ExitNodeNotificationText.sharingText(stats(activeGuests = 3), now)
+        )
     }
 
     @Test
     fun aWaitingRequestTakesPriorityOverTheDeviceCount() {
         val text = ExitNodeNotificationText.sharingText(stats(pending = 2, activeGuests = 1), now)
-        assertEquals("2 waiting for approval · 0 B · 1 h 0 min left", text)
+        assertEquals(summary(pluralText(R.plurals.share_notif_waiting, 2), "0 B", leftHoursMinutes(1, 0)), text)
     }
 
     @Test
     fun nothingSecretReachesANotification() {
-        val text = ExitNodeNotificationText.sharingText(stats(pending = 1), now)
+        // toString() of a UiText shows every argument, nested ones included.
+        val text = ExitNodeNotificationText.sharingText(stats(pending = 1), now).toString()
         assertFalse(text.contains("nodekey"))
         assertFalse(text.contains("ab".repeat(8)))
-        assertFalse(ExitNodeNotificationText.PENDING_TEXT.contains("nodekey"))
+        assertEquals(uiText(R.string.share_notif_pending_text), ExitNodeNotificationText.PENDING_TEXT)
     }
 
     @Test
     fun aShareWithoutATimeLimitSaysSoInsteadOfACountdown() {
-        assertEquals("1 device · 0 B · no time limit",
-            ExitNodeNotificationText.sharingText(stats(activeGuests = 1, expiresIn = null), now))
+        assertEquals(
+            summary(pluralText(R.plurals.common_devices, 1), "0 B", uiText(R.string.share_notif_no_time_limit)),
+            ExitNodeNotificationText.sharingText(stats(activeGuests = 1, expiresIn = null), now)
+        )
     }
 
     @Test
     fun timeLeftNeverGoesNegative() {
-        assertEquals("0 s", ExitNodeNotificationText.formatLeft(-30))
-        assertEquals("45 s", ExitNodeNotificationText.formatLeft(45))
-        assertEquals("2 min", ExitNodeNotificationText.formatLeft(120))
-        assertEquals("1 h 1 min", ExitNodeNotificationText.formatLeft(3660))
+        assertEquals(uiText(R.string.share_left_seconds, 0L), ExitNodeNotificationText.formatLeft(-30))
+        assertEquals(uiText(R.string.share_left_seconds, 45L), ExitNodeNotificationText.formatLeft(45))
+        assertEquals(uiText(R.string.share_left_minutes, 2L), ExitNodeNotificationText.formatLeft(120))
+        assertEquals(uiText(R.string.share_left_hours_minutes, 1L, 1L), ExitNodeNotificationText.formatLeft(3660))
     }
 
     @Test
@@ -99,7 +129,9 @@ class ExitNodeNotificationTextTest {
         )
         for (raw in rawErrors) {
             for (reason in ExitNodeEnd.entries) {
-                val text = ExitNodeNotificationText.endedText(reason, raw)
+                val result = ExitNodeNotificationText.endedText(reason, UiText.Raw(raw))
+                assertTrue("ended text must be a fixed resource: $result", (result as UiText.Res).args.isEmpty())
+                val text = result.toString()
                 assertFalse("leaked relay hostname in $text", text.contains("private-relay"))
                 assertFalse("leaked secret host in $text", text.contains("secret.example"))
                 assertFalse("leaked IP in $text", text.contains("203.0.113.55"))
@@ -108,13 +140,55 @@ class ExitNodeNotificationTextTest {
             }
         }
         assertEquals(
-            "Could not reach a relay. Open OpenTailcat for details.",
-            ExitNodeNotificationText.endedText(ExitNodeEnd.FAILED, "lookup private-relay.example: no such host")
+            uiText(R.string.share_notif_failed_relay),
+            ExitNodeNotificationText.endedText(ExitNodeEnd.FAILED, UiText.Raw("lookup private-relay.example: no such host"))
         )
         assertEquals(
-            "Disconnect the VPN before sharing.",
-            ExitNodeNotificationText.endedText(ExitNodeEnd.FAILED, "Disconnect the VPN first.")
+            uiText(R.string.share_notif_failed_vpn),
+            ExitNodeNotificationText.endedText(ExitNodeEnd.FAILED, UiText.Raw("Disconnect the VPN first."))
         )
+        assertEquals(
+            uiText(R.string.share_notif_ended_expired_text),
+            ExitNodeNotificationText.endedText(ExitNodeEnd.EXPIRED, UiText.Raw("dial tcp 203.0.113.55:443"))
+        )
+        assertEquals(
+            uiText(R.string.share_notif_ended_stopped_text),
+            ExitNodeNotificationText.endedText(ExitNodeEnd.STOPPED)
+        )
+    }
+
+    @Test
+    fun ourOwnMessagesAreClassifiedByResourceNotByTheirWording() {
+        fun category(detail: UiText?) = ExitNodeNotificationText.failureCategory(detail)
+        assertEquals(FailureCategory.VPN, category(uiText(R.string.share_error_disconnect_vpn_first)))
+        assertEquals(FailureCategory.VPN, category(uiText(R.string.share_error_stop_sharing_first)))
+        assertEquals(FailureCategory.VPN, category(uiText(R.string.share_ended_vpn_connected)))
+        assertEquals(FailureCategory.LOST_CONTACT, category(uiText(R.string.share_ended_lost_contact)))
+        assertEquals(FailureCategory.RELAY, category(uiText(R.string.share_relay_error_localhost)))
+        assertEquals(FailureCategory.RELAY, category(uiText(R.string.share_config_error_relay_derp_port)))
+        assertEquals(FailureCategory.OTHER, category(uiText(R.string.share_error_start_failed)))
+        assertEquals(FailureCategory.OTHER, category(uiText(R.string.share_error_native_missing, "startExitNode")))
+        assertEquals(FailureCategory.OTHER, category(uiText(R.string.share_config_error_ttl_range)))
+        assertEquals(FailureCategory.OTHER, category(null))
+
+        assertEquals(
+            uiText(R.string.share_notif_failed_lost_contact),
+            ExitNodeNotificationText.endedText(ExitNodeEnd.FAILED, uiText(R.string.share_ended_lost_contact))
+        )
+        assertEquals(
+            uiText(R.string.share_notif_failed_other),
+            ExitNodeNotificationText.endedText(ExitNodeEnd.FAILED, uiText(R.string.share_error_start_failed))
+        )
+    }
+
+    @Test
+    fun rawEngineTextIsClassifiedByKeyword() {
+        fun category(raw: String) = ExitNodeNotificationText.failureCategory(UiText.Raw(raw))
+        assertEquals(FailureCategory.VPN, category("client VPN is running"))
+        assertEquals(FailureCategory.LOST_CONTACT, category("Lost contact with the sharing engine."))
+        assertEquals(FailureCategory.RELAY, category("dial tcp 203.0.113.55:443: i/o timeout"))
+        assertEquals(FailureCategory.RELAY, category("fetching DERP map failed"))
+        assertEquals(FailureCategory.OTHER, category("something else broke"))
     }
 
     @Test
@@ -133,6 +207,9 @@ class ExitNodeNotificationTextTest {
                 .put("policyRejections", 0).put("capRejections", 0).put("dialFailures", 0)
                 .put("pending", JSONArray()).put("guests", guests).toString()
         )
-        assertEquals("no devices · 300 B · 1 h 0 min left", ExitNodeNotificationText.sharingText(unapproved, now))
+        assertEquals(
+            summary(noDevices, "300 B", leftHoursMinutes(1, 0)),
+            ExitNodeNotificationText.sharingText(unapproved, now)
+        )
     }
 }

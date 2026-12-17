@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">הגדרות</string>
+    <string name="settings_section_network">רשת</string>
+    <string name="settings_section_diagnostics_app">אבחון ואפליקציה</string>
+    <string name="settings_footer_copyright">OpenTailcat %1$s · זכויות יוצרים © 2026 Omar Alaaeldein</string>
+    <string name="settings_footer_license">Apache License 2.0 · אסימוני השערים מוצפנים במכשיר הזה.</string>
+
+    <string name="settings_split_tunnel_title">אפליקציות בפיצול מנהרה</string>
+    <string name="settings_split_tunnel_subtitle">האפליקציות שנבחרו עוקפות את ה-VPN ישירות</string>
+    <plurals name="settings_split_tunnel_count">
+        <item quantity="one">%d אפליקציה</item>
+        <item quantity="two">%d אפליקציות</item>
+        <item quantity="other">%d אפליקציות</item>
+    </plurals>
+    <string name="settings_apps_search">חיפוש אפליקציות</string>
+    <string name="settings_apps_intro">האפליקציות שנבחרו עוקפות את ה-VPN ומשתמשות ברשת המכשיר ישירות. השינויים יחולו בפעם הבאה שהמנהרה תופעל. כל עוד אפליקציה כלשהי מוחרגת, המנהרה אינה חסינה מפני דליפות.</string>
+    <string name="settings_apps_changed_while_active">רשימת ההחרגות השתנתה בזמן שהמנהרה פעילה. יש להתנתק ולהתחבר מחדש כדי להחיל אותה.</string>
+    <string name="settings_changes_next_connection">השינויים ייכנסו לתוקף בחיבור הבא.</string>
+    <string name="settings_apps_loading">האפליקציות המותקנות נטענות…</string>
+    <string name="settings_apps_not_installed">%1$s (לא מותקנת)</string>
+    <string name="settings_apps_shared_uid">חולקת את זהות הרשת שלה עם %1$s; החרגה של אחת מהן מחריגה את כולן.</string>
+    <plurals name="settings_apps_shared_uid_more">
+        <item quantity="one">חולקת את זהות הרשת שלה עם %1$s ועוד %2$d; החרגה של אחת מהן מחריגה את כולן.</item>
+        <item quantity="two">חולקת את זהות הרשת שלה עם %1$s ועוד %2$d; החרגה של אחת מהן מחריגה את כולן.</item>
+        <item quantity="other">חולקת את זהות הרשת שלה עם %1$s ועוד %2$d; החרגה של אחת מהן מחריגה את כולן.</item>
+    </plurals>
+    <string name="settings_apps_system_uid">רכיב מערכת (uid %1$s).</string>
+
+    <string name="settings_always_on_title">VPN פועל תמיד וחסימת חיבורים</string>
+
+    <string name="settings_dns_title">DNS של השער</string>
+    <string name="settings_dns_policy_forced_short">כפוי</string>
+    <string name="settings_dns_policy_profile_short">פרופיל</string>
+    <string name="settings_dns_no_gateway">לא צומד שער</string>
+    <string name="settings_dns_pair_first">יש לצמד קודם פרופיל שער בכרטיסייה התחברות.</string>
+    <string name="settings_dns_applies_to">חל על %1$s.</string>
+    <string name="settings_dns_resolver_ip">כתובת IP של שרת ה-DNS</string>
+    <string name="settings_dns_policy_profile">שרת הפרופיל</string>
+    <string name="settings_dns_policy_forced">שרת כפוי</string>
+    <string name="settings_dns_save">שמירת DNS לפרופיל</string>
+    <string name="settings_dns_saved_reconnect">ה-DNS נשמר. יש להתחבר מחדש כדי להחיל את השרת החדש.</string>
+    <string name="settings_dns_saved_for">ה-DNS נשמר עבור %1$s.</string>
+    <string name="settings_dns_save_failed">לא ניתן היה לשמור את הגדרות ה-DNS</string>
+
+    <string name="settings_defaults_title">ברירות מחדל לפרופיל חדש</string>
+    <string name="settings_defaults_subtitle">MTU ו-DNS לשערים חדשים שמצומדים</string>
+    <string name="settings_defaults_mtu_value">MTU %1$s</string>
+    <string name="settings_defaults_mtu_hint">מומלץ %1$s לרשתות סלולריות ולמנהרות מקוננות.</string>
+    <string name="settings_defaults_mtu_label">MTU של TUN (%1$s–%2$s)</string>
+    <string name="settings_defaults_mtu_error">יש להזין ערך בין %1$s ל-%2$s</string>
+    <string name="settings_defaults_dns_label">כתובת IP של שרת DNS ברירת מחדל</string>
+    <string name="settings_defaults_dns_hint">חל בעת צימוד שער חדש (לדוגמה %1$s)</string>
+
+    <string name="settings_diagnostics_title">דוחות כשל מפורטים</string>
+    <string name="settings_diagnostics_subtitle">רישום כתובות IP וממסרים במכשיר החל מהחיבור הבא</string>
+
+    <string name="settings_engine_title">מנוע המנהרה</string>
+    <string name="settings_engine_unavailable">לא זמין</string>
+    <string name="settings_engine_preview">גרסה מקדימה</string>
+    <string name="settings_engine_ready">מוכן</string>
+    <string name="settings_engine_test_routing">גרסת פיתוח מקדימה לבדיקת ניתוב</string>
+    <string name="settings_engine_leak_warning">בדיקות קבלה לדליפות פיזיות עדיין לא הושלמו; הגרסה המקדימה הזו אינה VPN פרטיות מוקשח.</string>
+    <string name="settings_engine_disabled">החיבורים יישארו מושבתים עד שמנוע מקורי תואם ידווח על מישור נתונים פעיל של WireGuard ו-Magicsock.</string>
+
+    <string name="settings_licenses_title">רישיונות קוד פתוח</string>
+    <string name="settings_licenses_subtitle">הודעות צד שלישי של Go ו-Android</string>
+    <string name="settings_licenses_loading">בטעינה…</string>
+    <string name="settings_licenses_load_failed">לא ניתן היה לטעון את הודעות הרישיון.</string>
+
+    <string name="country_filter_title">סינון מדינות</string>
+    <string name="country_filter_subtitle">דחיית תעבורה לטווחי RIR מנתונים מקומיים</string>
+    <plurals name="country_blocked_count">
+        <item quantity="one">%d חסומה</item>
+        <item quantity="two">%d חסומות</item>
+        <item quantity="other">%d חסומות</item>
+    </plurals>
+    <string name="country_search">חיפוש מדינות</string>
+    <string name="country_intro">חיבורים מאפליקציות למדינות חסומות נדחים ונכשלים מיד. הסינון פועל במאמץ מיטבי: הטווחים משויכים למדינה שבה רשם הקצה אותם, ולכן אתרים שמוגשים מ-CDN או מספקי ענן במדינות אחרות אינם נחסמים. הרשימה מתעדכנת רק עם גרסאות חדשות של האפליקציה. אם שרת ה-DNS שהוגדר נמצא במדינה חסומה, החיבור לא יופעל. השינויים יחולו בפעם הבאה שהמנהרה תופעל.</string>
+    <string name="country_changed_while_active">רשימת המדינות השתנתה בזמן שהמנהרה פעילה. יש להתנתק ולהתחבר מחדש כדי להחיל אותה.</string>
+    <string name="country_selection_unreadable">לא ניתן לקרוא את בחירת המדינות השמורה. החיבורים לא יופעלו, ולא ניתן יהיה לשנות את הבחירה, עד שניתן יהיה לקרוא אותה שוב.</string>
+    <string name="country_data_unreadable_reinstall">לא ניתן היה לקרוא את נתוני המדינות. יש להתקין מחדש את האפליקציה כדי לשחזר אותם.</string>
+    <string name="country_data_unreadable_preserved">לא ניתן היה לקרוא את נתוני המדינות. הבחירה נשמרה, אבל החיבורים לא יופעלו עד שהנתונים ישוחזרו או שהבחירה תנוקה.</string>
+    <string name="country_loading">המדינות נטענות…</string>
+    <string name="country_blocking">חסומות: %1$s</string>
+    <string name="country_clear">ניקוי</string>
+    <plurals name="country_range_count">
+        <item quantity="one">%1$s טווח</item>
+        <item quantity="two">%1$s טווחים</item>
+        <item quantity="other">%1$s טווחים</item>
+    </plurals>
+
+    <string name="country_install_no_ranges">אין טווחי IP כלולים עבור המדינה החסומה %1$s, ולכן המנהרה לא הופעלה. יש לנקות את רשימת המדינות בהגדרות ולבחור שוב.</string>
+    <string name="country_install_data_failed">לא ניתן היה לטעון את נתוני המדינות החסומות (%1$s), ולכן המנהרה לא הופעלה. יש לנקות את רשימת המדינות בהגדרות או להתקין מחדש את האפליקציה.</string>
+    <string name="country_install_rejected">רשימת המדינות החסומות נדחתה</string>
+
+    <string name="update_title">עדכוני אפליקציה</string>
+    <string name="update_row_subtitle">GitHub Releases · v%1$s</string>
+    <string name="update_row_check">בדיקה</string>
+    <string name="update_row_checking">בבדיקה…</string>
+    <string name="update_row_up_to_date">מעודכנת</string>
+    <string name="update_percent">%1$d%%</string>
+    <string name="update_install">התקנה</string>
+    <string name="update_installed_version">גרסה מותקנת v%1$s · GitHub Releases</string>
+    <string name="update_check_for_update">חיפוש עדכון</string>
+    <string name="update_releases">גרסאות</string>
+    <string name="update_checking_github">מתבצעת בדיקה של גרסאות ב-GitHub…</string>
+    <string name="update_up_to_date_version">מעודכנת (v%1$s).</string>
+    <string name="update_check_again">בדיקה חוזרת</string>
+    <string name="update_available">יש עדכון זמין: %1$s (מותקנת v%2$s)</string>
+    <string name="update_download">הורדה</string>
+    <string name="update_dismiss">התעלמות</string>
+    <string name="update_downloading">הורדת %1$s… %2$d%%</string>
+    <string name="update_ready">העדכון הורד. להתקין את %1$s?</string>
+    <string name="update_install_permission_hint">במקרה הצורך, מערכת Android תבקש הרשאה להתקין מהמקור הזה.</string>
+    <string name="update_release_notes">הערות גרסה</string>
+    <string name="update_no_description">לגרסה הזו אין תיאור.</string>
+    <string name="update_downloaded">העדכון הורד.</string>
+    <string name="update_allow_install_source">יש לאפשר התקנות מהמקור הזה ואז לבחור שוב באפשרות התקנה.</string>
+
+    <string name="update_error_check_failed">בדיקת העדכון נכשלה.</string>
+    <string name="update_error_no_package_for_abi">אין חבילת עדכון זמינה לארכיטקטורה של המכשיר הזה (%1$s).</string>
+    <string name="update_error_download_failed">ההורדה נכשלה.</string>
+    <string name="update_error_file_missing">הקובץ שהורד חסר.</string>
+    <string name="update_error_installer_failed">לא ניתן היה להפעיל את תוכנית ההתקנה.</string>
+    <string name="update_error_github_rate_limit">חריגה ממגבלת הקצב של GitHub או חסימה (HTTP %1$s)</string>
+    <string name="update_error_no_release">לא נמצאה גרסה שפורסמה</string>
+    <string name="update_error_github_http">שרת GitHub החזיר HTTP %1$s</string>
+    <string name="update_error_metadata_too_large">תגובת המטא-נתונים של הגרסה גדולה מדי</string>
+    <string name="update_error_download_too_large">ההורדה גדולה מקובץ הגרסה</string>
+    <string name="update_error_download_ended_early">ההורדה הסתיימה מוקדם מדי</string>
+    <string name="update_error_sha256_mismatch">אי-התאמה ב-SHA-256 של ה-APK. ההתקנה נדחתה.</string>
+    <string name="update_error_redirected_off_github">ההורדה הופנתה אל מחוץ ל-GitHub</string>
+    <string name="update_error_redirect_no_location">הפניית הורדה ללא מיקום</string>
+    <string name="update_error_download_http">ההורדה נכשלה: HTTP %1$s</string>
+    <string name="update_error_too_many_redirects">יותר מדי הפניות בהורדה</string>
+    <string name="update_error_asset_name">לקובץ הגרסה יש שם לא צפוי.</string>
+    <string name="update_error_asset_size">לקובץ הגרסה יש גודל לא צפוי.</string>
+    <string name="update_error_asset_no_digest">לגרסה אין תקציר SHA-256. ההורדה נדחתה.</string>
+    <string name="update_error_asset_host">קובץ הגרסה אינו מאוחסן ב-GitHub.</string>
+    <string name="update_error_not_apk">הקובץ שהורד אינו APK תקין</string>
+    <string name="update_error_different_app">קובץ ה-APK שהורד שייך לאפליקציה אחרת</string>
+    <string name="update_error_not_newer">קובץ ה-APK שהורד אינו גרסה חדשה יותר</string>
+    <string name="update_error_version_mismatch">גרסת ה-APK שהורד (%1$s) אינה תואמת לגרסה שפורסמה (%2$s)</string>
+    <string name="update_error_signature_unverifiable">לא ניתן היה לאמת את חתימת ה-APK (%1$s)</string>
+    <string name="update_error_no_archive_signature">ל-APK שהורד אין חתימה קריאה.</string>
+    <string name="update_error_no_installed_signature">לא ניתן היה לקרוא את אישור החתימה של האפליקציה הזו.</string>
+    <string name="update_error_untrusted_key">ה-APK אינו חתום במפתח גרסה מהימן של OpenTailcat.</string>
+    <string name="update_error_key_mismatch">ה-APK אינו חתום במפתח של האפליקציה הזו; ההתקנה תיכשל.</string>
+</resources>

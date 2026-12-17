@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="vpn_engine_not_installed">محرك VPN غير مثبّت في هذه النسخة</string>
+    <string name="vpn_engine_ready">محرك VPN جاهز</string>
+    <string name="vpn_engine_unavailable">محرك VPN غير متاح</string>
+    <string name="vpn_engine_invalid_capabilities">أعاد محرك VPN إمكانات غير صالحة</string>
+    <string name="vpn_engine_unknown_capabilities">أعلن محرك VPN عن حقول إمكانات غير معروفة: %1$s</string>
+    <string name="vpn_engine_outdated">إصدار واجهة API لمحرك VPN %1$s قديم (يلزم v%2$s)؛ تم منع الاتصال احترازيًا</string>
+    <string name="vpn_engine_not_ready">مستوى البيانات في محرك VPN غير جاهز للاستخدام الفعلي (المفقود: %1$s)</string>
+    <string name="vpn_engine_missing_call">الدالة %1$s مفقودة في محرك VPN</string>
+    <string name="vpn_engine_operation_failed">فشلت عملية في محرك VPN</string>
+    <string name="vpn_engine_invalid_telemetry">أعاد محرك النفق بيانات قياس غير صالحة</string>
+
+    <string name="vpn_start_no_token">أضِف رمز اتصال لبوابة قبل الاتصال.</string>
+    <string name="vpn_start_offline">لا يتوفر اتصال إنترنت تم التحقق منه.</string>
+    <string name="vpn_start_token_expired">انتهت صلاحية رمز اتصال البوابة المحدّدة.</string>
+    <string name="vpn_start_token_legacy">يستخدم رمز الاتصال هذا مخططًا قديمًا بدون مفتاح disco منفصل. يجب أن تعيد البوابة إصداره.</string>
+    <string name="vpn_start_token_empty">رمز اتصال البوابة المحدّدة فارغ.</string>
+    <string name="vpn_permission_required">يلزم منح إذن VPN قبل بدء الاتصال.</string>
+    <string name="vpn_no_profile_selected">لم يتم تحديد ملف تعريف بوابة.</string>
+    <string name="vpn_android_start_failed">تعذّر على Android بدء خدمة VPN.</string>
+    <string name="vpn_android_stop_failed">تعذّر على Android إيقاف خدمة VPN.</string>
+
+    <string name="vpn_engine_failed_to_start">تعذّر بدء محرك VPN.</string>
+    <string name="vpn_engine_not_running">محرك VPN لا يعمل.</string>
+    <string name="vpn_engine_not_live_after_attach">لم يصبح محرك VPN نشطًا بعد ربط الواجهة.</string>
+    <string name="vpn_interface_establish_failed">تعذّر على Android إنشاء واجهة VPN.</string>
+    <string name="vpn_country_filter_unreadable">تتعذّر قراءة فلتر الدول المحفوظ، لذا لم يبدأ النفق.</string>
+    <string name="vpn_invalid_dns_resolver">محلّل DNS غير صالح في ملف التعريف: %1$s</string>
+    <string name="vpn_unknown_error">خطأ غير معروف</string>
+    <string name="vpn_start_retrying">%1$s. إعادة المحاولة خلال %2$d ث.</string>
+    <string name="vpn_lost_engine">انقطع الاتصال بمحرك VPN</string>
+    <plurals name="vpn_lost_engine_debug">
+        <item quantity="zero">انقطع الاتصال بمحرك VPN (%1$d إخفاق متتالٍ؛ الأخير: %2$s)</item>
+        <item quantity="one">انقطع الاتصال بمحرك VPN (إخفاق واحد؛ الأخير: %2$s)</item>
+        <item quantity="two">انقطع الاتصال بمحرك VPN (إخفاقان متتاليان؛ الأخير: %2$s)</item>
+        <item quantity="few">انقطع الاتصال بمحرك VPN (%1$d إخفاقات متتالية؛ الأخير: %2$s)</item>
+        <item quantity="many">انقطع الاتصال بمحرك VPN (%1$d إخفاقًا متتاليًا؛ الأخير: %2$s)</item>
+        <item quantity="other">انقطع الاتصال بمحرك VPN (%1$d إخفاق متتالٍ؛ الأخير: %2$s)</item>
+    </plurals>
+    <string name="vpn_no_detail">لا توجد تفاصيل</string>
+    <string name="vpn_data_plane_failed">فشل مستوى البيانات في VPN: %1$s</string>
+    <string name="vpn_data_plane_failed_debug">فشل مستوى البيانات في VPN: %1$s %2$s</string>
+
+    <string name="vpn_cause_healthy">النفق سليم</string>
+    <string name="vpn_cause_pump_failed">فشلت مضخة الحزم في المحرك</string>
+    <string name="vpn_cause_pump_failed_detail">فشلت مضخة الحزم في المحرك: %1$s</string>
+    <string name="vpn_cause_health_stale">لا توجد بيانات حديثة عن سلامة المحرك منذ %1$s ث (الحالة %2$s)</string>
+    <string name="vpn_cause_gateway_lost">البوابة لا تستجيب منذ %1$s ث</string>
+
+    <string name="vpn_notification_connecting">جارٍ الاتصال بـ %1$s</string>
+    <string name="vpn_notification_connected">متصل بـ %1$s</string>
+    <string name="vpn_notification_reconnecting">جارٍ إعادة الاتصال</string>
+    <string name="vpn_notification_degraded">النفق متدهور</string>
+    <string name="vpn_notification_disconnected">غير متصل</string>
+    <string name="vpn_notification_open">افتح التطبيق لإدارة الاتصال</string>
+    <string name="vpn_notification_disconnect">قطع الاتصال</string>
+    <string name="vpn_transport_direct">P2P مباشر</string>
+    <string name="vpn_transport_derp">ترحيل DERP رقم %1$s</string>
+    <string name="vpn_transport_establishing">جارٍ إنشاء مسار النقل...</string>
+    <string name="vpn_transport_with_rtt">%1$s (%2$s ms)</string>
+
+    <string name="vpn_lockdown_status_unsupported">الحالة: لا يُبلغ Android 8–9 التطبيقات بحالة «شبكة VPN قيد التشغيل دائمًا». تحقّق من إعدادات VPN في Android.</string>
+    <string name="vpn_lockdown_status_unknown">الحالة: لا تُعرف إلا أثناء الاتصال بشبكة VPN.</string>
+    <string name="vpn_lockdown_status_protected">الحالة: «شبكة VPN قيد التشغيل دائمًا» مع «حظر الاتصالات بدون شبكة VPN» مفعّلة لهذا التطبيق.</string>
+    <string name="vpn_lockdown_status_no_lockdown">الحالة: «شبكة VPN قيد التشغيل دائمًا» مفعّلة، لكن «حظر الاتصالات بدون شبكة VPN» غير مفعّل، لذا تستخدم التطبيقات شبكة الجهاز كلما كانت شبكة VPN تعيد الاتصال.</string>
+    <string name="vpn_lockdown_status_off">الحالة: «شبكة VPN قيد التشغيل دائمًا» غير مفعّلة لهذا التطبيق.</string>
+
+    <string name="speed_title">قياس أداء الشبكة</string>
+    <string name="speed_copy_report">نسخ التقرير التشخيصي</string>
+    <string name="speed_report_copied">تم نسخ التقرير إلى الحافظة</string>
+    <string name="speed_report_clip_label">تقرير OpenTailcat التشخيصي</string>
+    <string name="speed_reset">إعادة الضبط</string>
+    <string name="speed_https_latency">زمن استجابة HTTPS</string>
+    <string name="speed_https_jitter">تذبذب HTTPS</string>
+    <string name="speed_download">التنزيل</string>
+    <string name="speed_upload">الرفع</string>
+    <string name="speed_latency_note">يقيس زمن الاستجابة والتذبذب مدة طلب HTTPS كامل، وليس زمن الذهاب والإياب في الشبكة.</string>
+    <string name="speed_start">بدء اختبار السرعة</string>
+    <string name="speed_test_again">إعادة الاختبار</string>
+    <string name="speed_retry_test">إعادة محاولة الاختبار</string>
+    <string name="speed_running">جارٍ قياس الأداء…</string>
+
+    <string name="speed_banner_gateway">قياس أداء البوابة: تُقاس حركة البيانات عبر البوابة المتصلة.</string>
+    <string name="speed_banner_device">قياس أداء الجهاز: النفق متوقف، لذا يقيس هذا الاختبار مسار شبكة الجهاز نفسه.</string>
+    <string name="speed_banner_half_up">النفق غير متصل. يستخدم هذا الاختبار مسارات الجهاز، التي تمر عبر واجهة VPN ما دامت نشطة؛ لذا فهو ليس قياسًا للبوابة.</string>
+
+    <string name="speed_stage_ready">جاهز</string>
+    <string name="speed_stage_latency">جارٍ قياس زمن الاستجابة</string>
+    <string name="speed_stage_download">التنزيل</string>
+    <string name="speed_stage_upload">الرفع</string>
+    <string name="speed_stage_complete">اكتمل</string>
+    <string name="speed_stage_failed">فشل</string>
+
+    <string name="speed_error_generic">حدث خطأ في اختبار السرعة</string>
+    <string name="speed_tunnel_latency_failed">فشل طلب قياس زمن الاستجابة عبر النفق</string>
+    <string name="speed_latency_unreachable">يتعذّر الوصول إلى نقطة نهاية قياس زمن الاستجابة</string>
+    <string name="speed_latency_no_response">لم تستجب نقطة نهاية قياس زمن الاستجابة</string>
+    <string name="speed_tunnel_download_failed">فشل التنزيل عبر النفق</string>
+    <string name="speed_tunnel_upload_failed">فشل الرفع عبر النفق</string>
+    <string name="speed_download_no_data">لم يُرجع اختبار التنزيل أي بيانات</string>
+    <string name="speed_upload_no_data">لم يُرجع اختبار الرفع أي بيانات</string>
+    <string name="speed_download_http">أعادت نقطة نهاية التنزيل الحالة HTTP %1$s</string>
+    <string name="speed_upload_http">أعادت نقطة نهاية الرفع الحالة HTTP %1$s</string>
+    <string name="speed_download_failed">فشل اختبار التنزيل: %1$s</string>
+    <string name="speed_upload_failed">فشل اختبار الرفع: %1$s</string>
+    <string name="speed_network_error">خطأ في الشبكة</string>
+
+    <string name="speed_detail_gateway_download">التنزيل عبر البوابة باستخدام Client.DialTCP</string>
+    <string name="speed_detail_gateway_upload">الرفع عبر البوابة باستخدام Client.DialTCP</string>
+    <string name="speed_detail_device_download">التنزيل عبر مسارات الجهاز</string>
+    <string name="speed_detail_device_upload">الرفع عبر مسارات الجهاز</string>
+
+    <string name="speed_benchmark_incomplete">تعذّر إكمال قياس الأداء</string>
+    <string name="speed_finding_no_telemetry">لا توجد بيانات قياس مباشرة من النفق. لا يمكن تحديد سبب بطء قياس أداء البوابة أو فشله.</string>
+    <string name="speed_finding_health_not_live">النفق ليس في حالة نشطة (state=%1$s). ستفشل اختبارات سرعة البوابة.</string>
+    <string name="speed_finding_disco_stale">لم تستجب البوابة لطلبات ping الأخيرة الخاصة بالاكتشاف. قيمة RTT والمسار المعروضان غير محدَّثين.</string>
+    <string name="speed_finding_derp">يتم الترحيل عبر DERP (المنطقة %1$s). توقّع زمن استجابة أعلى من المسار المباشر.</string>
+    <string name="speed_finding_transport_unknown">مسار النقل غير معروف. لا يمكن التمييز بين المسار المباشر والمسار عبر الترحيل.</string>
+    <string name="speed_finding_tcp_only">تعمل البوابة بـ TCP فقط في هذه الجلسة. يتم إسقاط حركة UDP غير الخاصة بـ DNS، ويستخدم DNS بروتوكول TCP.</string>
+    <string name="speed_finding_high_rtt">قيمة RTT للنفق %1$s ms. المسار بطيء أو خادم الترحيل بعيد.</string>
+    <string name="speed_finding_drops">حالات الإسقاط في مستوى البيانات: malformed=%1$s، mtu=%2$s، queue=%3$s، policy=%4$s، link=%5$s، udpbuf=%6$s</string>
+    <string name="speed_finding_exit_audit_failed">فشل فحص عنوان الخروج: %1$s</string>
+    <string name="speed_finding_ipv6_off">خروج IPv6 في البوابة متوقف. تنتقل وجهات IPv6 إلى IPv4 عبر النفق بدلاً من ذلك.</string>
+    <string name="speed_finding_not_connected">لم يكن النفق متصلاً. استخدم هذا الاختبار مسارات الجهاز، التي تمر عبر واجهة VPN ما دامت نشطة؛ لذا فهو ليس قياسًا للبوابة</string>
+    <string name="speed_finding_retest">أعد الاختبار على المسار الفعلي (اقطع الاتصال أولاً) للمقارنة بين شبكتي البوابة والجهاز.</string>
+</resources>

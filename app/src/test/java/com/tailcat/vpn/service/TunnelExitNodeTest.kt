@@ -1,5 +1,8 @@
 package com.tailcat.vpn.service
 
+import com.tailcat.vpn.R
+import com.tailcat.vpn.ui.text.UiTextException
+import com.tailcat.vpn.ui.text.uiText
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -50,29 +53,49 @@ class TunnelExitNodeTest {
 
     @Test
     fun relayHostsAreValidatedBeforeTheEngineSeesThem() {
-        assertEquals("Enter the relay host name", ExitNodeRelay.validateHostname("   "))
-        assertTrue(ExitNodeRelay.validateHostname("https://derp.example.com")!!.contains("host name only"))
-        assertTrue(ExitNodeRelay.validateHostname("derp.example.com:8443")!!.contains("host name only"))
-        assertTrue(ExitNodeRelay.validateHostname("203.0.113.10")!!.contains("not an IP address"))
-        assertTrue(ExitNodeRelay.validateHostname("localhost")!!.contains("localhost"))
+        assertEquals(uiText(R.string.share_relay_error_empty), ExitNodeRelay.validateHostname("   "))
+        assertEquals(uiText(R.string.share_relay_error_url), ExitNodeRelay.validateHostname("https://derp.example.com"))
+        assertEquals(uiText(R.string.share_relay_error_url), ExitNodeRelay.validateHostname("derp.example.com:8443"))
+        assertEquals(uiText(R.string.share_relay_error_ip), ExitNodeRelay.validateHostname("203.0.113.10"))
+        assertEquals(uiText(R.string.share_relay_error_localhost), ExitNodeRelay.validateHostname("localhost"))
+        assertEquals(
+            uiText(R.string.share_relay_error_forbidden_host),
+            ExitNodeRelay.validateHostname("metadata.google.internal")
+        )
         assertEquals(null, ExitNodeRelay.validateHostname(" derp.example.com "))
 
         assertEquals(null, ExitNodeRelay.problem("derp.example.com", "443", "3478"))
-        assertTrue(ExitNodeRelay.problem("derp.example.com", "0", "3478")!!.contains("DERP port"))
-        assertTrue(ExitNodeRelay.problem("derp.example.com", "443", "70000")!!.contains("STUN port"))
+        assertEquals(uiText(R.string.share_relay_error_derp_port), ExitNodeRelay.problem("derp.example.com", "0", "3478"))
+        assertEquals(
+            uiText(R.string.share_relay_error_stun_port),
+            ExitNodeRelay.problem("derp.example.com", "443", "70000")
+        )
         assertNotNull(ExitNodeRelay.validateHostname("localhost."))
         assertNotNull(ExitNodeRelay.validateHostname("foo..bar"))
         assertNotNull(ExitNodeRelay.validateHostname("derp.example%eth0"))
         assertNotNull(ExitNodeRelay.validateHostname("none"))
-        assertNotNull(ExitNodeRelay.validateHostname("127.0.0.1.nip.io"))
-        assertThrows(IllegalArgumentException::class.java) {
+        assertEquals(
+            uiText(R.string.share_relay_error_embedded_ip),
+            ExitNodeRelay.validateHostname("127.0.0.1.nip.io")
+        )
+        val badPort = assertThrows(IllegalArgumentException::class.java) {
             ExitNodeRelay("derp.example.com", derpPort = 0)
         }
+        assertEquals(
+            uiText(R.string.share_config_error_relay_derp_port),
+            (badPort as InvalidExitNodeConfigException).text
+        )
+        val badHost = assertThrows(InvalidExitNodeConfigException::class.java) { ExitNodeRelay("localhost") }
+        assertEquals(uiText(R.string.share_relay_error_localhost), badHost.text)
     }
 
     @Test
     fun aShareWithoutATimeLimitMustUseApproval() {
-        assertThrows(IllegalArgumentException::class.java) { ExitNodeConfig(null, ExitNodeAdmission.OPEN) }
+        val error = assertThrows(IllegalArgumentException::class.java) { ExitNodeConfig(null, ExitNodeAdmission.OPEN) }
+        assertEquals(
+            uiText(R.string.share_config_error_no_limit_needs_approval),
+            (error as InvalidExitNodeConfigException).text
+        )
         assertFalse(ExitNodeConfig(null).hasTimeLimit)
         assertTrue(ExitNodeConfig(60).hasTimeLimit)
     }
@@ -88,5 +111,8 @@ class TunnelExitNodeTest {
         val node = TunnelExitNode()
         assertFalse(node.availability.isAvailable)
         node.stop() // must be a no-op
+        // A start says why with the user-facing availability message.
+        val error = assertThrows(UiTextException::class.java) { node.start(ExitNodeConfig(60)) }
+        assertEquals(node.availability.message, error.text)
     }
 }

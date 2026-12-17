@@ -16,8 +16,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.tailcat.vpn.R
 import com.tailcat.vpn.service.EngineAvailability
+import com.tailcat.vpn.ui.text.asString
 import com.tailcat.vpn.ui.theme.AccentMint
 import com.tailcat.vpn.ui.theme.RedDegraded
 import com.tailcat.vpn.ui.theme.SurfaceElevated
@@ -31,17 +34,18 @@ internal fun EngineStatusCard(engineAvailability: EngineAvailability) {
     var showSheet by rememberSaveable { mutableStateOf(false) }
     val statusColor = if (engineAvailability.isAvailable) AccentMint else RedDegraded
     val summary = when {
-        !engineAvailability.isAvailable -> "Unavailable"
-        engineAvailability.testRouting -> "Preview"
-        else -> "Ready"
+        !engineAvailability.isAvailable -> stringResource(R.string.settings_engine_unavailable)
+        engineAvailability.testRouting -> stringResource(R.string.settings_engine_preview)
+        else -> stringResource(R.string.settings_engine_ready)
     }
+    val message = engineAvailability.message.asString()
 
     SettingsNavRow(
-        title = "Tunnel engine",
+        title = stringResource(R.string.settings_engine_title),
         subtitle = if (engineAvailability.testRouting) {
-            "Test-routing development preview"
+            stringResource(R.string.settings_engine_test_routing)
         } else {
-            engineAvailability.message
+            message
         },
         value = summary,
         valueColor = statusColor,
@@ -63,20 +67,20 @@ internal fun EngineStatusCard(engineAvailability: EngineAvailability) {
                     .padding(bottom = 28.dp)
             ) {
                 Text(
-                    text = "Tunnel engine",
+                    text = stringResource(R.string.settings_engine_title),
                     style = MaterialTheme.typography.titleMedium,
                     color = TextPrimary
                 )
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    text = engineAvailability.message,
+                    text = message,
                     style = MaterialTheme.typography.bodyMedium,
                     color = statusColor
                 )
                 if (engineAvailability.testRouting) {
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = "Physical leak acceptance testing is still pending; this preview is not a hardened privacy VPN.",
+                        text = stringResource(R.string.settings_engine_leak_warning),
                         style = MaterialTheme.typography.bodySmall,
                         color = YellowWarning
                     )
@@ -84,7 +88,7 @@ internal fun EngineStatusCard(engineAvailability: EngineAvailability) {
                 if (!engineAvailability.isAvailable) {
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = "Connections remain disabled until a compatible native engine reports a live WireGuard and Magicsock data plane.",
+                        text = stringResource(R.string.settings_engine_disabled),
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )

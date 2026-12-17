@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Ρυθμίσεις</string>
+    <string name="settings_section_network">Δίκτυο</string>
+    <string name="settings_section_diagnostics_app">Διαγνωστικά και εφαρμογή</string>
+    <string name="settings_footer_copyright">OpenTailcat %1$s · Πνευματικά δικαιώματα © 2026 Omar Alaaeldein</string>
+    <string name="settings_footer_license">Apache License 2.0 · Τα διακριτικά πυλών κρυπτογραφούνται σε αυτή τη συσκευή.</string>
+
+    <string name="settings_split_tunnel_title">Εφαρμογές διαχωρισμένης σήραγγας</string>
+    <string name="settings_split_tunnel_subtitle">Οι επιλεγμένες εφαρμογές παρακάμπτουν απευθείας το VPN</string>
+    <plurals name="settings_split_tunnel_count">
+        <item quantity="one">%d εφαρμογή</item>
+        <item quantity="other">%d εφαρμογές</item>
+    </plurals>
+    <string name="settings_apps_search">Αναζήτηση εφαρμογών</string>
+    <string name="settings_apps_intro">Οι επιλεγμένες εφαρμογές παρακάμπτουν το VPN και χρησιμοποιούν απευθείας το δίκτυο της συσκευής. Οι αλλαγές εφαρμόζονται την επόμενη φορά που θα ξεκινήσει η σήραγγα. Η σήραγγα δεν είναι προστατευμένη από διαρροές όσο εξαιρείται οποιαδήποτε εφαρμογή.</string>
+    <string name="settings_apps_changed_while_active">Η λίστα εξαιρέσεων άλλαξε ενώ η σήραγγα είναι ενεργή. Αποσυνδεθείτε και συνδεθείτε ξανά για να εφαρμοστεί.</string>
+    <string name="settings_changes_next_connection">Οι αλλαγές θα ισχύσουν στην επόμενη σύνδεση.</string>
+    <string name="settings_apps_loading">Φόρτωση εγκατεστημένων εφαρμογών…</string>
+    <string name="settings_apps_not_installed">%1$s (δεν είναι εγκατεστημένη)</string>
+    <string name="settings_apps_shared_uid">Μοιράζεται την ταυτότητα δικτύου της με %1$s· η εξαίρεση μίας εξαιρεί όλες.</string>
+    <plurals name="settings_apps_shared_uid_more">
+        <item quantity="one">Μοιράζεται την ταυτότητα δικτύου της με %1$s και %2$d ακόμη· η εξαίρεση μίας εξαιρεί όλες.</item>
+        <item quantity="other">Μοιράζεται την ταυτότητα δικτύου της με %1$s και %2$d ακόμη· η εξαίρεση μίας εξαιρεί όλες.</item>
+    </plurals>
+    <string name="settings_apps_system_uid">Στοιχείο συστήματος (uid %1$s).</string>
+
+    <string name="settings_always_on_title">Μόνιμα ενεργό και κλείδωμα</string>
+
+    <string name="settings_dns_title">DNS πύλης</string>
+    <string name="settings_dns_policy_forced_short">Επιβεβλημένος</string>
+    <string name="settings_dns_policy_profile_short">Προφίλ</string>
+    <string name="settings_dns_no_gateway">Δεν έχει συζευχθεί πύλη</string>
+    <string name="settings_dns_pair_first">Συζεύξτε πρώτα ένα προφίλ πύλης στην καρτέλα Σύνδεση.</string>
+    <string name="settings_dns_applies_to">Ισχύει για %1$s.</string>
+    <string name="settings_dns_resolver_ip">IP διακομιστή DNS</string>
+    <string name="settings_dns_policy_profile">Διακομιστής προφίλ</string>
+    <string name="settings_dns_policy_forced">Επιβεβλημένος διακομιστής</string>
+    <string name="settings_dns_save">Αποθήκευση DNS προφίλ</string>
+    <string name="settings_dns_saved_reconnect">Το DNS αποθηκεύτηκε. Συνδεθείτε ξανά για να εφαρμοστεί ο νέος διακομιστής.</string>
+    <string name="settings_dns_saved_for">Το DNS αποθηκεύτηκε για %1$s.</string>
+    <string name="settings_dns_save_failed">Δεν ήταν δυνατή η αποθήκευση των ρυθμίσεων DNS</string>
+
+    <string name="settings_defaults_title">Προεπιλογές νέου προφίλ</string>
+    <string name="settings_defaults_subtitle">MTU και DNS για πύλες που συζεύγνυνται στο εξής</string>
+    <string name="settings_defaults_mtu_value">MTU %1$s</string>
+    <string name="settings_defaults_mtu_hint">Το %1$s συνιστάται για δίκτυα κινητής τηλεφωνίας και εμφωλευμένες σήραγγες.</string>
+    <string name="settings_defaults_mtu_label">TUN MTU (%1$s–%2$s)</string>
+    <string name="settings_defaults_mtu_error">Εισαγάγετε τιμή από %1$s έως %2$s</string>
+    <string name="settings_defaults_dns_label">Προεπιλεγμένη IP διακομιστή DNS</string>
+    <string name="settings_defaults_dns_hint">Εφαρμόζεται κατά τη σύζευξη νέας πύλης (π.χ. %1$s)</string>
+
+    <string name="settings_diagnostics_title">Λεπτομερείς αναφορές σφαλμάτων</string>
+    <string name="settings_diagnostics_subtitle">Τοπική καταγραφή IP και αναμεταδοτών από την επόμενη σύνδεση</string>
+
+    <string name="settings_engine_title">Μηχανή σήραγγας</string>
+    <string name="settings_engine_unavailable">Μη διαθέσιμη</string>
+    <string name="settings_engine_preview">Προέκδοση</string>
+    <string name="settings_engine_ready">Έτοιμη</string>
+    <string name="settings_engine_test_routing">Προέκδοση ανάπτυξης με δοκιμαστική δρομολόγηση</string>
+    <string name="settings_engine_leak_warning">Οι δοκιμές αποδοχής για φυσικές διαρροές εκκρεμούν ακόμη· αυτή η προέκδοση δεν είναι θωρακισμένο VPN απορρήτου.</string>
+    <string name="settings_engine_disabled">Οι συνδέσεις παραμένουν απενεργοποιημένες μέχρι μια συμβατή εγγενής μηχανή να αναφέρει ενεργό επίπεδο δεδομένων WireGuard και Magicsock.</string>
+
+    <string name="settings_licenses_title">Άδειες ανοιχτού κώδικα</string>
+    <string name="settings_licenses_subtitle">Σημειώσεις τρίτων για Go και Android</string>
+    <string name="settings_licenses_loading">Φόρτωση…</string>
+    <string name="settings_licenses_load_failed">Δεν ήταν δυνατή η φόρτωση των σημειώσεων αδειών.</string>
+
+    <string name="country_filter_title">Φίλτρο χωρών</string>
+    <string name="country_filter_subtitle">Απόρριψη κίνησης προς εύρη RIR από τοπικά δεδομένα</string>
+    <plurals name="country_blocked_count">
+        <item quantity="one">%d αποκλεισμένη</item>
+        <item quantity="other">%d αποκλεισμένες</item>
+    </plurals>
+    <string name="country_search">Αναζήτηση χωρών</string>
+    <string name="country_intro">Οι συνδέσεις εφαρμογών προς αποκλεισμένες χώρες απορρίπτονται και αποτυγχάνουν αμέσως. Το φίλτρο λειτουργεί στο μέτρο του δυνατού: τα εύρη αποδίδονται στη χώρα όπου τα κατένειμε ένα μητρώο, οπότε ιστότοποι που εξυπηρετούνται από CDN ή παρόχους cloud σε άλλες χώρες δεν αποκλείονται. Η λίστα ενημερώνεται μόνο με νέες εκδόσεις της εφαρμογής. Αν ο ρυθμισμένος διακομιστής DNS βρίσκεται σε αποκλεισμένη χώρα, η σύνδεση δεν θα ξεκινήσει. Οι αλλαγές εφαρμόζονται την επόμενη φορά που θα ξεκινήσει η σήραγγα.</string>
+    <string name="country_changed_while_active">Η λίστα χωρών άλλαξε ενώ η σήραγγα είναι ενεργή. Αποσυνδεθείτε και συνδεθείτε ξανά για να εφαρμοστεί.</string>
+    <string name="country_selection_unreadable">Δεν είναι δυνατή η ανάγνωση της αποθηκευμένης επιλογής χωρών. Οι συνδέσεις δεν θα ξεκινούν και η επιλογή δεν θα μπορεί να αλλάξει μέχρι να γίνει ξανά δυνατή η ανάγνωσή της.</string>
+    <string name="country_data_unreadable_reinstall">Δεν ήταν δυνατή η ανάγνωση των δεδομένων χωρών. Εγκαταστήστε ξανά την εφαρμογή για να τα επαναφέρετε.</string>
+    <string name="country_data_unreadable_preserved">Δεν ήταν δυνατή η ανάγνωση των δεδομένων χωρών. Η επιλογή διατηρήθηκε, αλλά οι συνδέσεις δεν θα ξεκινούν μέχρι να επαναφερθούν τα δεδομένα ή να διαγραφεί η επιλογή.</string>
+    <string name="country_loading">Φόρτωση χωρών…</string>
+    <string name="country_blocking">Αποκλεισμός: %1$s</string>
+    <string name="country_clear">Εκκαθάριση</string>
+    <plurals name="country_range_count">
+        <item quantity="one">%1$s εύρος</item>
+        <item quantity="other">%1$s εύρη</item>
+    </plurals>
+
+    <string name="country_install_no_ranges">Δεν περιλαμβάνονται εύρη IP για την αποκλεισμένη χώρα %1$s, οπότε η σήραγγα δεν ξεκίνησε. Εκκαθαρίστε τη λίστα χωρών στις Ρυθμίσεις και επιλέξτε ξανά.</string>
+    <string name="country_install_data_failed">Δεν ήταν δυνατή η φόρτωση των δεδομένων αποκλεισμένων χωρών (%1$s), οπότε η σήραγγα δεν ξεκίνησε. Εκκαθαρίστε τη λίστα χωρών στις Ρυθμίσεις ή εγκαταστήστε ξανά την εφαρμογή.</string>
+    <string name="country_install_rejected">Η λίστα αποκλεισμένων χωρών απορρίφθηκε</string>
+
+    <string name="update_title">Ενημερώσεις εφαρμογής</string>
+    <string name="update_row_subtitle">GitHub Releases · v%1$s</string>
+    <string name="update_row_check">Έλεγχος</string>
+    <string name="update_row_checking">Έλεγχος…</string>
+    <string name="update_row_up_to_date">Ενημερωμένη</string>
+    <string name="update_percent">%1$d%%</string>
+    <string name="update_install">Εγκατάσταση</string>
+    <string name="update_installed_version">Εγκατεστημένη v%1$s · GitHub Releases</string>
+    <string name="update_check_for_update">Έλεγχος για ενημέρωση</string>
+    <string name="update_releases">Εκδόσεις</string>
+    <string name="update_checking_github">Έλεγχος εκδόσεων στο GitHub…</string>
+    <string name="update_up_to_date_version">Ενημερωμένη (v%1$s).</string>
+    <string name="update_check_again">Νέος έλεγχος</string>
+    <string name="update_available">Διαθέσιμη ενημέρωση: %1$s (εγκατεστημένη v%2$s)</string>
+    <string name="update_download">Λήψη</string>
+    <string name="update_dismiss">Παράβλεψη</string>
+    <string name="update_downloading">Λήψη %1$s… %2$d%%</string>
+    <string name="update_ready">Η ενημέρωση λήφθηκε. Εγκατάσταση της έκδοσης %1$s;</string>
+    <string name="update_install_permission_hint">Το Android θα ζητήσει άδεια εγκατάστασης από αυτή την πηγή, αν χρειαστεί.</string>
+    <string name="update_release_notes">Σημειώσεις έκδοσης</string>
+    <string name="update_no_description">Αυτή η έκδοση δεν έχει περιγραφή.</string>
+    <string name="update_downloaded">Η ενημέρωση λήφθηκε.</string>
+    <string name="update_allow_install_source">Επιτρέψτε τις εγκαταστάσεις από αυτή την πηγή και, στη συνέχεια, επιλέξτε ξανά Εγκατάσταση.</string>
+
+    <string name="update_error_check_failed">Ο έλεγχος για ενημέρωση απέτυχε.</string>
+    <string name="update_error_no_package_for_abi">Δεν υπάρχει διαθέσιμο πακέτο ενημέρωσης για την αρχιτεκτονική αυτής της συσκευής (%1$s).</string>
+    <string name="update_error_download_failed">Η λήψη απέτυχε.</string>
+    <string name="update_error_file_missing">Το αρχείο που λήφθηκε λείπει.</string>
+    <string name="update_error_installer_failed">Δεν ήταν δυνατή η εκκίνηση του προγράμματος εγκατάστασης.</string>
+    <string name="update_error_github_rate_limit">Όριο αιτημάτων του GitHub ή αποκλεισμός (HTTP %1$s)</string>
+    <string name="update_error_no_release">Δεν βρέθηκε δημοσιευμένη έκδοση</string>
+    <string name="update_error_github_http">Το GitHub επέστρεψε HTTP %1$s</string>
+    <string name="update_error_metadata_too_large">Η απόκριση μεταδεδομένων της έκδοσης είναι πολύ μεγάλη</string>
+    <string name="update_error_download_too_large">Η λήψη είναι μεγαλύτερη από το αρχείο της έκδοσης</string>
+    <string name="update_error_download_ended_early">Η λήψη τερματίστηκε πρόωρα</string>
+    <string name="update_error_sha256_mismatch">Αναντιστοιχία SHA-256 του APK. Η εγκατάσταση απορρίφθηκε.</string>
+    <string name="update_error_redirected_off_github">Η λήψη ανακατευθύνθηκε εκτός GitHub</string>
+    <string name="update_error_redirect_no_location">Ανακατεύθυνση λήψης χωρίς τοποθεσία</string>
+    <string name="update_error_download_http">Η λήψη απέτυχε: HTTP %1$s</string>
+    <string name="update_error_too_many_redirects">Πάρα πολλές ανακατευθύνσεις λήψης</string>
+    <string name="update_error_asset_name">Το αρχείο της έκδοσης έχει μη αναμενόμενο όνομα.</string>
+    <string name="update_error_asset_size">Το αρχείο της έκδοσης έχει μη αναμενόμενο μέγεθος.</string>
+    <string name="update_error_asset_no_digest">Η έκδοση δεν έχει σύνοψη SHA-256. Η λήψη απορρίφθηκε.</string>
+    <string name="update_error_asset_host">Το αρχείο της έκδοσης δεν φιλοξενείται στο GitHub.</string>
+    <string name="update_error_not_apk">Το αρχείο που λήφθηκε δεν είναι έγκυρο APK</string>
+    <string name="update_error_different_app">Το APK που λήφθηκε ανήκει σε άλλη εφαρμογή</string>
+    <string name="update_error_not_newer">Το APK που λήφθηκε δεν είναι νεότερη έκδοση</string>
+    <string name="update_error_version_mismatch">Η έκδοση του APK που λήφθηκε (%1$s) δεν αντιστοιχεί στην έκδοση (%2$s)</string>
+    <string name="update_error_signature_unverifiable">Δεν ήταν δυνατή η επαλήθευση της υπογραφής του APK (%1$s)</string>
+    <string name="update_error_no_archive_signature">Το APK που λήφθηκε δεν έχει αναγνώσιμη υπογραφή.</string>
+    <string name="update_error_no_installed_signature">Δεν ήταν δυνατή η ανάγνωση του πιστοποιητικού υπογραφής αυτής της εφαρμογής.</string>
+    <string name="update_error_untrusted_key">Το APK δεν είναι υπογεγραμμένο με αξιόπιστο κλειδί έκδοσης του OpenTailcat.</string>
+    <string name="update_error_key_mismatch">Το APK δεν είναι υπογεγραμμένο με το κλειδί αυτής της εφαρμογής· η εγκατάσταση θα αποτύχει.</string>
+</resources>

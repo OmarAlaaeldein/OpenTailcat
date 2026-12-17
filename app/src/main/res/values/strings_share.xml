@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    "Share this phone": the exit-node screen, its controller and the sharing
+    notifications. A "guest" is another device that uses this phone's internet
+    connection; the "code" / "invite code" is the one-session pairing code this
+    phone creates for guests.
+-->
+<resources>
+
+    <!-- ===== Share screen: header ===== -->
+    <!-- Screen title. "Share" as in sharing this phone's internet connection. -->
+    <string name="share_title">Share this phone</string>
+    <!-- Chip in the header while sharing without a time limit. -->
+    <string name="share_no_limit">No limit</string>
+    <!-- Time remaining in the share. %1$s is a duration such as "12:34" or "1 h 5 min". -->
+    <string name="share_time_left">%1$s left</string>
+
+    <!-- ===== Share screen: setup ===== -->
+    <string name="share_setup_intro">Guests exit through this phone’s IP address and use your data plan and battery.</string>
+    <string name="share_blocked_vpn_connected">Disconnect the VPN first. Sharing and the client VPN cannot run simultaneously.</string>
+    <!-- Section title: how long the share lasts. -->
+    <string name="share_duration_title">Duration</string>
+    <!-- Hint next to the duration title when a time limit is selected. -->
+    <string name="share_duration_hint_timed">Auto-stops at expiry</string>
+    <!-- Hint next to the duration title when "No time limit" is selected. -->
+    <string name="share_duration_hint_no_limit">Manual stop · approval required</string>
+    <!-- Accessibility names of the duration options (shown as 15m / 1h / 4h / 24h / ∞). -->
+    <string name="share_duration_15_min">15 min</string>
+    <string name="share_duration_1_hour">1 hour</string>
+    <string name="share_duration_4_hours">4 hours</string>
+    <string name="share_duration_24_hours">24 hours</string>
+    <string name="share_duration_no_limit">No time limit</string>
+    <!-- Section title: whether guests need the host's approval. -->
+    <string name="share_admission_title">Device approval</string>
+    <string name="share_admission_approval_title">Approve each device</string>
+    <string name="share_admission_approval_body">New guests stay pending until you allow them.</string>
+    <string name="share_admission_open_title">No approval required</string>
+    <string name="share_admission_open_body">Anyone with the code can connect until it expires.</string>
+    <string name="share_admission_open_needs_limit">Requires a time limit so a leaked code cannot run indefinitely.</string>
+    <!-- Section title: the DERP relay server that connects guests to this phone. Noun. -->
+    <string name="share_relay_title">Relay</string>
+    <!-- Option: pick the relay automatically (as opposed to a custom relay). -->
+    <string name="share_relay_automatic">Automatic</string>
+    <!-- Option: use a relay server the user runs themselves. -->
+    <string name="share_relay_custom">Custom relay</string>
+    <string name="share_relay_automatic_body">Nearest public DERP relay by measured latency.</string>
+    <!-- Text field label: DNS host name of the custom relay. -->
+    <string name="share_relay_hostname">Relay hostname</string>
+    <!-- Text field label: TCP port of the DERP relay. -->
+    <string name="share_relay_derp_port">DERP port</string>
+    <!-- Text field label: UDP port of the STUN server. -->
+    <string name="share_relay_stun_port">STUN port</string>
+    <string name="share_relay_custom_body">Self-hosted relay with valid TLS; embedded in the invite code.</string>
+    <!-- “Block connections without VPN” is the name of an Android system setting; use the name Android shows in your language. -->
+    <string name="share_setup_disclosure">Keep the device charging or screen on while sharing. Disable Android’s “Block connections without VPN” while active.</string>
+    <!-- Button. -->
+    <string name="share_start_sharing">Start sharing</string>
+
+    <!-- ===== Relay validation ===== -->
+    <string name="share_relay_error_empty">Enter the relay host name</string>
+    <string name="share_relay_error_url">Use a host name only, not a URL or host:port</string>
+    <string name="share_relay_error_invalid">Enter a valid DNS host name</string>
+    <!-- "localhost" is a technical name; keep it untranslated. -->
+    <string name="share_relay_error_localhost">localhost cannot be used as a relay</string>
+    <string name="share_relay_error_forbidden_host">That host cannot be used as a relay</string>
+    <string name="share_relay_error_ip">Use a DNS name, not an IP address</string>
+    <string name="share_relay_error_embedded_ip">Relay host name cannot embed an IP address</string>
+    <!-- Keep the numbers 1 and 65535 as they are. -->
+    <string name="share_relay_error_derp_port">DERP port must be between 1 and 65535</string>
+    <!-- Keep the numbers 1 and 65535 as they are. -->
+    <string name="share_relay_error_stun_port">STUN port must be between 1 and 65535</string>
+    <!-- Keep the numbers 1 and 65535 as they are. -->
+    <string name="share_config_error_relay_derp_port">Relay DERP port must be between 1 and 65535</string>
+    <!-- Keep the numbers 1 and 65535 as they are. -->
+    <string name="share_config_error_relay_stun_port">Relay STUN port must be between 1 and 65535</string>
+    <string name="share_config_error_no_limit_needs_approval">Sharing without a time limit needs approval for each device</string>
+    <string name="share_config_error_ttl_range">Sharing time must be between 1 second and 24 hours</string>
+    <string name="share_error_invalid_config">Invalid sharing configuration.</string>
+
+    <!-- ===== Share screen: starting and sharing ===== -->
+    <string name="share_starting">Starting exit node and connecting to relay…</string>
+    <string name="share_code_copied">Invite code copied to clipboard</string>
+    <!-- Section title: devices waiting for the host to approve them. -->
+    <string name="share_pending_title">Pending approval</string>
+    <string name="share_pending_suspicious">More than one device is requesting access. The code may have been shared — approve only devices you recognize.</string>
+    <!-- Section title. -->
+    <string name="share_approved_title">Approved devices</string>
+    <string name="share_no_devices_connected">No devices connected yet.</string>
+    <string name="share_no_approved_devices">No approved devices yet. New guests appear above for approval.</string>
+    <!-- Button and notification action. -->
+    <string name="share_stop_sharing">Stop sharing</string>
+    <string name="share_stop_note">Stopping discards the session keys immediately; this code cannot be reused.</string>
+    <!-- Status: the exit node (this phone acting as the guests' gateway) is running. -->
+    <string name="share_running">Exit node running</string>
+    <!-- "Copy invite code" is the button below; use the same words as share_copy_code. -->
+    <string name="share_qr_too_large">The code is too large for a QR image. Use Copy invite code.</string>
+    <!-- Button. -->
+    <string name="share_copy_code">Copy invite code</string>
+    <string name="share_open_access_warning">Open access: anyone with this code can use your connection until expiry.</string>
+    <string name="share_approval_note">Approval required · Screenshots are blocked while this code is visible.</string>
+    <!-- Short statistic label under a number: how many devices are approved. -->
+    <string name="share_stat_approved">Approved</string>
+    <!-- Short statistic label under an amount of data such as "1.5 MB". -->
+    <string name="share_stat_transferred">Transferred</string>
+    <!-- Short statistic label under a number: connections currently open. -->
+    <string name="share_stat_open_flows">Open flows</string>
+    <!-- Guests' attempts to reach this phone or its local network, refused by policy. -->
+    <plurals name="share_blocked_attempts">
+        <item quantity="one">%1$d blocked attempt to reach this phone or its local network.</item>
+        <item quantity="other">%1$d blocked attempts to reach this phone or its local network.</item>
+    </plurals>
+    <!-- Under a device waiting for approval. -->
+    <string name="share_requesting_connection">Requesting connection</string>
+    <!-- Button: refuse the device's request. Verb. -->
+    <string name="share_deny">Deny</string>
+    <!-- Button: let the device connect. Verb. -->
+    <string name="share_approve">Approve</string>
+    <string name="share_guest_no_flows">Approved, no active flows</string>
+    <!-- Number of connections a guest device has open right now; followed by its data total. -->
+    <plurals name="share_guest_open_flows">
+        <item quantity="one">%1$d open</item>
+        <item quantity="other">%1$d open</item>
+    </plurals>
+    <!-- Adjective: the guest device is connected but not transferring data; followed by its data total. -->
+    <string name="share_guest_idle">Idle</string>
+    <!-- Button: remove the device's access. Verb. -->
+    <string name="share_remove">Remove</string>
+    <string name="share_code_no_longer_valid">This invite code is no longer valid.</string>
+    <!-- Label of the clipboard entry that holds the invite code. -->
+    <string name="share_clip_label">OpenTailcat sharing code</string>
+
+    <!-- ===== Controller messages (refusals and why a share ended) ===== -->
+    <string name="share_error_stop_sharing_first">Stop sharing before connecting. Sharing and the VPN cannot run simultaneously.</string>
+    <string name="share_error_still_stopping">Sharing is still stopping. Wait a moment before connecting.</string>
+    <string name="share_error_already_active">Sharing is already active.</string>
+    <string name="share_error_disconnect_vpn_first">Disconnect the VPN first. Sharing and the VPN cannot run simultaneously.</string>
+    <string name="share_error_start_failed">Sharing could not start.</string>
+    <string name="share_error_cancelled">Sharing was cancelled.</string>
+    <string name="share_error_not_active">Sharing is not active.</string>
+    <string name="share_ended_lost_contact">Lost contact with the sharing engine. Sharing stopped.</string>
+    <string name="share_ended_vpn_connected">The VPN connected, so sharing was stopped.</string>
+    <string name="share_ended_expired">The sharing period has ended. The code is no longer valid.</string>
+    <string name="share_ended_stopped">Sharing stopped.</string>
+
+    <!-- ===== Sharing engine availability and errors ===== -->
+    <string name="share_engine_ready">Sharing engine ready</string>
+    <string name="share_engine_not_installed">The native engine is not installed in this build</string>
+    <string name="share_engine_not_included">Sharing is not included in this build\'s native engine</string>
+    <string name="share_engine_not_included_sentence">Sharing is not included in this build\'s native engine.</string>
+    <string name="share_error_no_code">The sharing engine returned no code</string>
+    <string name="share_error_no_status">The sharing engine returned no status</string>
+    <!-- %1$s is the name of a native function, such as startExitNode; keep it as is. -->
+    <string name="share_error_native_missing">The native engine is missing %1$s</string>
+    <string name="share_error_engine_failed">The sharing engine failed</string>
+
+    <!-- ===== Notifications ===== -->
+    <!-- Title of the ongoing notification while sharing. -->
+    <string name="share_notif_title">Sharing this phone</string>
+    <string name="share_notif_starting">Starting…</string>
+    <string name="share_notif_pending_title">Device connection request</string>
+    <string name="share_notif_pending_text">Open OpenTailcat to review the request.</string>
+    <!-- Body of the ongoing notification: %1$s who is connected (e.g. "2 devices"), %2$s data transferred (e.g. "1.5 MB"), %3$s time left (e.g. "1 h 5 min left" or "no time limit"). Keep the separators or use ones natural in your language. -->
+    <string name="share_notif_summary">%1$s · %2$s · %3$s</string>
+    <!-- Part of the ongoing notification: number of devices waiting for approval. -->
+    <plurals name="share_notif_waiting">
+        <item quantity="one">%1$d waiting for approval</item>
+        <item quantity="other">%1$d waiting for approval</item>
+    </plurals>
+    <!-- Part of the ongoing notification, in lowercase as it sits mid-sentence. -->
+    <string name="share_notif_no_devices">no devices</string>
+    <!-- Part of the ongoing notification, in lowercase as it sits mid-sentence. -->
+    <string name="share_notif_no_time_limit">no time limit</string>
+    <!-- Remaining time: hours and minutes, e.g. "1 h 5 min". -->
+    <string name="share_left_hours_minutes">%1$d h %2$d min</string>
+    <!-- Remaining time in minutes, e.g. "5 min". -->
+    <string name="share_left_minutes">%1$d min</string>
+    <!-- Remaining time in seconds, e.g. "45 s". -->
+    <string name="share_left_seconds">%1$d s</string>
+    <!-- Title of the notification left after a timed share reached its end. -->
+    <string name="share_notif_ended_expired_title">Sharing finished</string>
+    <!-- Title of the notification left after sharing was stopped. -->
+    <string name="share_notif_ended_stopped_title">Sharing stopped</string>
+    <string name="share_notif_ended_failed_title">Sharing could not continue</string>
+    <string name="share_notif_ended_expired_text">The sharing period ended. The code is no longer valid.</string>
+    <string name="share_notif_ended_stopped_text">Sharing stopped. The code is no longer valid.</string>
+    <string name="share_notif_failed_vpn">Disconnect the VPN before sharing.</string>
+    <string name="share_notif_failed_lost_contact">Lost contact with the sharing engine. Open OpenTailcat for details.</string>
+    <string name="share_notif_failed_relay">Could not reach a relay. Open OpenTailcat for details.</string>
+    <string name="share_notif_failed_other">Sharing stopped due to an error. Open OpenTailcat for details.</string>
+</resources>

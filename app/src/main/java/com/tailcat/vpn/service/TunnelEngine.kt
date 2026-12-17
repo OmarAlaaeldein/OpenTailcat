@@ -1,17 +1,34 @@
 package com.tailcat.vpn.service
 
 import android.util.Log
+import com.tailcat.vpn.R
 import com.tailcat.vpn.core.model.NetworkMetrics
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.uiText
 import com.tailcat.golib.engine.Engine
 import com.tailcat.golib.engine.SocketProtector
 import com.tailcat.golib.engine.SpeedProgress
 import org.json.JSONObject
 
+/** [message] is shown to the user (Connect banner, Settings), resolved in the UI. */
 data class EngineAvailability(
     val isAvailable: Boolean,
-    val message: String,
+    val message: UiText,
     val testRouting: Boolean = false
 )
+
+/**
+ * A failure raised on the Kotlin side of the engine boundary. [message] is
+ * English and stable: logs and [StartRetry.isPermanentEngineError] match on
+ * it. [text] is the same message for the user, translated when shown.
+ * Errors produced by the Go engine are not wrapped in this type; they keep
+ * their raw message and are shown as is.
+ */
+class EngineException(
+    message: String,
+    val text: UiText,
+    cause: Throwable? = null
+) : IllegalStateException(message, cause)
 
 data class EngineCapabilities(
     val apiVersion: Int,
@@ -68,7 +85,11 @@ data class EngineCapabilities(
             val json = JSONObject(raw)
             val unknown = json.keys().asSequence().filterNot { it in KNOWN_FIELDS }.sorted().toList()
             if (unknown.isNotEmpty()) {
-                error("VPN engine advertised unknown capability fields: ${unknown.joinToString()}")
+                val fields = unknown.joinToString()
+                throw EngineException(
+                    "VPN engine advertised unknown capability fields: $fields",
+                    uiText(R.string.vpn_engine_unknown_capabilities, fields)
+                )
             }
             return EngineCapabilities(
                 apiVersion = json.optInt("apiVersion", 0),
@@ -101,16 +122,29 @@ class TunnelEngine : NativeEngine {
     /** False when the Go library cannot be loaded (for example on a host JVM). */
     private val loaded: Boolean by lazy { runCatching { Engine.touch() }.isSuccess }
 
-    override val availability: EngineAvailability by lazy { inspectAvailability() }
+    /** The availability and its English reason, for exceptions and logs. */
+    private class Inspection(val availability: EngineAvailability, val reason: String)
+
+    private val inspection: Inspection by lazy { inspectAvailability() }
+
+    override val availability: EngineAvailability
+        get() = inspection.availability
+
+    /** Fails closed with the availability message when the engine cannot be used. */
+    private fun requireAvailable() {
+        if (!inspection.availability.isAvailable) {
+            throw EngineException(inspection.reason, inspection.availability.message)
+        }
+    }
 
     override fun prepare(token: String) {
-        check(availability.isAvailable) { availability.message }
+        requireAvailable()
         require(token.isNotBlank()) { "Connection token is empty" }
         call("prepare") { Engine.prepare(token) }
     }
 
     override fun attachTun(tunFd: Int) {
-        check(availability.isAvailable) { availability.message }
+        requireAvailable()
         require(tunFd >= 0) { "Invalid TUN file descriptor" }
         call("attachTun") { Engine.attachTun(tunFd.toLong()) }
     }
@@ -138,7 +172,7 @@ class TunnelEngine : NativeEngine {
     override fun setCountryBlocklist(prefixes: String, resolverIp: String) {
         // No silent fallback: with the engine unavailable the start fails anyway,
         // and a filter the user asked for must never be skipped.
-        check(availability.isAvailable) { availability.message }
+        requireAvailable()
         call("setCountryBlocklist") { Engine.setCountryBlocklist(prefixes, resolverIp) }
     }
 
@@ -156,45 +190,59 @@ class TunnelEngine : NativeEngine {
     }
 
     override fun getStats(): NetworkMetrics {
-        check(availability.isAvailable) { availability.message }
+        requireAvailable()
         val raw = call("getStatsJSON") { Engine.getStatsJSON() }
-            ?: error("Tunnel engine returned invalid telemetry")
+            ?: throw EngineException(
+                "Tunnel engine returned invalid telemetry",
+                uiText(R.string.vpn_engine_invalid_telemetry)
+            )
         return NetworkMetrics.fromJson(raw)
     }
 
     override fun measureTunnelPingMs(): Long {
-        check(availability.isAvailable) { availability.message }
+        requireAvailable()
         return call("measureTunnelPingMS") { Engine.measureTunnelPingMS() }
     }
 
     override fun measureTunnelDownloadMbps(onProgress: (Double, Float) -> Unit): Double {
-        check(availability.isAvailable) { availability.message }
+        requireAvailable()
         return call("measureTunnelDownloadMbps") { Engine.measureTunnelDownloadMbps(speedProgress(onProgress)) }
     }
 
     override fun measureTunnelUploadMbps(onProgress: (Double, Float) -> Unit): Double {
-        check(availability.isAvailable) { availability.message }
+        requireAvailable()
         return call("measureTunnelUploadMbps") { Engine.measureTunnelUploadMbps(speedProgress(onProgress)) }
     }
 
     private fun speedProgress(onProgress: (Double, Float) -> Unit) =
         SpeedProgress { mbps, fraction -> onProgress(mbps, fraction.toFloat()) }
 
-    private fun inspectAvailability(): EngineAvailability {
+    private fun inspectAvailability(): Inspection {
         if (!loaded) {
-            return EngineAvailability(
-                isAvailable = false,
-                message = "VPN engine is not installed in this build"
+            return Inspection(
+                EngineAvailability(
+                    isAvailable = false,
+                    message = uiText(R.string.vpn_engine_not_installed)
+                ),
+                "VPN engine is not installed in this build"
             )
         }
 
         return runCatching {
             val raw = call("getCapabilitiesJSON") { Engine.getCapabilitiesJSON() }
-                ?: error("VPN engine returned invalid capabilities")
+                ?: throw EngineException(
+                    "VPN engine returned invalid capabilities",
+                    uiText(R.string.vpn_engine_invalid_capabilities)
+                )
             val caps = EngineCapabilities.fromJson(raw)
 
             if (caps.apiVersion < EngineCapabilities.REQUIRED_API_VERSION) {
-                error("VPN engine API version ${caps.apiVersion} is outdated (requires v${EngineCapabilities.REQUIRED_API_VERSION}); failing closed")
+                val actual = caps.apiVersion.toString()
+                val required = EngineCapabilities.REQUIRED_API_VERSION.toString()
+                throw EngineException(
+                    "VPN engine API version $actual is outdated (requires v$required); failing closed",
+                    uiText(R.string.vpn_engine_outdated, actual, required)
+                )
             }
             if (!caps.satisfiesRouteRequirements()) {
                 val missing = mutableListOf<String>()
@@ -209,11 +257,23 @@ class TunnelEngine : NativeEngine {
                 if (!caps.dns) missing.add("dns")
                 if (!caps.liveStats) missing.add("liveStats")
                 if (!caps.cancelSafeLifecycle) missing.add("cancelSafeLifecycle")
-                error("VPN engine data plane is not production-ready (missing: ${missing.joinToString(", ")})")
+                val names = missing.joinToString(", ")
+                throw EngineException(
+                    "VPN engine data plane is not production-ready (missing: $names)",
+                    uiText(R.string.vpn_engine_not_ready, names)
+                )
             }
 
-            EngineAvailability(true, "VPN engine ready", testRouting = caps.testRouting)
-        }.getOrElse { EngineAvailability(false, it.message ?: "VPN engine is unavailable") }
+            Inspection(
+                EngineAvailability(true, uiText(R.string.vpn_engine_ready), testRouting = caps.testRouting),
+                "VPN engine ready"
+            )
+        }.getOrElse {
+            Inspection(
+                EngineAvailability(false, it.userFacingText(R.string.vpn_engine_unavailable)),
+                it.message ?: "VPN engine is unavailable"
+            )
+        }
     }
 
     /**
@@ -225,9 +285,16 @@ class TunnelEngine : NativeEngine {
         return try {
             block()
         } catch (error: LinkageError) {
-            throw IllegalStateException("VPN engine is missing $name", error)
+            throw EngineException("VPN engine is missing $name", uiText(R.string.vpn_engine_missing_call, name), error)
         } catch (error: Exception) {
-            throw IllegalStateException(error.message ?: "VPN engine operation failed", error)
+            // A Go message stays raw (it is shown untranslated and matched by StartRetry).
+            val message = error.message
+                ?: throw EngineException(
+                    "VPN engine operation failed",
+                    uiText(R.string.vpn_engine_operation_failed),
+                    error
+                )
+            throw IllegalStateException(message, error)
         }
     }
 }

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="vpn_engine_not_installed">Motorul VPN nu este instalat în această versiune</string>
+    <string name="vpn_engine_ready">Motorul VPN este pregătit</string>
+    <string name="vpn_engine_unavailable">Motorul VPN este indisponibil</string>
+    <string name="vpn_engine_invalid_capabilities">Motorul VPN a returnat capabilități nevalide</string>
+    <string name="vpn_engine_unknown_capabilities">Motorul VPN a raportat câmpuri de capabilități necunoscute: %1$s</string>
+    <string name="vpn_engine_outdated">Versiunea API %1$s a motorului VPN este învechită (necesită v%2$s); conexiunea este blocată preventiv</string>
+    <string name="vpn_engine_not_ready">Planul de date al motorului VPN nu este pregătit pentru producție (lipsesc: %1$s)</string>
+    <string name="vpn_engine_missing_call">Motorului VPN îi lipsește %1$s</string>
+    <string name="vpn_engine_operation_failed">Operațiunea motorului VPN a eșuat</string>
+    <string name="vpn_engine_invalid_telemetry">Motorul tunelului a returnat telemetrie nevalidă</string>
+
+    <string name="vpn_start_no_token">Adăugați un token de gateway înainte de conectare.</string>
+    <string name="vpn_start_offline">Nu este disponibilă nicio conexiune la internet validată.</string>
+    <string name="vpn_start_token_expired">Tokenul gateway-ului selectat a expirat.</string>
+    <string name="vpn_start_token_legacy">Acest token folosește o schemă veche, fără cheie disco separată. Gateway-ul trebuie să îl reemită.</string>
+    <string name="vpn_start_token_empty">Tokenul gateway-ului selectat este gol.</string>
+    <string name="vpn_permission_required">Este necesară permisiunea VPN înainte de pornirea conexiunii.</string>
+    <string name="vpn_no_profile_selected">Nu este selectat niciun profil de gateway.</string>
+    <string name="vpn_android_start_failed">Android nu a putut porni serviciul VPN.</string>
+    <string name="vpn_android_stop_failed">Android nu a putut opri serviciul VPN.</string>
+
+    <string name="vpn_engine_failed_to_start">Motorul VPN nu a pornit.</string>
+    <string name="vpn_engine_not_running">Motorul VPN nu rulează.</string>
+    <string name="vpn_engine_not_live_after_attach">Motorul VPN nu a devenit activ după atașarea interfeței.</string>
+    <string name="vpn_interface_establish_failed">Android nu a putut stabili interfața VPN.</string>
+    <string name="vpn_country_filter_unreadable">Filtrul de țări salvat nu poate fi citit, așa că tunelul nu a pornit.</string>
+    <string name="vpn_invalid_dns_resolver">Resolver DNS nevalid în profil: %1$s</string>
+    <string name="vpn_unknown_error">eroare necunoscută</string>
+    <string name="vpn_start_retrying">%1$s. Se reîncearcă în %2$d s.</string>
+    <string name="vpn_lost_engine">S-a pierdut legătura cu motorul VPN</string>
+    <plurals name="vpn_lost_engine_debug">
+        <item quantity="one">S-a pierdut legătura cu motorul VPN (%1$d eșec consecutiv; ultimul: %2$s)</item>
+        <item quantity="few">S-a pierdut legătura cu motorul VPN (%1$d eșecuri consecutive; ultimul: %2$s)</item>
+        <item quantity="other">S-a pierdut legătura cu motorul VPN (%1$d de eșecuri consecutive; ultimul: %2$s)</item>
+    </plurals>
+    <string name="vpn_no_detail">fără detalii</string>
+    <string name="vpn_data_plane_failed">Planul de date VPN a eșuat: %1$s</string>
+    <string name="vpn_data_plane_failed_debug">Planul de date VPN a eșuat: %1$s %2$s</string>
+
+    <string name="vpn_cause_healthy">tunel funcțional</string>
+    <string name="vpn_cause_pump_failed">pompa de pachete a motorului a eșuat</string>
+    <string name="vpn_cause_pump_failed_detail">pompa de pachete a motorului a eșuat: %1$s</string>
+    <string name="vpn_cause_health_stale">nicio stare recentă a motorului de %1$ss (stare %2$s)</string>
+    <string name="vpn_cause_gateway_lost">gateway-ul nu răspunde de %1$ss</string>
+
+    <string name="vpn_notification_connecting">Se conectează la %1$s</string>
+    <string name="vpn_notification_connected">Conectat la %1$s</string>
+    <string name="vpn_notification_reconnecting">Se reconectează</string>
+    <string name="vpn_notification_degraded">Tunel degradat</string>
+    <string name="vpn_notification_disconnected">Deconectat</string>
+    <string name="vpn_notification_open">Deschideți pentru a gestiona conexiunea</string>
+    <string name="vpn_notification_disconnect">Deconectați</string>
+    <string name="vpn_transport_direct">P2P direct</string>
+    <string name="vpn_transport_derp">Releu DERP nr. %1$s</string>
+    <string name="vpn_transport_establishing">Se stabilește transportul...</string>
+    <string name="vpn_transport_with_rtt">%1$s (%2$sms)</string>
+
+    <string name="vpn_lockdown_status_unsupported">Stare: Android 8–9 nu raportează aplicațiilor starea VPN activat permanent. Verificați setările VPN din Android.</string>
+    <string name="vpn_lockdown_status_unknown">Stare: cunoscută doar cât timp VPN-ul este conectat.</string>
+    <string name="vpn_lockdown_status_protected">Stare: VPN activat permanent cu „Blochează conexiunile fără VPN” este ACTIVAT pentru această aplicație.</string>
+    <string name="vpn_lockdown_status_no_lockdown">Stare: VPN activat permanent este activat, dar „Blochează conexiunile fără VPN” este dezactivat: aplicațiile folosesc rețeaua dispozitivului ori de câte ori VPN-ul se reconectează.</string>
+    <string name="vpn_lockdown_status_off">Stare: VPN activat permanent este dezactivat pentru această aplicație.</string>
+
+    <string name="speed_title">Test de rețea</string>
+    <string name="speed_copy_report">Copiați raportul de diagnosticare</string>
+    <string name="speed_report_copied">Raportul a fost copiat în clipboard</string>
+    <string name="speed_report_clip_label">Raport de diagnosticare OpenTailcat</string>
+    <string name="speed_reset">Resetați</string>
+    <string name="speed_https_latency">Latență HTTPS</string>
+    <string name="speed_https_jitter">Jitter HTTPS</string>
+    <string name="speed_download">Descărcare</string>
+    <string name="speed_upload">Încărcare</string>
+    <string name="speed_latency_note">Latența și jitterul măsoară durata unei solicitări HTTPS complete, nu un dus-întors în rețea.</string>
+    <string name="speed_start">Porniți testul de viteză</string>
+    <string name="speed_test_again">Testați din nou</string>
+    <string name="speed_retry_test">Reîncercați testul</string>
+    <string name="speed_running">Se rulează testul…</string>
+
+    <string name="speed_banner_gateway">Test prin gateway: traficul este măsurat prin gateway-ul conectat.</string>
+    <string name="speed_banner_device">Test al dispozitivului: tunelul este oprit, așa că se măsoară calea de rețea proprie a dispozitivului.</string>
+    <string name="speed_banner_half_up">Tunelul nu este conectat. Acest test folosește rutele dispozitivului, care intră în interfața VPN cât timp aceasta este activă; nu este o măsurătoare prin gateway.</string>
+
+    <string name="speed_stage_ready">Pregătit</string>
+    <string name="speed_stage_latency">Se măsoară latența</string>
+    <string name="speed_stage_download">Descărcare</string>
+    <string name="speed_stage_upload">Încărcare</string>
+    <string name="speed_stage_complete">Finalizat</string>
+    <string name="speed_stage_failed">Eșuat</string>
+
+    <string name="speed_error_generic">Testul de viteză a întâmpinat o eroare</string>
+    <string name="speed_tunnel_latency_failed">Solicitarea de latență prin tunel a eșuat</string>
+    <string name="speed_latency_unreachable">Endpointul de latență nu poate fi accesat</string>
+    <string name="speed_latency_no_response">Endpointul de latență nu a răspuns</string>
+    <string name="speed_tunnel_download_failed">Descărcarea prin tunel a eșuat</string>
+    <string name="speed_tunnel_upload_failed">Încărcarea prin tunel a eșuat</string>
+    <string name="speed_download_no_data">Testul de descărcare nu a returnat date</string>
+    <string name="speed_upload_no_data">Testul de încărcare nu a returnat date</string>
+    <string name="speed_download_http">Endpointul de descărcare a returnat HTTP %1$s</string>
+    <string name="speed_upload_http">Endpointul de încărcare a returnat HTTP %1$s</string>
+    <string name="speed_download_failed">Testul de descărcare a eșuat: %1$s</string>
+    <string name="speed_upload_failed">Testul de încărcare a eșuat: %1$s</string>
+    <string name="speed_network_error">eroare de rețea</string>
+
+    <string name="speed_detail_gateway_download">descărcare prin gateway via Client.DialTCP</string>
+    <string name="speed_detail_gateway_upload">încărcare prin gateway via Client.DialTCP</string>
+    <string name="speed_detail_device_download">descărcare pe ruta dispozitivului</string>
+    <string name="speed_detail_device_upload">încărcare pe ruta dispozitivului</string>
+
+    <string name="speed_benchmark_incomplete">Testul nu a putut fi finalizat</string>
+    <string name="speed_finding_no_telemetry">Nu există telemetrie live a tunelului. Cauza unui test prin gateway lent sau eșuat nu poate fi stabilită.</string>
+    <string name="speed_finding_health_not_live">Starea tunelului nu este live (state=%1$s). Testele de viteză prin gateway vor eșua.</string>
+    <string name="speed_finding_disco_stale">Gateway-ul nu a răspuns la ping-urile de descoperire recente. RTT-ul și calea afișate nu sunt actuale.</string>
+    <string name="speed_finding_derp">Se folosește releul DERP (regiunea %1$s). Latența va fi mai mare decât pe o cale directă.</string>
+    <string name="speed_finding_transport_unknown">Calea de transport este necunoscută. Căile directe și cele prin releu nu pot fi deosebite.</string>
+    <string name="speed_finding_tcp_only">Gateway-ul funcționează doar prin TCP în această sesiune. Traficul UDP non-DNS este eliminat; DNS folosește TCP.</string>
+    <string name="speed_finding_high_rtt">RTT-ul tunelului este de %1$s ms. Calea este lentă sau releul este îndepărtat.</string>
+    <string name="speed_finding_drops">Pachete eliminate în planul de date: malformed=%1$s, mtu=%2$s, queue=%3$s, policy=%4$s, link=%5$s, udpbuf=%6$s</string>
+    <string name="speed_finding_exit_audit_failed">Sonda de verificare a ieșirii a eșuat: %1$s</string>
+    <string name="speed_finding_ipv6_off">Ieșirea IPv6 a gateway-ului este dezactivată. Destinațiile IPv6 trec la IPv4 prin tunel.</string>
+    <string name="speed_finding_not_connected">Tunelul nu era conectat. Acest test a folosit rutele dispozitivului, care intră în interfața VPN cât timp aceasta este activă; nu este o măsurătoare prin gateway</string>
+    <string name="speed_finding_retest">Testați din nou pe calea fizică (deconectați-vă mai întâi) pentru a compara rețeaua gateway-ului cu cea a dispozitivului.</string>
+</resources>

@@ -1,5 +1,7 @@
 package com.tailcat.vpn.core.update
 
+import com.tailcat.vpn.R
+import com.tailcat.vpn.ui.text.uiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -55,6 +57,37 @@ class UpdatePolicyTest {
         assertNotNull(UpdatePolicy.assetRejection(asset(size = 0)))
         assertNotNull(UpdatePolicy.assetRejection(asset(size = UpdatePolicy.MAX_APK_BYTES + 1)))
         assertNotNull(UpdatePolicy.assetRejection(asset(url = "https://evil.example/a.apk")))
+    }
+
+    @Test
+    fun assetRejectionsNameTheirReason() {
+        assertEquals(uiText(R.string.update_error_asset_no_digest), UpdatePolicy.assetRejection(asset(sha256 = null)))
+        assertEquals(uiText(R.string.update_error_asset_name), UpdatePolicy.assetRejection(asset(name = "../evil.apk")))
+        assertEquals(uiText(R.string.update_error_asset_size), UpdatePolicy.assetRejection(asset(size = 0)))
+        assertEquals(
+            uiText(R.string.update_error_asset_host),
+            UpdatePolicy.assetRejection(asset(url = "https://evil.example/a.apk"))
+        )
+    }
+
+    @Test
+    fun signerRejectionsNameTheirReason() {
+        assertEquals(
+            uiText(R.string.update_error_no_archive_signature),
+            UpdatePolicy.signerRejection(setOf(debug), emptySet(), null, trusted)
+        )
+        assertEquals(
+            uiText(R.string.update_error_no_installed_signature),
+            UpdatePolicy.signerRejection(emptySet(), setOf(debug), listOf(debug), trusted)
+        )
+        assertEquals(
+            uiText(R.string.update_error_untrusted_key),
+            UpdatePolicy.signerRejection(setOf(debug), setOf(attacker), listOf(debug, attacker), trusted)
+        )
+        assertEquals(
+            uiText(R.string.update_error_key_mismatch),
+            UpdatePolicy.signerRejection(setOf(debug), setOf(release), null, trusted)
+        )
     }
 
     @Test

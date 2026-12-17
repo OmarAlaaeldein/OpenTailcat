@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -56,6 +57,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -63,12 +65,17 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tailcat.vpn.BuildConfig
+import com.tailcat.vpn.R
 import com.tailcat.vpn.core.speedtest.FindingSeverity
 import com.tailcat.vpn.core.speedtest.SpeedTestReport
 import com.tailcat.vpn.core.speedtest.SpeedTestStage
 import com.tailcat.vpn.core.speedtest.formatSpeedMbps
 import com.tailcat.vpn.ui.screens.home.components.powerRingSize
 import com.tailcat.vpn.ui.screens.speedtest.components.SpeedometerGauge
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.asString
+import com.tailcat.vpn.ui.text.resolve
+import com.tailcat.vpn.ui.text.uiText
 import com.tailcat.vpn.ui.theme.AccentMint
 import com.tailcat.vpn.ui.theme.BorderSubtle
 import com.tailcat.vpn.ui.theme.RedDegraded
@@ -81,6 +88,7 @@ import com.tailcat.vpn.ui.theme.TextMuted
 import com.tailcat.vpn.ui.theme.TextPrimary
 import com.tailcat.vpn.ui.theme.TextSecondary
 import com.tailcat.vpn.ui.theme.YellowWarning
+import java.util.Locale
 import kotlinx.coroutines.launch
 
 /**
@@ -113,6 +121,8 @@ fun SpeedTestScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val reportCopied = stringResource(R.string.speed_report_copied)
+    val reportClipLabel = stringResource(R.string.speed_report_clip_label)
 
     DisposableEffect(viewModel) {
         onDispose {
@@ -137,12 +147,12 @@ fun SpeedTestScreen(
         topBar = {
             Column {
                 TopAppBar(
-                    title = { Text("Network benchmark", color = TextPrimary) },
+                    title = { Text(stringResource(R.string.speed_title), color = TextPrimary) },
                     navigationIcon = {
                         IconButton(onClick = onNavigateBack) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Back",
+                                contentDescription = stringResource(R.string.common_back),
                                 tint = TextPrimary
                             )
                         }
@@ -151,21 +161,29 @@ fun SpeedTestScreen(
                         if (canCopyReport) {
                             IconButton(
                                 onClick = {
+                                    // The report is for the developer and stays in English,
+                                    // whatever the app language.
+                                    val english = context.createConfigurationContext(
+                                        Configuration(context.resources.configuration).apply {
+                                            setLocale(Locale.ENGLISH)
+                                        }
+                                    )
                                     val report = SpeedTestReport.build(
                                         result = testState,
                                         nowUnixSec = System.currentTimeMillis() / 1000L,
-                                        appVersion = BuildConfig.VERSION_NAME
+                                        appVersion = BuildConfig.VERSION_NAME,
+                                        text = { it.resolve(english) }
                                     )
                                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                                    cm?.setPrimaryClip(ClipData.newPlainText("OpenTailcat diagnostic report", report))
+                                    cm?.setPrimaryClip(ClipData.newPlainText(reportClipLabel, report))
                                     scope.launch {
-                                        snackbarHostState.showSnackbar("Report copied to clipboard")
+                                        snackbarHostState.showSnackbar(reportCopied)
                                     }
                                 }
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.ContentCopy,
-                                    contentDescription = "Copy diagnostic report",
+                                    contentDescription = stringResource(R.string.speed_copy_report),
                                     tint = AccentMint
                                 )
                             }
@@ -174,7 +192,7 @@ fun SpeedTestScreen(
                             IconButton(onClick = { viewModel.reset() }) {
                                 Icon(
                                     imageVector = Icons.Default.Refresh,
-                                    contentDescription = "Reset",
+                                    contentDescription = stringResource(R.string.speed_reset),
                                     tint = TextSecondary
                                 )
                             }
@@ -211,7 +229,9 @@ fun SpeedTestScreen(
                 val displayedTunnelState =
                     if (testState.stage == SpeedTestStage.IDLE) tunnelState else testState.tunnelState
                 Text(
-                    text = SpeedTestBanner.text(testState.stage, testState.viaGateway, displayedTunnelState),
+                    text = stringResource(
+                        SpeedTestBanner.text(testState.stage, testState.viaGateway, displayedTunnelState)
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary,
                     modifier = Modifier
@@ -271,7 +291,7 @@ fun SpeedTestScreen(
                             .height(IntrinsicSize.Min)
                     ) {
                         MetricCell(
-                            title = "HTTPS latency",
+                            title = stringResource(R.string.speed_https_latency),
                             value = if (testState.pingMs > 0) "${testState.pingMs} ms" else "—",
                             icon = Icons.Default.Timer,
                             isActive = testState.stage == SpeedTestStage.MEASURING_PING,
@@ -283,7 +303,7 @@ fun SpeedTestScreen(
                             modifier = Modifier.fillMaxHeight()
                         )
                         MetricCell(
-                            title = "HTTPS jitter",
+                            title = stringResource(R.string.speed_https_jitter),
                             value = if (testState.jitterMs > 0) "±${testState.jitterMs} ms" else "—",
                             icon = Icons.Default.Waves,
                             isActive = testState.stage == SpeedTestStage.MEASURING_PING,
@@ -297,7 +317,7 @@ fun SpeedTestScreen(
                             .height(IntrinsicSize.Min)
                     ) {
                         MetricCell(
-                            title = "Download",
+                            title = stringResource(R.string.speed_download),
                             value = if (testState.downloadMbps > 0) "${formatSpeedMbps(testState.downloadMbps)} Mbps" else "—",
                             icon = Icons.Default.ArrowDownward,
                             isActive = testState.stage == SpeedTestStage.TESTING_DOWNLOAD,
@@ -309,7 +329,7 @@ fun SpeedTestScreen(
                             modifier = Modifier.fillMaxHeight()
                         )
                         MetricCell(
-                            title = "Upload",
+                            title = stringResource(R.string.speed_upload),
                             value = if (testState.uploadMbps > 0) "${formatSpeedMbps(testState.uploadMbps)} Mbps" else "—",
                             icon = Icons.Default.ArrowUpward,
                             isActive = testState.stage == SpeedTestStage.TESTING_UPLOAD,
@@ -325,16 +345,19 @@ fun SpeedTestScreen(
                         .padding(horizontal = 16.dp, vertical = 12.dp)
                 ) {
                     Text(
-                        text = "Latency and jitter time a complete HTTPS request, not a network round trip.",
+                        text = stringResource(R.string.speed_latency_note),
                         style = MaterialTheme.typography.labelSmall,
                         color = TextMuted
                     )
 
                     if (testState.stage == SpeedTestStage.FAILED) {
                         Spacer(modifier = Modifier.height(10.dp))
-                        val headline = testState.errorMessage ?: "The benchmark could not complete"
+                        // Compared as UiText, so the finding that repeats the headline is
+                        // skipped whatever the language.
+                        val headline: UiText = testState.errorMessage
+                            ?: uiText(R.string.speed_benchmark_incomplete)
                         Text(
-                            text = headline,
+                            text = headline.asString(),
                             style = MaterialTheme.typography.bodyMedium,
                             color = RedDegraded,
                             modifier = Modifier.padding(bottom = 4.dp)
@@ -369,10 +392,10 @@ fun SpeedTestScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = when (testState.stage) {
-                                SpeedTestStage.IDLE -> "Start speed test"
-                                SpeedTestStage.COMPLETED -> "Test again"
-                                SpeedTestStage.FAILED -> "Retry test"
-                                else -> "Running benchmark…"
+                                SpeedTestStage.IDLE -> stringResource(R.string.speed_start)
+                                SpeedTestStage.COMPLETED -> stringResource(R.string.speed_test_again)
+                                SpeedTestStage.FAILED -> stringResource(R.string.speed_retry_test)
+                                else -> stringResource(R.string.speed_running)
                             },
                             style = MaterialTheme.typography.titleMedium,
                             maxLines = 1,
@@ -387,9 +410,9 @@ fun SpeedTestScreen(
 }
 
 @Composable
-private fun FindingLine(message: String, severity: FindingSeverity) {
+private fun FindingLine(message: UiText, severity: FindingSeverity) {
     Text(
-        text = "• $message",
+        text = "• ${message.asString()}",
         style = MaterialTheme.typography.bodySmall,
         color = when (severity) {
             FindingSeverity.ERROR -> RedDegraded

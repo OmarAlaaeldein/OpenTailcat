@@ -1,6 +1,8 @@
 package com.tailcat.vpn.service
 
+import com.tailcat.vpn.R
 import com.tailcat.vpn.core.model.TunnelState
+import com.tailcat.vpn.ui.text.uiText
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -53,7 +55,7 @@ class VpnRestoreTest {
             VpnRestore.shouldRestore(
                 vpnWanted = true,
                 state = TunnelState.DISCONNECTED,
-                validationError = "Pair a gateway token before connecting"
+                validationError = uiText(R.string.vpn_start_no_token)
             )
         )
     }

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_service_desc">VPN-підключення OpenTailcat</string>
+    <string name="vpn_channel_name">Стан VPN</string>
+    <string name="vpn_channel_desc">Стан підключення й статистика трафіку</string>
+    <string name="share_channel_name">Роздавання підключення</string>
+    <string name="share_channel_desc">Показується, поки цей телефон роздає своє підключення</string>
+    <string name="share_alert_channel_name">Запити на підключення</string>
+    <string name="share_alert_channel_desc">Сповіщення про запити пристроїв на підключення</string>
+    <string name="common_cancel">Скасувати</string>
+    <string name="common_close">Закрити</string>
+    <string name="common_delete">Видалити</string>
+    <string name="common_retry">Повторити</string>
+    <string name="common_back">Назад</string>
+    <string name="common_off">Вимкнено</string>
+    <string name="common_unknown">Невідомо</string>
+    <string name="common_request_failed">Не вдалося виконати запит.</string>
+    <plurals name="common_devices">
+        <item quantity="one">%d пристрій</item>
+        <item quantity="few">%d пристрої</item>
+        <item quantity="many">%d пристроїв</item>
+        <item quantity="other">%d пристрою</item>
+    </plurals>
+</resources>

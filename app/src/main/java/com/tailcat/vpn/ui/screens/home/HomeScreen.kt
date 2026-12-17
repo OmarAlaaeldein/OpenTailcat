@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.tailcat.vpn.R
 import com.tailcat.vpn.core.NetworkType
 import com.tailcat.vpn.core.model.GatewayProfile
 import com.tailcat.vpn.core.model.TunnelState
@@ -42,6 +43,9 @@ import com.tailcat.vpn.ui.SecureWindowWhile
 import com.tailcat.vpn.ui.screens.home.components.ConnectionOverview
 import com.tailcat.vpn.ui.screens.home.components.powerRingSize
 import com.tailcat.vpn.ui.theme.SurfaceElevated
+import com.tailcat.vpn.ui.text.resolve
+import com.tailcat.vpn.ui.text.toUiText
+import com.tailcat.vpn.ui.text.uiText
 import com.tailcat.vpn.ui.theme.TextPrimary
 import kotlinx.coroutines.flow.collectLatest
 
@@ -76,7 +80,7 @@ fun HomeScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collectLatest { message ->
-            snackbarHostState.showSnackbar(message)
+            snackbarHostState.showSnackbar(message.resolve(context))
         }
     }
 
@@ -93,7 +97,7 @@ fun HomeScreen(
         if (result.resultCode == Activity.RESULT_OK) {
             viewModel.connect()
         } else {
-            viewModel.showMessage("VPN permission was not granted. No connection was started.")
+            viewModel.showMessage(uiText(R.string.home_vpn_permission_denied))
         }
     }
 
@@ -106,7 +110,7 @@ fun HomeScreen(
                 viewModel.connect()
             }
         } catch (e: Exception) {
-            viewModel.showMessage(e.message ?: "Android could not request VPN permission.")
+            viewModel.showMessage(e.toUiText(R.string.home_vpn_permission_request_failed))
         }
     }
 

@@ -15,10 +15,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.tailcat.vpn.R
 import com.tailcat.vpn.ui.theme.TailcatButtons
 import com.tailcat.vpn.ui.theme.TextMuted
 import com.tailcat.vpn.ui.theme.TextPrimary
@@ -40,7 +42,7 @@ internal fun DiagnosticsCard(debugMode: Boolean, onDebugModeChange: (Boolean) ->
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "Detailed failure reports",
+                text = stringResource(R.string.settings_diagnostics_title),
                 style = MaterialTheme.typography.bodyMedium.copy(
                     color = TextPrimary,
                     fontWeight = FontWeight.Medium
@@ -50,7 +52,7 @@ internal fun DiagnosticsCard(debugMode: Boolean, onDebugModeChange: (Boolean) ->
             )
             Spacer(Modifier.height(1.dp))
             Text(
-                text = "Log IPs and relays locally from next connect",
+                text = stringResource(R.string.settings_diagnostics_subtitle),
                 style = MaterialTheme.typography.bodySmall,
                 color = if (debugMode) TextSecondary else TextMuted,
                 maxLines = 2,

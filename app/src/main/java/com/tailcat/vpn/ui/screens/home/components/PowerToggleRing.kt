@@ -34,6 +34,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -41,6 +42,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.tailcat.vpn.R
 import com.tailcat.vpn.core.model.TunnelState
 import com.tailcat.vpn.ui.theme.AccentMint
 import com.tailcat.vpn.ui.theme.BorderSubtle
@@ -72,7 +74,8 @@ internal fun powerRingSize(availableHeight: Dp, availableWidth: Dp): Dp {
  * while connecting/reconnecting in the draw phase so idle costs zero frames.
  *
  * Semantics (role, "Connect VPN" / "Disconnect VPN", stateDescription) are
- * relied on by TalkBack and emulator CI scripts; keep them intact.
+ * relied on by TalkBack and emulator CI scripts; keep them intact. The CI
+ * scripts run in English and match the English resource text.
  */
 @Composable
 fun PowerToggleRing(
@@ -112,6 +115,19 @@ fun PowerToggleRing(
         remember { mutableFloatStateOf(0f) }
     }
 
+    val actionDescription = stringResource(
+        if (state != TunnelState.DISCONNECTED) R.string.home_power_disconnect else R.string.home_power_connect
+    )
+    val stateText = stringResource(
+        when (state) {
+            TunnelState.DISCONNECTED -> R.string.home_state_disconnected
+            TunnelState.CONNECTING -> R.string.home_state_connecting
+            TunnelState.CONNECTED -> R.string.home_state_connected
+            TunnelState.RECONNECTING -> R.string.home_state_reconnecting
+            TunnelState.DEGRADED -> R.string.home_state_degraded
+        }
+    )
+
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val pressScale = animateFloatAsState(
@@ -135,8 +151,8 @@ fun PowerToggleRing(
             .clip(CircleShape)
             .semantics {
                 role = Role.Button
-                contentDescription = if (state != TunnelState.DISCONNECTED) "Disconnect VPN" else "Connect VPN"
-                stateDescription = state.name.lowercase().replace('_', ' ')
+                contentDescription = actionDescription
+                stateDescription = stateText
             }
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
     ) {

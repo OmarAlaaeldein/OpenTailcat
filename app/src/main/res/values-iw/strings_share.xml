@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_title">שיתוף הטלפון הזה</string>
+    <string name="share_no_limit">ללא הגבלה</string>
+    <string name="share_time_left">נותרו %1$s</string>
+
+    <string name="share_setup_intro">האורחים יוצאים לאינטרנט דרך כתובת ה-IP של הטלפון הזה ומשתמשים בחבילת הגלישה ובסוללה שלך.</string>
+    <string name="share_blocked_vpn_connected">יש לנתק קודם את ה-VPN. אי אפשר להפעיל שיתוף ו-VPN לקוח בו-זמנית.</string>
+    <string name="share_duration_title">משך</string>
+    <string name="share_duration_hint_timed">נעצר אוטומטית בתום הזמן</string>
+    <string name="share_duration_hint_no_limit">עצירה ידנית · נדרש אישור</string>
+    <string name="share_duration_15_min">15 דקות</string>
+    <string name="share_duration_1_hour">שעה אחת</string>
+    <string name="share_duration_4_hours">4 שעות</string>
+    <string name="share_duration_24_hours">24 שעות</string>
+    <string name="share_duration_no_limit">ללא הגבלת זמן</string>
+    <string name="share_admission_title">אישור מכשירים</string>
+    <string name="share_admission_approval_title">אישור כל מכשיר</string>
+    <string name="share_admission_approval_body">אורחים חדשים ימתינו עד שיאושרו.</string>
+    <string name="share_admission_open_title">ללא צורך באישור</string>
+    <string name="share_admission_open_body">כל מי שיש לו את הקוד יכול להתחבר עד שתוקפו יפוג.</string>
+    <string name="share_admission_open_needs_limit">נדרשת הגבלת זמן כדי שקוד שדלף לא יפעל ללא הגבלה.</string>
+    <string name="share_relay_title">ממסר</string>
+    <string name="share_relay_automatic">אוטומטי</string>
+    <string name="share_relay_custom">ממסר מותאם אישית</string>
+    <string name="share_relay_automatic_body">ממסר DERP ציבורי הקרוב ביותר לפי זמן השהיה שנמדד.</string>
+    <string name="share_relay_hostname">שם המארח של הממסר</string>
+    <string name="share_relay_derp_port">יציאת DERP</string>
+    <string name="share_relay_stun_port">יציאת STUN</string>
+    <string name="share_relay_custom_body">ממסר באירוח עצמי עם TLS תקף; מוטמע בקוד ההזמנה.</string>
+    <string name="share_setup_disclosure">יש להשאיר את המכשיר בטעינה או את המסך דלוק במהלך השיתוף. בזמן שהשיתוף פעיל, יש להשבית את האפשרות „חסימת חיבורים ללא VPN” של Android.</string>
+    <string name="share_start_sharing">התחלת השיתוף</string>
+
+    <string name="share_relay_error_empty">יש להזין את שם המארח של הממסר</string>
+    <string name="share_relay_error_url">יש להזין שם מארח בלבד, לא כתובת URL או host:port</string>
+    <string name="share_relay_error_invalid">יש להזין שם מארח DNS תקין</string>
+    <string name="share_relay_error_localhost">אי אפשר להשתמש ב-localhost כממסר</string>
+    <string name="share_relay_error_forbidden_host">אי אפשר להשתמש במארח הזה כממסר</string>
+    <string name="share_relay_error_ip">יש להשתמש בשם DNS, לא בכתובת IP</string>
+    <string name="share_relay_error_embedded_ip">שם המארח של הממסר לא יכול לכלול כתובת IP</string>
+    <string name="share_relay_error_derp_port">יציאת DERP צריכה להיות בין 1 ל-65535</string>
+    <string name="share_relay_error_stun_port">יציאת STUN צריכה להיות בין 1 ל-65535</string>
+    <string name="share_config_error_relay_derp_port">יציאת DERP של הממסר צריכה להיות בין 1 ל-65535</string>
+    <string name="share_config_error_relay_stun_port">יציאת STUN של הממסר צריכה להיות בין 1 ל-65535</string>
+    <string name="share_config_error_no_limit_needs_approval">שיתוף ללא הגבלת זמן מחייב אישור לכל מכשיר</string>
+    <string name="share_config_error_ttl_range">זמן השיתוף צריך להיות בין שנייה אחת ל-24 שעות</string>
+    <string name="share_error_invalid_config">הגדרות השיתוף לא תקינות.</string>
+
+    <string name="share_starting">צומת היציאה מופעל ומתבצע חיבור לממסר…</string>
+    <string name="share_code_copied">קוד ההזמנה הועתק ללוח</string>
+    <string name="share_pending_title">ממתינים לאישור</string>
+    <string name="share_pending_suspicious">יותר ממכשיר אחד מבקש גישה. ייתכן שהקוד הועבר לאחרים — יש לאשר רק מכשירים מוכרים.</string>
+    <string name="share_approved_title">מכשירים מאושרים</string>
+    <string name="share_no_devices_connected">עדיין לא התחברו מכשירים.</string>
+    <string name="share_no_approved_devices">עדיין אין מכשירים מאושרים. אורחים חדשים יופיעו למעלה לאישור.</string>
+    <string name="share_stop_sharing">הפסקת השיתוף</string>
+    <string name="share_stop_note">הפסקת השיתוף מוחקת מיד את מפתחות הסשן; לא ניתן להשתמש בקוד הזה שוב.</string>
+    <string name="share_running">צומת היציאה פועל</string>
+    <string name="share_qr_too_large">הקוד גדול מדי לתמונת QR. יש להשתמש באפשרות העתקת קוד ההזמנה.</string>
+    <string name="share_copy_code">העתקת קוד ההזמנה</string>
+    <string name="share_open_access_warning">גישה פתוחה: כל מי שיש לו את הקוד הזה יכול להשתמש בחיבור שלך עד שתוקפו יפוג.</string>
+    <string name="share_approval_note">נדרש אישור · צילומי מסך חסומים כל עוד הקוד הזה מוצג.</string>
+    <string name="share_stat_approved">מאושרים</string>
+    <string name="share_stat_transferred">הועברו</string>
+    <string name="share_stat_open_flows">זרימות פתוחות</string>
+    <plurals name="share_blocked_attempts">
+        <item quantity="one">נחסם %1$d ניסיון לגשת לטלפון הזה או לרשת המקומית שלו.</item>
+        <item quantity="two">נחסמו %1$d ניסיונות לגשת לטלפון הזה או לרשת המקומית שלו.</item>
+        <item quantity="other">נחסמו %1$d ניסיונות לגשת לטלפון הזה או לרשת המקומית שלו.</item>
+    </plurals>
+    <string name="share_requesting_connection">מבקש להתחבר</string>
+    <string name="share_deny">דחייה</string>
+    <string name="share_approve">אישור</string>
+    <string name="share_guest_no_flows">מאושר, אין זרימות פעילות</string>
+    <plurals name="share_guest_open_flows">
+        <item quantity="one">%1$d פתוחה</item>
+        <item quantity="two">%1$d פתוחות</item>
+        <item quantity="other">%1$d פתוחות</item>
+    </plurals>
+    <string name="share_guest_idle">לא פעיל</string>
+    <string name="share_remove">הסרה</string>
+    <string name="share_code_no_longer_valid">קוד ההזמנה הזה כבר לא תקף.</string>
+    <string name="share_clip_label">קוד שיתוף של OpenTailcat</string>
+
+    <string name="share_error_stop_sharing_first">יש להפסיק את השיתוף לפני ההתחברות. אי אפשר להפעיל שיתוף ו-VPN בו-זמנית.</string>
+    <string name="share_error_still_stopping">השיתוף עדיין נעצר. יש להמתין רגע לפני ההתחברות.</string>
+    <string name="share_error_already_active">השיתוף כבר פעיל.</string>
+    <string name="share_error_disconnect_vpn_first">יש לנתק קודם את ה-VPN. אי אפשר להפעיל שיתוף ו-VPN בו-זמנית.</string>
+    <string name="share_error_start_failed">לא ניתן היה להתחיל את השיתוף.</string>
+    <string name="share_error_cancelled">השיתוף בוטל.</string>
+    <string name="share_error_not_active">השיתוף לא פעיל.</string>
+    <string name="share_ended_lost_contact">הקשר עם מנוע השיתוף אבד. השיתוף הופסק.</string>
+    <string name="share_ended_vpn_connected">ה-VPN התחבר, ולכן השיתוף הופסק.</string>
+    <string name="share_ended_expired">תקופת השיתוף הסתיימה. הקוד כבר לא תקף.</string>
+    <string name="share_ended_stopped">השיתוף הופסק.</string>
+
+    <string name="share_engine_ready">מנוע השיתוף מוכן</string>
+    <string name="share_engine_not_installed">המנוע המקורי לא מותקן בגרסה הזו</string>
+    <string name="share_engine_not_included">שיתוף לא כלול במנוע המקורי של הגרסה הזו</string>
+    <string name="share_engine_not_included_sentence">שיתוף לא כלול במנוע המקורי של הגרסה הזו.</string>
+    <string name="share_error_no_code">מנוע השיתוף לא החזיר קוד</string>
+    <string name="share_error_no_status">מנוע השיתוף לא החזיר סטטוס</string>
+    <string name="share_error_native_missing">במנוע המקורי חסרה הפונקציה %1$s</string>
+    <string name="share_error_engine_failed">מנוע השיתוף נכשל</string>
+
+    <string name="share_notif_title">הטלפון הזה משותף</string>
+    <string name="share_notif_starting">ההפעלה מתבצעת…</string>
+    <string name="share_notif_pending_title">בקשת חיבור ממכשיר</string>
+    <string name="share_notif_pending_text">יש לפתוח את OpenTailcat כדי לבדוק את הבקשה.</string>
+    <string name="share_notif_summary">%1$s · %2$s · %3$s</string>
+    <plurals name="share_notif_waiting">
+        <item quantity="one">%1$d ממתין לאישור</item>
+        <item quantity="two">%1$d ממתינים לאישור</item>
+        <item quantity="other">%1$d ממתינים לאישור</item>
+    </plurals>
+    <string name="share_notif_no_devices">אין מכשירים</string>
+    <string name="share_notif_no_time_limit">ללא הגבלת זמן</string>
+    <string name="share_left_hours_minutes">%1$d שע׳ %2$d דק׳</string>
+    <string name="share_left_minutes">%1$d דק׳</string>
+    <string name="share_left_seconds">%1$d שנ׳</string>
+    <string name="share_notif_ended_expired_title">השיתוף הסתיים</string>
+    <string name="share_notif_ended_stopped_title">השיתוף הופסק</string>
+    <string name="share_notif_ended_failed_title">לא ניתן היה להמשיך את השיתוף</string>
+    <string name="share_notif_ended_expired_text">תקופת השיתוף הסתיימה. הקוד כבר לא תקף.</string>
+    <string name="share_notif_ended_stopped_text">השיתוף הופסק. הקוד כבר לא תקף.</string>
+    <string name="share_notif_failed_vpn">יש לנתק את ה-VPN לפני השיתוף.</string>
+    <string name="share_notif_failed_lost_contact">הקשר עם מנוע השיתוף אבד. לפרטים, יש לפתוח את OpenTailcat.</string>
+    <string name="share_notif_failed_relay">לא ניתן היה להגיע לממסר. לפרטים, יש לפתוח את OpenTailcat.</string>
+    <string name="share_notif_failed_other">השיתוף הופסק בגלל שגיאה. לפרטים, יש לפתוח את OpenTailcat.</string>
+</resources>

@@ -1,11 +1,15 @@
 package com.tailcat.vpn.data
 
+import com.tailcat.vpn.R
 import com.tailcat.vpn.core.dns.DnsValidationResult
 import com.tailcat.vpn.core.dns.DnsValidator
 import com.tailcat.vpn.core.model.DnsPolicy
 import com.tailcat.vpn.core.model.GatewayProfile
 import com.tailcat.vpn.core.token.TokenParser
 import com.tailcat.vpn.core.token.TokenValidationState
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.UiTextException
+import com.tailcat.vpn.ui.text.uiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -120,23 +124,23 @@ class ProfileRepository(private val preferencesStore: PreferencesStorage) {
         customDns: String = "1.1.1.1",
         dnsPolicy: DnsPolicy = DnsPolicy.PROFILE_RESOLVER
     ): Result<GatewayProfile> {
-        if (!reloadIfUnreadable()) return Result.failure(IllegalStateException(UNREADABLE_MESSAGE))
+        if (!reloadIfUnreadable()) return Result.failure(UiTextException(UNREADABLE_TEXT))
         val dnsValidation = DnsValidator.validate(customDns)
         if (dnsValidation !is DnsValidationResult.Valid) {
             val reason = (dnsValidation as DnsValidationResult.Invalid).reason
-            return Result.failure(IllegalArgumentException("Invalid DNS resolver: $reason"))
+            return Result.failure(UiTextException(uiText(R.string.profile_invalid_dns, reason)))
         }
 
         val validation = TokenParser.validate(rawToken)
         if (validation !is TokenValidationState.Valid) {
             val message = when (validation) {
-                is TokenValidationState.Expired -> "This gateway token expired on ${validation.expiredDate}"
-                is TokenValidationState.LegacyReissueRequired -> "Legacy token schema lacks separate disco key; reissue required"
+                is TokenValidationState.Expired -> uiText(R.string.profile_token_expired_on, validation.expiredDate)
+                is TokenValidationState.LegacyReissueRequired -> uiText(R.string.profile_token_legacy)
                 is TokenValidationState.Invalid -> validation.reason
-                TokenValidationState.Empty -> "Connection token cannot be empty"
+                TokenValidationState.Empty -> uiText(R.string.profile_token_empty)
                 is TokenValidationState.Valid -> error("unreachable")
             }
-            return Result.failure(IllegalArgumentException(message))
+            return Result.failure(UiTextException(message))
         }
 
         val tokenData = validation.parsed
@@ -146,6 +150,8 @@ class ProfileRepository(private val preferencesStore: PreferencesStorage) {
         // MTU and DNS settings; DNS stays editable in Settings.
         val profile = GatewayProfile(
             id = existing?.id ?: UUID.randomUUID().toString(),
+            // The default name is stored with the profile and shown like a
+            // user-typed name, so it is data, not translated display text.
             name = name.ifBlank { existing?.name ?: "Gateway-${tokenData.serverPublicKeyHex.take(6)}" },
             token = tokenData.rawToken,
             serverPublicKey = tokenData.serverPublicKeyHex,
@@ -159,7 +165,7 @@ class ProfileRepository(private val preferencesStore: PreferencesStorage) {
 
         val updatedList = _profiles.value.filter { it.id != profile.id } + profile
         if (!saveProfiles(updatedList)) {
-            return Result.failure(IllegalStateException("Could not save gateway profile securely"))
+            return Result.failure(UiTextException(uiText(R.string.profile_save_failed)))
         }
         _profiles.value = updatedList
 
@@ -168,9 +174,7 @@ class ProfileRepository(private val preferencesStore: PreferencesStorage) {
         if (_activeProfile.value?.id == profile.id) {
             _activeProfile.value = profile
         } else if (!setActiveProfile(profile)) {
-            return Result.failure(
-                IllegalStateException("The gateway was saved but could not be selected")
-            )
+            return Result.failure(UiTextException(uiText(R.string.profile_select_failed)))
         }
 
         return Result.success(profile)
@@ -181,14 +185,14 @@ class ProfileRepository(private val preferencesStore: PreferencesStorage) {
         customDns: String,
         dnsPolicy: DnsPolicy
     ): Result<GatewayProfile> {
-        if (!reloadIfUnreadable()) return Result.failure(IllegalStateException(UNREADABLE_MESSAGE))
+        if (!reloadIfUnreadable()) return Result.failure(UiTextException(UNREADABLE_TEXT))
         val existing = _profiles.value.find { it.id == profileId }
-            ?: return Result.failure(IllegalArgumentException("Profile not found"))
+            ?: return Result.failure(UiTextException(uiText(R.string.profile_not_found)))
 
         val dnsValidation = DnsValidator.validate(customDns)
         if (dnsValidation !is DnsValidationResult.Valid) {
             val reason = (dnsValidation as DnsValidationResult.Invalid).reason
-            return Result.failure(IllegalArgumentException("Invalid DNS resolver: $reason"))
+            return Result.failure(UiTextException(uiText(R.string.profile_invalid_dns, reason)))
         }
 
         val updated = existing.copy(
@@ -198,7 +202,7 @@ class ProfileRepository(private val preferencesStore: PreferencesStorage) {
 
         val updatedList = _profiles.value.map { if (it.id == profileId) updated else it }
         if (!saveProfiles(updatedList)) {
-            return Result.failure(IllegalStateException("Could not save DNS settings securely"))
+            return Result.failure(UiTextException(uiText(R.string.profile_dns_save_failed)))
         }
         _profiles.value = updatedList
 
@@ -232,8 +236,7 @@ class ProfileRepository(private val preferencesStore: PreferencesStorage) {
     }
 
     companion object {
-        const val UNREADABLE_MESSAGE =
-            "Saved gateways cannot be decrypted right now, so they were left unchanged. " +
-                "Restart the app; if this persists, clear its storage in Android settings and pair again."
+        /** Shown when the saved gateways exist but cannot be decrypted. */
+        val UNREADABLE_TEXT: UiText = uiText(R.string.profile_unreadable)
     }
 }

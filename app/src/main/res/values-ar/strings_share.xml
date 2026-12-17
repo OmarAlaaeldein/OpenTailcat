@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="share_title">مشاركة هذا الهاتف</string>
+    <string name="share_no_limit">بلا حد</string>
+    <string name="share_time_left">يتبقى %1$s</string>
+
+    <string name="share_setup_intro">يخرج الضيوف عبر عنوان IP لهذا الهاتف ويستخدمون باقة بياناتك وبطاريتك.</string>
+    <string name="share_blocked_vpn_connected">اقطع الاتصال بشبكة VPN أولاً. لا يمكن تشغيل المشاركة وشبكة VPN للعميل في الوقت نفسه.</string>
+    <string name="share_duration_title">المدة</string>
+    <string name="share_duration_hint_timed">تتوقف تلقائيًا عند انتهاء المدة</string>
+    <string name="share_duration_hint_no_limit">إيقاف يدوي · تلزم الموافقة</string>
+    <string name="share_duration_15_min">15 دقيقة</string>
+    <string name="share_duration_1_hour">ساعة واحدة</string>
+    <string name="share_duration_4_hours">4 ساعات</string>
+    <string name="share_duration_24_hours">24 ساعة</string>
+    <string name="share_duration_no_limit">بلا حد زمني</string>
+    <string name="share_admission_title">الموافقة على الأجهزة</string>
+    <string name="share_admission_approval_title">الموافقة على كل جهاز</string>
+    <string name="share_admission_approval_body">يبقى الضيوف الجدد قيد الانتظار إلى أن تسمح لهم.</string>
+    <string name="share_admission_open_title">بدون موافقة</string>
+    <string name="share_admission_open_body">يمكن لأي شخص يملك رمز الدعوة الاتصال حتى انتهاء صلاحيته.</string>
+    <string name="share_admission_open_needs_limit">يتطلّب حدًا زمنيًا حتى لا يظل رمز الدعوة المسرَّب صالحًا إلى ما لا نهاية.</string>
+    <string name="share_relay_title">خادم الترحيل</string>
+    <string name="share_relay_automatic">تلقائي</string>
+    <string name="share_relay_custom">خادم ترحيل مخصّص</string>
+    <string name="share_relay_automatic_body">أقرب خادم ترحيل DERP عام حسب زمن الاستجابة المَقيس.</string>
+    <string name="share_relay_hostname">اسم مضيف خادم الترحيل</string>
+    <string name="share_relay_derp_port">منفذ DERP</string>
+    <string name="share_relay_stun_port">منفذ STUN</string>
+    <string name="share_relay_custom_body">خادم ترحيل مستضاف ذاتيًا بشهادة TLS صالحة؛ يُضمَّن في رمز الدعوة.</string>
+    <string name="share_setup_disclosure">أبقِ الجهاز قيد الشحن أو الشاشة قيد التشغيل أثناء المشاركة. أوقِف إعداد Android «حظر الاتصالات بدون شبكة VPN» ما دامت المشاركة نشطة.</string>
+    <string name="share_start_sharing">بدء المشاركة</string>
+
+    <string name="share_relay_error_empty">أدخل اسم مضيف خادم الترحيل</string>
+    <string name="share_relay_error_url">استخدم اسم المضيف فقط، وليس عنوان URL أو host:port</string>
+    <string name="share_relay_error_invalid">أدخل اسم مضيف DNS صالحًا</string>
+    <string name="share_relay_error_localhost">لا يمكن استخدام localhost كخادم ترحيل</string>
+    <string name="share_relay_error_forbidden_host">لا يمكن استخدام هذا المضيف كخادم ترحيل</string>
+    <string name="share_relay_error_ip">استخدم اسم DNS، وليس عنوان IP</string>
+    <string name="share_relay_error_embedded_ip">لا يمكن أن يتضمّن اسم مضيف خادم الترحيل عنوان IP</string>
+    <string name="share_relay_error_derp_port">يجب أن يكون منفذ DERP بين 1 و65535</string>
+    <string name="share_relay_error_stun_port">يجب أن يكون منفذ STUN بين 1 و65535</string>
+    <string name="share_config_error_relay_derp_port">يجب أن يكون منفذ DERP لخادم الترحيل بين 1 و65535</string>
+    <string name="share_config_error_relay_stun_port">يجب أن يكون منفذ STUN لخادم الترحيل بين 1 و65535</string>
+    <string name="share_config_error_no_limit_needs_approval">تتطلّب المشاركة بلا حد زمني الموافقة على كل جهاز</string>
+    <string name="share_config_error_ttl_range">يجب أن تكون مدة المشاركة بين ثانية واحدة و24 ساعة</string>
+    <string name="share_error_invalid_config">إعدادات المشاركة غير صالحة.</string>
+
+    <string name="share_starting">جارٍ بدء عقدة الخروج والاتصال بخادم الترحيل…</string>
+    <string name="share_code_copied">تم نسخ رمز الدعوة إلى الحافظة</string>
+    <string name="share_pending_title">بانتظار الموافقة</string>
+    <string name="share_pending_suspicious">يطلب أكثر من جهاز واحد الوصول. ربما تمت مشاركة رمز الدعوة، لذا لا توافق إلا على الأجهزة التي تعرفها.</string>
+    <string name="share_approved_title">الأجهزة الموافَق عليها</string>
+    <string name="share_no_devices_connected">لا توجد أجهزة متصلة بعد.</string>
+    <string name="share_no_approved_devices">لا توجد أجهزة موافَق عليها بعد. يظهر الضيوف الجدد في الأعلى للموافقة عليهم.</string>
+    <string name="share_stop_sharing">إيقاف المشاركة</string>
+    <string name="share_stop_note">يؤدي الإيقاف إلى حذف مفاتيح الجلسة فورًا؛ ولا يمكن إعادة استخدام رمز الدعوة هذا.</string>
+    <string name="share_running">عقدة الخروج قيد التشغيل</string>
+    <string name="share_qr_too_large">رمز الدعوة كبير جدًا بالنسبة إلى صورة QR. استخدم «نسخ رمز الدعوة».</string>
+    <string name="share_copy_code">نسخ رمز الدعوة</string>
+    <string name="share_open_access_warning">وصول مفتوح: يمكن لأي شخص يملك رمز الدعوة هذا استخدام اتصالك حتى انتهاء صلاحيته.</string>
+    <string name="share_approval_note">تلزم الموافقة · لقطات الشاشة محظورة أثناء ظهور رمز الدعوة هذا.</string>
+    <string name="share_stat_approved">موافَق عليها</string>
+    <string name="share_stat_transferred">المنقول</string>
+    <string name="share_stat_open_flows">تدفقات مفتوحة</string>
+    <plurals name="share_blocked_attempts">
+        <item quantity="zero">لم تُحظر أي محاولة للوصول إلى هذا الهاتف أو شبكته المحلية.</item>
+        <item quantity="one">حُظرت محاولة واحدة للوصول إلى هذا الهاتف أو شبكته المحلية.</item>
+        <item quantity="two">حُظرت محاولتان للوصول إلى هذا الهاتف أو شبكته المحلية.</item>
+        <item quantity="few">حُظرت %1$d محاولات للوصول إلى هذا الهاتف أو شبكته المحلية.</item>
+        <item quantity="many">حُظرت %1$d محاولة للوصول إلى هذا الهاتف أو شبكته المحلية.</item>
+        <item quantity="other">حُظرت %1$d محاولة للوصول إلى هذا الهاتف أو شبكته المحلية.</item>
+    </plurals>
+    <string name="share_requesting_connection">يطلب الاتصال</string>
+    <string name="share_deny">رفض</string>
+    <string name="share_approve">موافقة</string>
+    <string name="share_guest_no_flows">تمت الموافقة، لا توجد تدفقات نشطة</string>
+    <plurals name="share_guest_open_flows">
+        <item quantity="zero">لا تدفقات مفتوحة</item>
+        <item quantity="one">تدفق واحد مفتوح</item>
+        <item quantity="two">تدفقان مفتوحان</item>
+        <item quantity="few">%1$d تدفقات مفتوحة</item>
+        <item quantity="many">%1$d تدفقًا مفتوحًا</item>
+        <item quantity="other">%1$d تدفق مفتوح</item>
+    </plurals>
+    <string name="share_guest_idle">خامل</string>
+    <string name="share_remove">إزالة</string>
+    <string name="share_code_no_longer_valid">رمز الدعوة هذا لم يعد صالحًا.</string>
+    <string name="share_clip_label">رمز دعوة OpenTailcat</string>
+
+    <string name="share_error_stop_sharing_first">أوقِف المشاركة قبل الاتصال. لا يمكن تشغيل المشاركة وشبكة VPN في الوقت نفسه.</string>
+    <string name="share_error_still_stopping">لا تزال المشاركة قيد الإيقاف. انتظر لحظة قبل الاتصال.</string>
+    <string name="share_error_already_active">المشاركة نشطة بالفعل.</string>
+    <string name="share_error_disconnect_vpn_first">اقطع الاتصال بشبكة VPN أولاً. لا يمكن تشغيل المشاركة وشبكة VPN في الوقت نفسه.</string>
+    <string name="share_error_start_failed">تعذّر بدء المشاركة.</string>
+    <string name="share_error_cancelled">تم إلغاء المشاركة.</string>
+    <string name="share_error_not_active">المشاركة غير نشطة.</string>
+    <string name="share_ended_lost_contact">انقطع الاتصال بمحرك المشاركة. توقفت المشاركة.</string>
+    <string name="share_ended_vpn_connected">تم الاتصال بشبكة VPN، لذا أُوقفت المشاركة.</string>
+    <string name="share_ended_expired">انتهت فترة المشاركة. لم يعد رمز الدعوة صالحًا.</string>
+    <string name="share_ended_stopped">توقفت المشاركة.</string>
+
+    <string name="share_engine_ready">محرك المشاركة جاهز</string>
+    <string name="share_engine_not_installed">المحرك الأصلي غير مثبّت في هذه النسخة</string>
+    <string name="share_engine_not_included">المشاركة غير مضمّنة في المحرك الأصلي لهذه النسخة</string>
+    <string name="share_engine_not_included_sentence">المشاركة غير مضمّنة في المحرك الأصلي لهذه النسخة.</string>
+    <string name="share_error_no_code">لم يُرجع محرك المشاركة أي رمز دعوة</string>
+    <string name="share_error_no_status">لم يُرجع محرك المشاركة أي حالة</string>
+    <string name="share_error_native_missing">الدالة %1$s مفقودة في المحرك الأصلي</string>
+    <string name="share_error_engine_failed">فشل محرك المشاركة</string>
+
+    <string name="share_notif_title">جارٍ مشاركة هذا الهاتف</string>
+    <string name="share_notif_starting">جارٍ البدء…</string>
+    <string name="share_notif_pending_title">طلب اتصال من جهاز</string>
+    <string name="share_notif_pending_text">افتح OpenTailcat لمراجعة الطلب.</string>
+    <string name="share_notif_summary">%1$s · %2$s · %3$s</string>
+    <plurals name="share_notif_waiting">
+        <item quantity="zero">لا أجهزة بانتظار الموافقة</item>
+        <item quantity="one">جهاز واحد بانتظار الموافقة</item>
+        <item quantity="two">جهازان بانتظار الموافقة</item>
+        <item quantity="few">%1$d أجهزة بانتظار الموافقة</item>
+        <item quantity="many">%1$d جهازًا بانتظار الموافقة</item>
+        <item quantity="other">%1$d جهاز بانتظار الموافقة</item>
+    </plurals>
+    <string name="share_notif_no_devices">لا أجهزة</string>
+    <string name="share_notif_no_time_limit">بلا حد زمني</string>
+    <string name="share_left_hours_minutes">%1$d س %2$d د</string>
+    <string name="share_left_minutes">%1$d د</string>
+    <string name="share_left_seconds">%1$d ث</string>
+    <string name="share_notif_ended_expired_title">انتهت المشاركة</string>
+    <string name="share_notif_ended_stopped_title">توقفت المشاركة</string>
+    <string name="share_notif_ended_failed_title">تعذّر استمرار المشاركة</string>
+    <string name="share_notif_ended_expired_text">انتهت فترة المشاركة. لم يعد رمز الدعوة صالحًا.</string>
+    <string name="share_notif_ended_stopped_text">توقفت المشاركة. لم يعد رمز الدعوة صالحًا.</string>
+    <string name="share_notif_failed_vpn">اقطع الاتصال بشبكة VPN قبل المشاركة.</string>
+    <string name="share_notif_failed_lost_contact">انقطع الاتصال بمحرك المشاركة. افتح OpenTailcat لمعرفة التفاصيل.</string>
+    <string name="share_notif_failed_relay">تعذّر الوصول إلى خادم ترحيل. افتح OpenTailcat لمعرفة التفاصيل.</string>
+    <string name="share_notif_failed_other">توقفت المشاركة بسبب خطأ. افتح OpenTailcat لمعرفة التفاصيل.</string>
+</resources>

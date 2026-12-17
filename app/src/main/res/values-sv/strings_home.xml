@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="home_tab_connect">Anslut</string>
+    <string name="home_tab_share">Dela</string>
+    <string name="home_tab_settings">Inställningar</string>
+
+    <string name="home_network_benchmark">Nätverkstest</string>
+    <string name="home_alert_offline">Ingen internetanslutning. Anslut till wifi eller mobildata.</string>
+    <string name="home_alert_sharing">Exitnoden delar den här telefonens anslutning.</string>
+    <string name="home_alert_sharing_manage">Hantera</string>
+
+    <string name="home_vpn_permission_denied">VPN-behörighet beviljades inte. Ingen anslutning startades.</string>
+    <string name="home_vpn_permission_request_failed">Android kunde inte begära VPN-behörighet.</string>
+    <string name="home_refresh_ip_offline">Det går inte att uppdatera IP-adressen medan enheten är offline.</string>
+    <string name="home_profile_select_failed">Det gick inte att spara gatewayvalet. Den tidigare gatewayen är fortfarande vald.</string>
+    <string name="home_gateway_changed">Gatewayen har ändrats. Anslut för att starta den nya tunneln.</string>
+    <string name="home_gateway_updated">Gatewayen har uppdaterats. Koppla från och anslut igen för att använda den nya token.</string>
+    <string name="home_profile_deleted">Gatewayprofilen har raderats.</string>
+
+    <string name="home_add_gateway">Lägg till gateway</string>
+    <string name="home_profile_selector_desc">Profil, %1$s, Välj</string>
+    <string name="home_profile_selector_desc_empty">Profil, Ingen gateway parkopplad, Välj</string>
+    <string name="home_profiles_title">Gatewayprofiler</string>
+    <string name="home_profiles_subtitle">Välj en sparad gateway eller parkoppla en ny token.</string>
+    <string name="home_profile_default_relay">Standardrelä</string>
+    <string name="home_profile_subtitle_with_key">%1$s · nyckel %2$s</string>
+    <string name="home_profile_selected">Vald</string>
+    <string name="home_profile_show_qr">Visa QR-kod för %1$s</string>
+    <string name="home_profile_delete">Radera %1$s</string>
+
+    <string name="home_delete_profile_title">Radera %1$s?</string>
+    <string name="home_delete_profile_title_with_key">Radera %1$s (%2$s)?</string>
+    <string name="home_delete_profile_body">Token tas bort från den här enheten och kan inte återställas här. En aktiv anslutning till den här gatewayen kopplas från.</string>
+
+    <string name="home_pair_title">Parkoppla gatewaytoken</string>
+    <string name="home_pair_intro">Klistra in en Tailcat-anslutningstoken (tc...) för att lägga till en gatewayprofil.</string>
+    <string name="home_pair_offline_icon">Offlinemeddelande</string>
+    <string name="home_pair_offline_notice">Enheten är offline. Token sparas lokalt; en internetanslutning krävs för att ansluta.</string>
+    <string name="home_pair_token_label">Anslutningstoken (tc...)</string>
+    <string name="home_pair_show_token">Visa token</string>
+    <string name="home_pair_hide_token">Dölj token</string>
+    <string name="home_pair_token_hint">Skapas av en exitgateway (till exempel tailcat serve exit-node)</string>
+    <string name="home_pair_no_image_picker">Ingen bildväljare är tillgänglig. Klistra in token.</string>
+    <string name="home_pair_reading_qr">Läser QR…</string>
+    <string name="home_pair_import_qr">Importera QR-bild</string>
+    <string name="home_pair_show_qr">Visa QR</string>
+    <string name="home_pair_qr_hint">Välj en QR-bild. Den avkodas på den här enheten; kameraåtkomst krävs inte.</string>
+    <string name="home_pair_qr_import_failed">Det gick inte att importera QR-bilden.</string>
+    <string name="home_pair_qr_unreadable">QR-bilden kunde inte läsas. Använd en annan bild eller klistra in token.</string>
+    <string name="home_pair_name_label">Gatewaynamn (valfritt)</string>
+    <string name="home_pair_dns_label">DNS-resolverns IP</string>
+    <string name="home_pair_dns_forced_hint">Tvingad resolver: alla DNS-frågor i tunneln använder den här adressen</string>
+    <string name="home_pair_dns_profile_hint">Profilresolver: DNS-frågor följer målet i tunneln</string>
+    <string name="home_pair_dns_profile_option">Profilresolver</string>
+    <string name="home_pair_dns_forced_option">Tvingad resolver</string>
+    <string name="home_pair_invalid_profile">Ogiltig profil</string>
+    <string name="home_pair_save">Spara och parkoppla</string>
+
+    <string name="home_token_valid_icon">Giltig</string>
+    <string name="home_token_expired_icon">Har gått ut</string>
+    <string name="home_token_reissue_icon">Måste utfärdas på nytt</string>
+    <string name="home_token_invalid_icon">Ogiltig</string>
+    <string name="home_token_summary">%1$s • Nyckel: %2$s</string>
+    <string name="home_token_summary_with_expiry">%1$s • Nyckel: %2$s • Går ut: %3$s</string>
+    <string name="home_token_expired_on">Den här token gick ut %1$s. Begär en ny token.</string>
+    <string name="home_token_legacy">Den här token använder ett äldre format utan disco-nyckel. Gatewayen måste utfärda en ny token.</string>
+
+    <string name="home_qr_title">Gatewaytoken</string>
+    <string name="home_qr_title_named">Gatewaytoken: %1$s</string>
+    <string name="home_qr_warning">Den som skannar koden får se gatewaytoken. Dela den bara med betrodda mottagare.</string>
+    <string name="home_qr_too_large">Den här token är för stor för att visas som QR-kod.</string>
+
+    <string name="home_power_connect">Anslut VPN</string>
+    <string name="home_power_disconnect">Koppla från VPN</string>
+    <string name="home_state_disconnected">frånkopplad</string>
+    <string name="home_state_connecting">ansluter</string>
+    <string name="home_state_connected">ansluten</string>
+    <string name="home_state_reconnecting">återansluter</string>
+    <string name="home_state_degraded">försämrad</string>
+
+    <string name="home_status_offline">Offline</string>
+    <string name="home_status_engine_unavailable">Motorn är inte tillgänglig</string>
+    <string name="home_status_connected">Ansluten</string>
+    <string name="home_status_connecting">Ansluter…</string>
+    <string name="home_status_reconnecting">Återansluter…</string>
+    <string name="home_status_degraded">Försämrad</string>
+    <string name="home_status_not_connected">Inte ansluten</string>
+    <string name="home_subtitle_no_internet">Ingen internetanslutning</string>
+    <string name="home_subtitle_vpn_disabled">VPN inaktiverat</string>
+    <string name="home_subtitle_tunnel_active">WireGuard-tunnel aktiv</string>
+    <string name="home_subtitle_establishing">Upprättar tunnel</string>
+    <string name="home_subtitle_restoring">Återställer gatewaysession</string>
+    <string name="home_gateway_not_responding">Gatewayen svarar inte</string>
+    <string name="home_subtitle_ready">Redo att ansluta</string>
+    <string name="home_subtitle_tap_to_pair">Tryck för att parkoppla en gateway</string>
+
+    <string name="home_transport_disconnected">Frånkopplad</string>
+    <string name="home_transport_direct_p2p">Direkt P2P</string>
+    <string name="home_transport_derp_relay">DERP-relä</string>
+    <string name="home_region_id">Region %1$s</string>
+    <string name="home_rtt_no_reply">inget svar</string>
+    <string name="home_rtt_no_reply_for">inget svar %1$s s</string>
+    <string name="home_rtt_silent_for">tyst %1$s s</string>
+
+    <string name="home_route_this_device">Den här enheten</string>
+    <string name="home_refresh_ip">Uppdatera IP</string>
+    <string name="home_route_no_gateway">Ingen gateway</string>
+    <string name="home_route_pair_token">Parkoppla en tc…-token</string>
+    <string name="home_route_default_region">Standard</string>
+    <string name="home_route_handshaking">Handskakning…</string>
+    <string name="home_route_starting_tun">Startar TUN</string>
+    <string name="home_exit_ip">Exit-IP</string>
+    <string name="home_device_ip">Enhetens IP</string>
+    <string name="home_checking">Kontrollerar…</string>
+    <string name="home_audit_failed">Kontrollen misslyckades</string>
+    <string name="home_pending">Väntar</string>
+    <string name="home_egress_unavailable_cause">inte tillgänglig (%1$s)</string>
+    <string name="home_ip_not_checked">Inte kontrollerad</string>
+    <string name="home_ip_unavailable">Inte tillgänglig</string>
+
+    <string name="home_details">Detaljer</string>
+    <string name="home_show_details">Visa anslutningsdetaljer</string>
+    <string name="home_policy_dns">DNS %1$s · %2$s</string>
+    <string name="home_policy_dns_forced">Tvingad</string>
+    <string name="home_policy_dns_profile">Profil</string>
+    <plurals name="home_policy_apps_bypass">
+        <item quantity="one">%d app går förbi VPN</item>
+        <item quantity="other">%d appar går förbi VPN</item>
+    </plurals>
+    <plurals name="home_policy_countries_blocked">
+        <item quantity="one">%d land blockerat</item>
+        <item quantity="other">%d länder blockerade</item>
+    </plurals>
+    <string name="home_policy_tcp_only">Endast TCP</string>
+    <string name="home_policy_ipv4_only">Endast IPv4</string>
+    <string name="home_policy_always_on">Alltid på</string>
+
+    <string name="home_details_title">Anslutningsdetaljer</string>
+    <string name="home_detail_status">Status</string>
+    <string name="home_detail_transport">Transport</string>
+    <string name="home_detail_latency">Latens (Disco)</string>
+    <string name="home_detail_downloaded">Nedladdat</string>
+    <string name="home_detail_uploaded">Uppladdat</string>
+    <plurals name="home_detail_mtu_bytes">
+        <item quantity="one">%1$s byte</item>
+        <item quantity="other">%1$s byte</item>
+    </plurals>
+    <string name="home_detail_tunnel_ipv4">Tunnel-IPv4</string>
+    <string name="home_detail_tunnel_ipv6">Tunnel-IPv6</string>
+    <string name="home_detail_confirmed_exit_ip">Bekräftad exit-IP</string>
+    <string name="home_detail_dns_queries">Okrypterade DNS-frågor</string>
+    <string name="home_detail_policy_rejections">Avvisningar enligt policy</string>
+</resources>

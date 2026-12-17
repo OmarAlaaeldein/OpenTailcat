@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_service_desc">Σύνδεση VPN του OpenTailcat</string>
+    <string name="vpn_channel_name">Κατάσταση VPN</string>
+    <string name="vpn_channel_desc">Κατάσταση σύνδεσης και στατιστικά κίνησης</string>
+    <string name="share_channel_name">Κοινή χρήση σύνδεσης</string>
+    <string name="share_channel_desc">Εμφανίζεται όσο αυτό το τηλέφωνο μοιράζεται τη σύνδεσή του</string>
+    <string name="share_alert_channel_name">Αιτήματα κοινής χρήσης</string>
+    <string name="share_alert_channel_desc">Ειδοποιήσεις όταν μια συσκευή ζητά σύνδεση</string>
+
+    <string name="common_cancel">Ακύρωση</string>
+    <string name="common_close">Κλείσιμο</string>
+    <string name="common_delete">Διαγραφή</string>
+    <string name="common_retry">Επανάληψη</string>
+    <string name="common_back">Πίσω</string>
+    <string name="common_off">Ανενεργό</string>
+    <string name="common_unknown">Άγνωστο</string>
+    <string name="common_request_failed">Το αίτημα απέτυχε.</string>
+
+    <plurals name="common_devices">
+        <item quantity="one">%d συσκευή</item>
+        <item quantity="other">%d συσκευές</item>
+    </plurals>
+</resources>

@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_section_network">الشبكة</string>
+    <string name="settings_section_diagnostics_app">التشخيص والتطبيق</string>
+    <string name="settings_footer_copyright">OpenTailcat %1$s · حقوق النشر © 2026 Omar Alaaeldein</string>
+    <string name="settings_footer_license">Apache License 2.0 · رموز اتصال البوابات مشفّرة على هذا الجهاز.</string>
+
+    <string name="settings_split_tunnel_title">تطبيقات النفق المنقسم</string>
+    <string name="settings_split_tunnel_subtitle">تتجاوز التطبيقات المحدّدة شبكة VPN مباشرةً</string>
+    <plurals name="settings_split_tunnel_count">
+        <item quantity="zero">لا تطبيقات</item>
+        <item quantity="one">تطبيق واحد</item>
+        <item quantity="two">تطبيقان</item>
+        <item quantity="few">%d تطبيقات</item>
+        <item quantity="many">%d تطبيقًا</item>
+        <item quantity="other">%d تطبيق</item>
+    </plurals>
+    <string name="settings_apps_search">البحث في التطبيقات</string>
+    <string name="settings_apps_intro">تتجاوز التطبيقات المحدّدة شبكة VPN وتستخدم شبكة الجهاز مباشرةً. تُطبَّق التغييرات في المرة التالية التي يبدأ فيها النفق. لا يكون النفق خاليًا من التسرّب ما دام أي تطبيق مستبعدًا.</string>
+    <string name="settings_apps_changed_while_active">تغيّرت قائمة الاستبعاد أثناء نشاط النفق. اقطع الاتصال ثم أعد الاتصال لتطبيقها.</string>
+    <string name="settings_changes_next_connection">تسري التغييرات عند الاتصال التالي.</string>
+    <string name="settings_apps_loading">جارٍ تحميل التطبيقات المثبّتة…</string>
+    <string name="settings_apps_not_installed">%1$s (غير مثبّت)</string>
+    <string name="settings_apps_shared_uid">يشارك هويته الشبكية مع %1$s؛ واستبعاد أحدها يستبعدها جميعًا.</string>
+    <plurals name="settings_apps_shared_uid_more">
+        <item quantity="zero">يشارك هويته الشبكية مع %1$s و%2$d تطبيق آخر؛ واستبعاد أحدها يستبعدها جميعًا.</item>
+        <item quantity="one">يشارك هويته الشبكية مع %1$s وتطبيق آخر؛ واستبعاد أحدها يستبعدها جميعًا.</item>
+        <item quantity="two">يشارك هويته الشبكية مع %1$s وتطبيقين آخرين؛ واستبعاد أحدها يستبعدها جميعًا.</item>
+        <item quantity="few">يشارك هويته الشبكية مع %1$s و%2$d تطبيقات أخرى؛ واستبعاد أحدها يستبعدها جميعًا.</item>
+        <item quantity="many">يشارك هويته الشبكية مع %1$s و%2$d تطبيقًا آخر؛ واستبعاد أحدها يستبعدها جميعًا.</item>
+        <item quantity="other">يشارك هويته الشبكية مع %1$s و%2$d تطبيق آخر؛ واستبعاد أحدها يستبعدها جميعًا.</item>
+    </plurals>
+    <string name="settings_apps_system_uid">مكوّن نظام (uid %1$s).</string>
+
+    <string name="settings_always_on_title">التشغيل الدائم والحظر</string>
+
+    <string name="settings_dns_title">DNS البوابة</string>
+    <string name="settings_dns_policy_forced_short">مفروض</string>
+    <string name="settings_dns_policy_profile_short">ملف التعريف</string>
+    <string name="settings_dns_no_gateway">لم يتم إقران أي بوابة</string>
+    <string name="settings_dns_pair_first">يجب إقران ملف تعريف بوابة في علامة التبويب «اتصال» أولاً.</string>
+    <string name="settings_dns_applies_to">ينطبق على %1$s.</string>
+    <string name="settings_dns_resolver_ip">عنوان IP للمحلّل</string>
+    <string name="settings_dns_policy_profile">محلّل ملف التعريف</string>
+    <string name="settings_dns_policy_forced">محلّل مفروض</string>
+    <string name="settings_dns_save">حفظ DNS لملف التعريف</string>
+    <string name="settings_dns_saved_reconnect">تم حفظ DNS. أعد الاتصال لتطبيق المحلّل الجديد.</string>
+    <string name="settings_dns_saved_for">تم حفظ DNS لـ %1$s.</string>
+    <string name="settings_dns_save_failed">تعذّر حفظ إعدادات DNS</string>
+
+    <string name="settings_defaults_title">الإعدادات الافتراضية لملفات التعريف الجديدة</string>
+    <string name="settings_defaults_subtitle">MTU وDNS للبوابات المقترنة حديثًا</string>
+    <string name="settings_defaults_mtu_value">MTU %1$s</string>
+    <string name="settings_defaults_mtu_hint">يُنصح بالقيمة %1$s لشبكات الجوّال والأنفاق المتداخلة.</string>
+    <string name="settings_defaults_mtu_label">MTU لواجهة TUN (%1$s–%2$s)</string>
+    <string name="settings_defaults_mtu_error">أدخل قيمة من %1$s إلى %2$s</string>
+    <string name="settings_defaults_dns_label">عنوان IP لمحلّل DNS الافتراضي</string>
+    <string name="settings_defaults_dns_hint">يُطبَّق عند إقران بوابة جديدة (مثل %1$s)</string>
+
+    <string name="settings_diagnostics_title">تقارير أعطال مفصّلة</string>
+    <string name="settings_diagnostics_subtitle">تسجيل عناوين IP وخوادم الترحيل محليًا بدءًا من الاتصال التالي</string>
+
+    <string name="settings_engine_title">محرك النفق</string>
+    <string name="settings_engine_unavailable">غير متاح</string>
+    <string name="settings_engine_preview">معاينة</string>
+    <string name="settings_engine_ready">جاهز</string>
+    <string name="settings_engine_test_routing">معاينة تطويرية لتوجيه الاختبار</string>
+    <string name="settings_engine_leak_warning">لا يزال اختبار قبول التسرّب الفعلي قيد الانتظار؛ هذه المعاينة ليست شبكة VPN مُحصّنة للخصوصية.</string>
+    <string name="settings_engine_disabled">تظل الاتصالات معطّلة إلى أن يُبلغ محرك أصلي متوافق عن مستوى بيانات WireGuard وMagicsock نشط.</string>
+
+    <string name="settings_licenses_title">تراخيص البرامج المفتوحة المصدر</string>
+    <string name="settings_licenses_subtitle">إشعارات الجهات الخارجية لـ Go وAndroid</string>
+    <string name="settings_licenses_loading">جارٍ التحميل…</string>
+    <string name="settings_licenses_load_failed">تعذّر تحميل إشعارات الترخيص.</string>
+
+    <string name="country_filter_title">فلتر الدول</string>
+    <string name="country_filter_subtitle">رفض حركة البيانات إلى نطاقات RIR المخزّنة في التطبيق</string>
+    <plurals name="country_blocked_count">
+        <item quantity="zero">لا دول محظورة</item>
+        <item quantity="one">دولة واحدة محظورة</item>
+        <item quantity="two">دولتان محظورتان</item>
+        <item quantity="few">%d دول محظورة</item>
+        <item quantity="many">%d دولة محظورة</item>
+        <item quantity="other">%d دولة محظورة</item>
+    </plurals>
+    <string name="country_search">البحث عن الدول</string>
+    <string name="country_intro">تُرفض اتصالات التطبيقات بالدول المحظورة وتفشل فورًا. يعمل هذا الفلتر بأفضل جهد ممكن: تُنسب النطاقات إلى الدولة التي خصّصها فيها السجل، لذا لا تُحظر المواقع التي تُقدَّم من شبكات CDN أو من مزوّدي الخدمات السحابية في دول أخرى. لا تتحدّث القائمة إلا مع إصدارات التطبيق. إذا كان محلّل DNS المضبوط في دولة محظورة، فلن يبدأ الاتصال. تُطبَّق التغييرات في المرة التالية التي يبدأ فيها النفق.</string>
+    <string name="country_changed_while_active">تغيّرت قائمة الدول أثناء نشاط النفق. اقطع الاتصال ثم أعد الاتصال لتطبيقها.</string>
+    <string name="country_selection_unreadable">تتعذّر قراءة اختيار الدول المحفوظ. لن تبدأ الاتصالات، ولن يمكن تغيير الاختيار، إلى أن تصبح قراءته ممكنة مجددًا.</string>
+    <string name="country_data_unreadable_reinstall">تعذّرت قراءة بيانات الدول. أعد تثبيت التطبيق لاستعادتها.</string>
+    <string name="country_data_unreadable_preserved">تعذّرت قراءة بيانات الدول. تم الاحتفاظ بالاختيار، لكن لن تبدأ الاتصالات إلى أن تتم استعادة البيانات أو مسح الاختيار.</string>
+    <string name="country_loading">جارٍ تحميل الدول…</string>
+    <string name="country_blocking">الدول المحظورة: %1$s</string>
+    <string name="country_clear">مسح</string>
+    <plurals name="country_range_count">
+        <item quantity="zero">%1$s نطاق</item>
+        <item quantity="one">نطاق واحد</item>
+        <item quantity="two">نطاقان</item>
+        <item quantity="few">%1$s نطاقات</item>
+        <item quantity="many">%1$s نطاقًا</item>
+        <item quantity="other">%1$s نطاق</item>
+    </plurals>
+
+    <string name="country_install_no_ranges">لا توجد نطاقات IP مضمّنة للدولة المحظورة %1$s، لذا لم يبدأ النفق. امسح قائمة الدول في «الإعدادات» ثم اخترها مجددًا.</string>
+    <string name="country_install_data_failed">تعذّر تحميل بيانات الدول المحظورة (%1$s)، لذا لم يبدأ النفق. امسح قائمة الدول في «الإعدادات» أو أعد تثبيت التطبيق.</string>
+    <string name="country_install_rejected">تم رفض قائمة الدول المحظورة</string>
+
+    <string name="update_title">تحديثات التطبيق</string>
+    <string name="update_row_subtitle">GitHub Releases · v%1$s</string>
+    <string name="update_row_check">التحقق</string>
+    <string name="update_row_checking">جارٍ التحقق…</string>
+    <string name="update_row_up_to_date">محدَّث</string>
+    <string name="update_percent">%1$d%%</string>
+    <string name="update_install">تثبيت</string>
+    <string name="update_installed_version">الإصدار المثبّت v%1$s · GitHub Releases</string>
+    <string name="update_check_for_update">البحث عن تحديث</string>
+    <string name="update_releases">الإصدارات</string>
+    <string name="update_checking_github">جارٍ التحقق من إصدارات GitHub…</string>
+    <string name="update_up_to_date_version">التطبيق محدَّث (v%1$s).</string>
+    <string name="update_check_again">التحقق مرة أخرى</string>
+    <string name="update_available">يتوفر تحديث: %1$s (الإصدار المثبّت v%2$s)</string>
+    <string name="update_download">تنزيل</string>
+    <string name="update_dismiss">تجاهل</string>
+    <string name="update_downloading">جارٍ تنزيل %1$s… %2$d%%</string>
+    <string name="update_ready">تم تنزيل التحديث. هل تريد تثبيت %1$s؟</string>
+    <string name="update_install_permission_hint">سيطلب Android إذن التثبيت من هذا المصدر عند الحاجة.</string>
+    <string name="update_release_notes">ملاحظات الإصدار</string>
+    <string name="update_no_description">لا يتضمّن هذا الإصدار وصفًا.</string>
+    <string name="update_downloaded">تم تنزيل التحديث.</string>
+    <string name="update_allow_install_source">اسمح بالتثبيت من هذا المصدر، ثم اختر «تثبيت» مرة أخرى.</string>
+
+    <string name="update_error_check_failed">تعذّر التحقق من وجود تحديث.</string>
+    <string name="update_error_no_package_for_abi">لا تتوفر حزمة تحديث لبنية هذا الجهاز (%1$s).</string>
+    <string name="update_error_download_failed">تعذّر التنزيل.</string>
+    <string name="update_error_file_missing">الملف الذي تم تنزيله مفقود.</string>
+    <string name="update_error_installer_failed">تعذّر بدء أداة التثبيت.</string>
+    <string name="update_error_github_rate_limit">تم بلوغ حد معدّل الطلبات في GitHub أو تم الحظر (HTTP %1$s)</string>
+    <string name="update_error_no_release">لم يتم العثور على إصدار منشور</string>
+    <string name="update_error_github_http">أعاد GitHub الحالة HTTP %1$s</string>
+    <string name="update_error_metadata_too_large">استجابة البيانات الوصفية للإصدار كبيرة جدًا</string>
+    <string name="update_error_download_too_large">حجم التنزيل أكبر من ملف الإصدار</string>
+    <string name="update_error_download_ended_early">انتهى التنزيل قبل اكتماله</string>
+    <string name="update_error_sha256_mismatch">عدم تطابق SHA-256 لملف APK. تم رفض التثبيت.</string>
+    <string name="update_error_redirected_off_github">تمت إعادة توجيه التنزيل إلى خارج GitHub</string>
+    <string name="update_error_redirect_no_location">إعادة توجيه التنزيل بدون موقع</string>
+    <string name="update_error_download_http">تعذّر التنزيل: HTTP %1$s</string>
+    <string name="update_error_too_many_redirects">عدد كبير جدًا من عمليات إعادة توجيه التنزيل</string>
+    <string name="update_error_asset_name">ملف الإصدار يحمل اسمًا غير متوقع.</string>
+    <string name="update_error_asset_size">ملف الإصدار له حجم غير متوقع.</string>
+    <string name="update_error_asset_no_digest">لا يتضمّن الإصدار ملخص SHA-256. تم رفض التنزيل.</string>
+    <string name="update_error_asset_host">ملف الإصدار غير مستضاف على GitHub.</string>
+    <string name="update_error_not_apk">الملف الذي تم تنزيله ليس ملف APK صالحًا</string>
+    <string name="update_error_different_app">ملف APK الذي تم تنزيله يخص تطبيقًا مختلفًا</string>
+    <string name="update_error_not_newer">ملف APK الذي تم تنزيله ليس إصدارًا أحدث</string>
+    <string name="update_error_version_mismatch">إصدار ملف APK الذي تم تنزيله (%1$s) لا يطابق الإصدار المنشور (%2$s)</string>
+    <string name="update_error_signature_unverifiable">تعذّر التحقق من توقيع ملف APK (%1$s)</string>
+    <string name="update_error_no_archive_signature">لا يحتوي ملف APK الذي تم تنزيله على توقيع قابل للقراءة.</string>
+    <string name="update_error_no_installed_signature">تعذّرت قراءة شهادة توقيع هذا التطبيق.</string>
+    <string name="update_error_untrusted_key">ملف APK غير موقَّع بمفتاح إصدار موثوق من OpenTailcat.</string>
+    <string name="update_error_key_mismatch">ملف APK غير موقَّع بمفتاح هذا التطبيق؛ وسيفشل التثبيت.</string>
+</resources>

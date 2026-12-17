@@ -1,5 +1,7 @@
 package com.tailcat.vpn.core.dns
 
+import com.tailcat.vpn.R
+import com.tailcat.vpn.ui.text.uiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -215,11 +217,43 @@ class DnsValidatorTest {
         val v6 = DnsValidator.validate("2606:4700:4700::1111") as DnsValidationResult.Valid
         val v4 = DnsValidator.validate("1.1.1.1") as DnsValidationResult.Valid
 
-        val reason = DnsValidator.gatewayRejection(v6, ipv6Egress = false)
-        assertTrue(reason != null && reason.contains("2606:4700:4700::1111"))
-        assertEquals(null, DnsValidator.gatewayRejection(v6, ipv6Egress = true))
-        assertEquals(null, DnsValidator.gatewayRejection(v4, ipv6Egress = false))
-        assertEquals(null, DnsValidator.gatewayRejection(v4, ipv6Egress = true))
+        assertEquals(
+            uiText(R.string.dns_gateway_no_ipv6, "2606:4700:4700::1111"),
+            DnsValidator.gatewayRejectionText(v6, ipv6Egress = false)
+        )
+        assertEquals(null, DnsValidator.gatewayRejectionText(v6, ipv6Egress = true))
+        assertEquals(null, DnsValidator.gatewayRejectionText(v4, ipv6Egress = false))
+        assertEquals(null, DnsValidator.gatewayRejectionText(v4, ipv6Egress = true))
+    }
+
+    @Test
+    fun rejectionReasonsComeFromStringResources() {
+        // Technical values (ranges, typed octets) are passed as text so they
+        // keep Latin digits in every language.
+        val cases = listOf(
+            "" to uiText(R.string.dns_err_empty),
+            "1.1.1.1/32" to uiText(R.string.dns_err_plain_ip),
+            "1.1.1.1:53" to uiText(R.string.dns_err_no_port),
+            "dns.google" to uiText(R.string.dns_err_domain),
+            "1234" to uiText(R.string.dns_err_format),
+            "1.1.1" to uiText(R.string.dns_err_ipv4_octet_count),
+            "1.1.1.1234" to uiText(R.string.dns_err_ipv4_octet_invalid, "1234"),
+            "1.1.1.01" to uiText(R.string.dns_err_ipv4_leading_zero),
+            "1.1.1.256" to uiText(R.string.dns_err_ipv4_octet_range, "256"),
+            "127.0.0.1" to uiText(R.string.dns_err_loopback),
+            "10.1.2.3" to uiText(R.string.dns_err_private, "10.0.0.0/8"),
+            "172.16.0.1" to uiText(R.string.dns_err_private, "172.16.0.0/12"),
+            "192.168.1.1" to uiText(R.string.dns_err_private, "192.168.0.0/16"),
+            "zz::1" to uiText(R.string.dns_err_ipv6_format),
+            "::1" to uiText(R.string.dns_err_ipv6_loopback),
+            "2001:db8::53" to uiText(R.string.dns_err_documentation_ipv6, "2001:db8::/32"),
+            "3fff::1" to uiText(R.string.dns_err_documentation_ipv6, "3fff::/20"),
+            // Well-known NAT64 reuses the IPv4 reason for the embedded address.
+            "64:ff9b::a01:203" to uiText(R.string.dns_err_private, "10.0.0.0/8")
+        )
+        for ((input, expected) in cases) {
+            assertEquals("reason for '$input'", DnsValidationResult.Invalid(expected), DnsValidator.validate(input))
+        }
     }
 
     @Test

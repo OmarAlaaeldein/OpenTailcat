@@ -1,6 +1,11 @@
 package com.tailcat.vpn.data
 
+import com.tailcat.vpn.R
+import com.tailcat.vpn.core.dns.DnsValidationResult
+import com.tailcat.vpn.core.dns.DnsValidator
 import com.tailcat.vpn.core.model.DnsPolicy
+import com.tailcat.vpn.ui.text.UiTextException
+import com.tailcat.vpn.ui.text.uiText
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -112,9 +117,12 @@ class ProfileRepositoryTest {
             assertFalse("Expected DNS '$invalid' to be rejected", result.isSuccess)
             val error = result.exceptionOrNull()
             assertNotNull(error)
-            assertTrue(
-                "Error message should mention invalid DNS: ${error?.message}",
-                error?.message?.contains("DNS") == true
+            // The user sees "Invalid DNS resolver: <the validator's reason>".
+            val reason = (DnsValidator.validate(invalid) as DnsValidationResult.Invalid).reason
+            assertEquals(
+                "Error for '$invalid' should name the invalid DNS resolver",
+                uiText(R.string.profile_invalid_dns, reason),
+                (error as UiTextException).text
             )
         }
     }
@@ -147,6 +155,23 @@ class ProfileRepositoryTest {
             dnsPolicy = DnsPolicy.PROFILE_RESOLVER
         )
         assertFalse(badUpdate.isSuccess)
+        assertEquals(
+            uiText(R.string.profile_invalid_dns, uiText(R.string.dns_err_domain)),
+            (badUpdate.exceptionOrNull() as UiTextException).text
+        )
+
+        val missing = repository.updateProfileDns("no-such-id", "1.1.1.1", DnsPolicy.PROFILE_RESOLVER)
+        assertEquals(uiText(R.string.profile_not_found), (missing.exceptionOrNull() as UiTextException).text)
+    }
+
+    @Test
+    fun rejectedTokensReportTheValidatorsReason() {
+        val empty = repository.addOrUpdateFromToken("Empty", "")
+        assertEquals(uiText(R.string.profile_token_empty), (empty.exceptionOrNull() as UiTextException).text)
+
+        val badPrefix = repository.addOrUpdateFromToken("Bad", "TCabc")
+        assertEquals(uiText(R.string.token_err_prefix), (badPrefix.exceptionOrNull() as UiTextException).text)
+        assertTrue(repository.profiles.value.isEmpty())
     }
 
     @Test
@@ -293,6 +318,7 @@ class ProfileRepositoryTest {
         val result = repo.addOrUpdateFromToken("Unselectable", validOfficialToken)
 
         assertTrue(result.isFailure)
+        assertEquals(uiText(R.string.profile_select_failed), (result.exceptionOrNull() as UiTextException).text)
         assertEquals(null, repo.activeProfile.value)
         assertEquals(1, repo.profiles.value.size)
     }
@@ -332,7 +358,8 @@ class ProfileRepositoryTest {
 
         assertTrue(repo.profiles.value.isEmpty())
         val refused = repo.addOrUpdateFromToken("Replacement", validOfficialToken)
-        assertEquals(ProfileRepository.UNREADABLE_MESSAGE, refused.exceptionOrNull()?.message)
+        assertEquals(ProfileRepository.UNREADABLE_TEXT, (refused.exceptionOrNull() as UiTextException).text)
+        assertEquals(uiText(R.string.profile_unreadable), ProfileRepository.UNREADABLE_TEXT)
         repo.deleteProfile("anything")
         assertEquals(0, writes)
         assertEquals(stored, backing.savedProfilesJson)
@@ -362,6 +389,7 @@ class ProfileRepositoryTest {
         val repo = ProfileRepository(failingStorage)
         val result = repo.addOrUpdateFromToken("Failing Store", validOfficialToken)
         assertTrue(result.isFailure)
+        assertEquals(uiText(R.string.profile_save_failed), (result.exceptionOrNull() as UiTextException).text)
         assertTrue(repo.profiles.value.isEmpty())
     }
 }

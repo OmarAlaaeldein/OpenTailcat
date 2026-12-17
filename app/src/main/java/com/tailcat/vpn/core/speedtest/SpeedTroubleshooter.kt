@@ -1,14 +1,18 @@
 package com.tailcat.vpn.core.speedtest
 
+import com.tailcat.vpn.R
 import com.tailcat.vpn.core.model.NetworkMetrics
 import com.tailcat.vpn.core.model.TunnelState
 import com.tailcat.vpn.core.model.TransportType
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.uiText
 
 enum class FindingSeverity { INFO, WARNING, ERROR }
 
+/** [message] is resolved in the UI, and in English for the diagnostic report. */
 data class TroubleshootFinding(
     val severity: FindingSeverity,
-    val message: String
+    val message: UiText
 )
 
 /**
@@ -88,6 +92,27 @@ object SpeedTroubleshooter {
         return token
     }
 
+    /**
+     * [sanitizeMessage] applied to the free text inside [text]: a raw message,
+     * and the text arguments of a resource (where engine and system messages
+     * end up). Resource strings themselves hold no addresses or tokens.
+     */
+    fun sanitizeText(text: UiText): UiText = when (text) {
+        is UiText.Raw -> UiText.Raw(sanitizeMessage(text.value))
+        is UiText.Res -> text.copy(args = text.args.map(::sanitizeArg))
+        is UiText.Plural -> text.copy(args = text.args.map(::sanitizeArg))
+    }
+
+    private fun sanitizeArg(arg: Any): Any = when (arg) {
+        is String -> sanitizeMessage(arg)
+        is UiText -> sanitizeText(arg)
+        else -> arg
+    }
+
+    /** Sanitized [text], or null when it is missing or a blank raw message. */
+    private fun sanitizedOrNull(text: UiText?): UiText? =
+        text?.let(::sanitizeText)?.takeUnless { it is UiText.Raw && it.value.isBlank() }
+
     private fun keepPrivate(ipv4: String): String =
         if (PRIVATE_HINT.matches(ipv4)) ipv4 else REDACTED
 
@@ -129,22 +154,21 @@ object SpeedTroubleshooter {
         tunnelState: TunnelState,
         metrics: NetworkMetrics?,
         stage: SpeedTestStage,
-        errorMessage: String?,
+        errorMessage: UiText?,
         viaGateway: Boolean,
         nowUnixSec: Long,
-        stageDetail: String? = null
+        stageDetail: UiText? = null
     ): List<TroubleshootFinding> {
         val findings = mutableListOf<TroubleshootFinding>()
-        val msg = sanitizeMessage(errorMessage)
-        val detail = sanitizeMessage(stageDetail)
+        val msg = sanitizedOrNull(errorMessage)
+        val detail = sanitizedOrNull(stageDetail)
 
         if (stage == SpeedTestStage.FAILED) {
-            if (msg.isNotBlank()) {
-                findings += TroubleshootFinding(FindingSeverity.ERROR, msg)
-            } else {
-                findings += TroubleshootFinding(FindingSeverity.ERROR, "The benchmark could not complete")
-            }
-            if (detail.isNotBlank()) {
+            findings += TroubleshootFinding(
+                FindingSeverity.ERROR,
+                msg ?: uiText(R.string.speed_benchmark_incomplete)
+            )
+            if (detail != null) {
                 findings += TroubleshootFinding(FindingSeverity.INFO, detail)
             }
         }
@@ -153,61 +177,71 @@ object SpeedTroubleshooter {
             when {
                 metrics == null -> findings += TroubleshootFinding(
                     FindingSeverity.WARNING,
-                    "No live tunnel telemetry. A slow or failed gateway benchmark cannot be attributed."
+                    uiText(R.string.speed_finding_no_telemetry)
                 )
+                // The state is a technical engine token, not translated.
                 !metrics.isLiveRunning(nowUnixSec) -> findings += TroubleshootFinding(
                     FindingSeverity.ERROR,
-                    "Tunnel health is not live (state=${metrics.state.ifBlank { "unknown" }}). Gateway speed tests will fail."
+                    uiText(R.string.speed_finding_health_not_live, metrics.state.ifBlank { "unknown" })
                 )
                 else -> {
                     if (metrics.discoStale) {
                         findings += TroubleshootFinding(
                             FindingSeverity.WARNING,
-                            "The gateway did not answer recent discovery pings. The shown RTT and path are not current."
+                            uiText(R.string.speed_finding_disco_stale)
                         )
                     }
                     when (metrics.transportType) {
                         TransportType.DERP_RELAY -> findings += TroubleshootFinding(
                             FindingSeverity.WARNING,
-                            "Relaying through DERP (region ${metrics.derpRegionCode ?: metrics.derpRegionId ?: "?"}). Expect higher latency than a direct path."
+                            uiText(
+                                R.string.speed_finding_derp,
+                                (metrics.derpRegionCode ?: metrics.derpRegionId ?: "?").toString()
+                            )
                         )
                         TransportType.UNKNOWN -> findings += TroubleshootFinding(
                             FindingSeverity.WARNING,
-                            "Transport path is unknown. Direct and relayed paths cannot be distinguished."
+                            uiText(R.string.speed_finding_transport_unknown)
                         )
                         TransportType.DIRECT_P2P -> Unit
                     }
                     if (metrics.tcpOnly) {
                         findings += TroubleshootFinding(
                             FindingSeverity.WARNING,
-                            "The gateway is TCP-only for this session. Non-DNS UDP is dropped; DNS uses TCP."
+                            uiText(R.string.speed_finding_tcp_only)
                         )
                     }
                     if (metrics.rttLatencyMs > 0 && metrics.rttLatencyMs >= 250) {
                         findings += TroubleshootFinding(
                             FindingSeverity.WARNING,
-                            "Tunnel RTT is ${metrics.rttLatencyMs} ms. The path is slow or the relay is distant."
+                            uiText(R.string.speed_finding_high_rtt, metrics.rttLatencyMs.toString())
                         )
                     }
                     val drops = metrics.dropCounters
                     if (drops.total > 0) {
                         findings += TroubleshootFinding(
                             FindingSeverity.WARNING,
-                            "Data-plane drops: malformed=${drops.malformedIp}, mtu=${drops.mtuExceeded}, " +
-                                "queue=${drops.queueExhaustion}, policy=${drops.policyRejections}, " +
-                                "link=${drops.linkQueueDrops}, udpbuf=${drops.udpBufferDrops}"
+                            uiText(
+                                R.string.speed_finding_drops,
+                                drops.malformedIp.toString(),
+                                drops.mtuExceeded.toString(),
+                                drops.queueExhaustion.toString(),
+                                drops.policyRejections.toString(),
+                                drops.linkQueueDrops.toString(),
+                                drops.udpBufferDrops.toString()
+                            )
                         )
                     }
                     if (metrics.egressAuditError != null) {
                         findings += TroubleshootFinding(
                             FindingSeverity.WARNING,
-                            "Exit-audit probe failed: ${sanitizeMessage(metrics.egressAuditError)}"
+                            uiText(R.string.speed_finding_exit_audit_failed, sanitizeMessage(metrics.egressAuditError))
                         )
                     }
                     if (!metrics.ipv6Egress && stage == SpeedTestStage.FAILED) {
                         findings += TroubleshootFinding(
                             FindingSeverity.INFO,
-                            "Gateway IPv6 egress is off. IPv6 destinations fall back to tunneled IPv4."
+                            uiText(R.string.speed_finding_ipv6_off)
                         )
                     }
                 }
@@ -215,14 +249,14 @@ object SpeedTroubleshooter {
         } else if (tunnelState != TunnelState.DISCONNECTED) {
             findings += TroubleshootFinding(
                 FindingSeverity.WARNING,
-                "The tunnel was not connected. This run used device routes, which enter the VPN interface while it is active; it is not a gateway measurement"
+                uiText(R.string.speed_finding_not_connected)
             )
         }
 
         if (stage == SpeedTestStage.FAILED && viaGateway) {
             findings += TroubleshootFinding(
                 FindingSeverity.INFO,
-                "Re-test on the physical path (disconnect first) to compare the gateway and device networks."
+                uiText(R.string.speed_finding_retest)
             )
         }
 

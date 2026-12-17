@@ -1,5 +1,10 @@
 package com.tailcat.vpn.service
 
+import com.tailcat.vpn.R
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.UiTextException
+import com.tailcat.vpn.ui.text.uiText
+
 enum class ExitNodeAdmission {
     /** Unknown devices wait for the host's approval. The safe default. */
     APPROVAL,
@@ -27,10 +32,13 @@ data class ExitNodeRelay(
     val stunPort: Int = DEFAULT_STUN_PORT
 ) {
     init {
-        val problem = validateHostname(hostname)
-        require(problem == null) { problem ?: "" }
-        require(derpPort in 1..65535) { "Relay DERP port must be between 1 and 65535" }
-        require(stunPort in 1..65535) { "Relay STUN port must be between 1 and 65535" }
+        validateHostname(hostname)?.let { throw InvalidExitNodeConfigException(it) }
+        if (derpPort !in 1..65535) {
+            throw InvalidExitNodeConfigException(uiText(R.string.share_config_error_relay_derp_port))
+        }
+        if (stunPort !in 1..65535) {
+            throw InvalidExitNodeConfigException(uiText(R.string.share_config_error_relay_stun_port))
+        }
     }
 
     /** The host name without incidental whitespace from a text field. */
@@ -45,35 +53,35 @@ data class ExitNodeRelay(
          * The native engine is still the authority; this only fails fast in the
          * UI. Kept in step with `exitNodeRelayJSON.region` in the Go bridge.
          */
-        fun validateHostname(hostname: String): String? {
+        fun validateHostname(hostname: String): UiText? {
             val host = hostname.trim()
-            if (host.isEmpty()) return "Enter the relay host name"
+            if (host.isEmpty()) return uiText(R.string.share_relay_error_empty)
             if (host.any { it.isWhitespace() || it.code < 0x20 || it.code == 0x7f || it in "/?#@:\\%" }) {
-                return "Use a host name only, not a URL or host:port"
+                return uiText(R.string.share_relay_error_url)
             }
             val lower = host.lowercase()
             if (lower == "none") {
-                return "Enter a valid DNS host name"
+                return uiText(R.string.share_relay_error_invalid)
             }
             val withoutTrailingDot = host.removeSuffix(".")
             if (withoutTrailingDot.isEmpty() || host.startsWith(".") || withoutTrailingDot.contains("..")) {
-                return "Enter a valid DNS host name"
+                return uiText(R.string.share_relay_error_invalid)
             }
             val normalized = withoutTrailingDot.lowercase()
             if (normalized == "localhost" || normalized.endsWith(".localhost") || normalized == "ip6-localhost") {
-                return "localhost cannot be used as a relay"
+                return uiText(R.string.share_relay_error_localhost)
             }
             if (normalized == "metadata.google.internal" || normalized == "metadata.internal") {
-                return "That host cannot be used as a relay"
+                return uiText(R.string.share_relay_error_forbidden_host)
             }
             val labels = withoutTrailingDot.split('.')
             if (labels.size == 4 && labels.all(::isIpv4Label)) {
-                return "Use a DNS name, not an IP address"
+                return uiText(R.string.share_relay_error_ip)
             }
             if (labels.size >= 4) {
                 for (i in 0..labels.size - 4) {
                     if (labels.subList(i, i + 4).all(::isIpv4Label)) {
-                        return "Relay host name cannot embed an IP address"
+                        return uiText(R.string.share_relay_error_embedded_ip)
                     }
                 }
             }
@@ -88,14 +96,21 @@ data class ExitNodeRelay(
         }
 
         /** Validates the three text fields the share screen edits. */
-        fun problem(hostname: String, derpPort: String, stunPort: String): String? {
+        fun problem(hostname: String, derpPort: String, stunPort: String): UiText? {
             validateHostname(hostname)?.let { return it }
-            if (derpPort.toIntOrNull() !in 1..65535) return "DERP port must be between 1 and 65535"
-            if (stunPort.toIntOrNull() !in 1..65535) return "STUN port must be between 1 and 65535"
+            if (derpPort.toIntOrNull() !in 1..65535) return uiText(R.string.share_relay_error_derp_port)
+            if (stunPort.toIntOrNull() !in 1..65535) return uiText(R.string.share_relay_error_stun_port)
             return null
         }
     }
 }
+
+/**
+ * A relay or session setting that cannot be used. It stays an
+ * [IllegalArgumentException] (as `require` threw before) and carries the
+ * user-facing reason as [text]; its [message] is only a debugging aid.
+ */
+class InvalidExitNodeConfigException(val text: UiText) : IllegalArgumentException(text.toString())
 
 /**
  * One sharing session. [ttlSeconds] null means no time limit: the session
@@ -112,11 +127,11 @@ data class ExitNodeConfig(
 ) {
     init {
         if (ttlSeconds == null) {
-            require(admission == ExitNodeAdmission.APPROVAL) {
-                "Sharing without a time limit needs approval for each device"
+            if (admission != ExitNodeAdmission.APPROVAL) {
+                throw InvalidExitNodeConfigException(uiText(R.string.share_config_error_no_limit_needs_approval))
             }
-        } else {
-            require(ttlSeconds in 1..MAX_TTL_SECONDS) { "Sharing time must be between 1 second and 24 hours" }
+        } else if (ttlSeconds !in 1..MAX_TTL_SECONDS) {
+            throw InvalidExitNodeConfigException(uiText(R.string.share_config_error_ttl_range))
         }
     }
 
@@ -160,10 +175,10 @@ interface NativeExitNode {
 object UnavailableExitNode : NativeExitNode {
     override val availability = EngineAvailability(
         isAvailable = false,
-        message = "Sharing is not included in this build's native engine."
+        message = uiText(R.string.share_engine_not_included_sentence)
     )
 
-    private fun unavailable(): Nothing = throw UnsupportedOperationException(availability.message)
+    private fun unavailable(): Nothing = throw UiTextException(availability.message)
 
     override fun start(config: ExitNodeConfig): String = unavailable()
     override fun statsJson(): String = unavailable()

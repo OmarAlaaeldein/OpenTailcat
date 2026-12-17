@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="share_title">Compartilhar este smartphone</string>
+    <string name="share_no_limit">Sem limite</string>
+    <string name="share_time_left">%1$s restantes</string>
+
+    <string name="share_setup_intro">Os convidados saem pelo endereço IP deste smartphone e usam seu plano de dados e sua bateria.</string>
+    <string name="share_blocked_vpn_connected">Desconecte a VPN primeiro. O compartilhamento e a VPN cliente não podem funcionar ao mesmo tempo.</string>
+    <string name="share_duration_title">Duração</string>
+    <string name="share_duration_hint_timed">Para automaticamente ao expirar</string>
+    <string name="share_duration_hint_no_limit">Parada manual · aprovação obrigatória</string>
+    <string name="share_duration_15_min">15 min</string>
+    <string name="share_duration_1_hour">1 hora</string>
+    <string name="share_duration_4_hours">4 horas</string>
+    <string name="share_duration_24_hours">24 horas</string>
+    <string name="share_duration_no_limit">Sem limite de tempo</string>
+    <string name="share_admission_title">Aprovação de dispositivos</string>
+    <string name="share_admission_approval_title">Aprovar cada dispositivo</string>
+    <string name="share_admission_approval_body">Novos convidados ficam pendentes até você permitir.</string>
+    <string name="share_admission_open_title">Sem aprovação</string>
+    <string name="share_admission_open_body">Qualquer pessoa com o código pode se conectar até ele expirar.</string>
+    <string name="share_admission_open_needs_limit">Exige um limite de tempo para que um código vazado não funcione indefinidamente.</string>
+    <string name="share_relay_title">Relay</string>
+    <string name="share_relay_automatic">Automático</string>
+    <string name="share_relay_custom">Relay personalizado</string>
+    <string name="share_relay_automatic_body">Relay DERP público mais próximo pela latência medida.</string>
+    <string name="share_relay_hostname">Nome do host do relay</string>
+    <string name="share_relay_derp_port">Porta DERP</string>
+    <string name="share_relay_stun_port">Porta STUN</string>
+    <string name="share_relay_custom_body">Relay auto-hospedado com TLS válido; incluído no código de convite.</string>
+    <string name="share_setup_disclosure">Mantenha o dispositivo carregando ou com a tela ligada durante o compartilhamento. Desative a opção “Bloquear conexões sem VPN” do Android enquanto estiver ativo.</string>
+    <string name="share_start_sharing">Começar a compartilhar</string>
+
+    <string name="share_relay_error_empty">Insira o nome do host do relay</string>
+    <string name="share_relay_error_url">Use apenas um nome de host, não um URL nem host:porta</string>
+    <string name="share_relay_error_invalid">Insira um nome de host DNS válido</string>
+    <string name="share_relay_error_localhost">localhost não pode ser usado como relay</string>
+    <string name="share_relay_error_forbidden_host">Esse host não pode ser usado como relay</string>
+    <string name="share_relay_error_ip">Use um nome DNS, não um endereço IP</string>
+    <string name="share_relay_error_embedded_ip">O nome do host do relay não pode conter um endereço IP</string>
+    <string name="share_relay_error_derp_port">A porta DERP precisa estar entre 1 e 65535</string>
+    <string name="share_relay_error_stun_port">A porta STUN precisa estar entre 1 e 65535</string>
+    <string name="share_config_error_relay_derp_port">A porta DERP do relay precisa estar entre 1 e 65535</string>
+    <string name="share_config_error_relay_stun_port">A porta STUN do relay precisa estar entre 1 e 65535</string>
+    <string name="share_config_error_no_limit_needs_approval">Compartilhar sem limite de tempo exige aprovação de cada dispositivo</string>
+    <string name="share_config_error_ttl_range">O tempo de compartilhamento precisa estar entre 1 segundo e 24 horas</string>
+    <string name="share_error_invalid_config">Configuração de compartilhamento inválida.</string>
+
+    <string name="share_starting">Iniciando o nó de saída e conectando ao relay…</string>
+    <string name="share_code_copied">Código de convite copiado para a área de transferência</string>
+    <string name="share_pending_title">Aguardando aprovação</string>
+    <string name="share_pending_suspicious">Mais de um dispositivo está pedindo acesso. O código pode ter sido compartilhado. Aprove apenas dispositivos que você reconhece.</string>
+    <string name="share_approved_title">Dispositivos aprovados</string>
+    <string name="share_no_devices_connected">Nenhum dispositivo conectado ainda.</string>
+    <string name="share_no_approved_devices">Nenhum dispositivo aprovado ainda. Novos convidados aparecem acima para aprovação.</string>
+    <string name="share_stop_sharing">Parar de compartilhar</string>
+    <string name="share_stop_note">Parar descarta as chaves da sessão imediatamente; este código não poderá ser reutilizado.</string>
+    <string name="share_running">Nó de saída em execução</string>
+    <string name="share_qr_too_large">O código é grande demais para uma imagem QR. Use Copiar código de convite.</string>
+    <string name="share_copy_code">Copiar código de convite</string>
+    <string name="share_open_access_warning">Acesso aberto: qualquer pessoa com este código pode usar sua conexão até ele expirar.</string>
+    <string name="share_approval_note">Aprovação obrigatória · Capturas de tela ficam bloqueadas enquanto este código estiver visível.</string>
+    <string name="share_stat_approved">Aprovados</string>
+    <string name="share_stat_transferred">Transferido</string>
+    <string name="share_stat_open_flows">Fluxos abertos</string>
+    <plurals name="share_blocked_attempts">
+        <item quantity="one">%1$d tentativa bloqueada de acessar este smartphone ou a rede local dele.</item>
+        <item quantity="many">%1$d tentativas bloqueadas de acessar este smartphone ou a rede local dele.</item>
+        <item quantity="other">%1$d tentativas bloqueadas de acessar este smartphone ou a rede local dele.</item>
+    </plurals>
+    <string name="share_requesting_connection">Solicitando conexão</string>
+    <string name="share_deny">Negar</string>
+    <string name="share_approve">Aprovar</string>
+    <string name="share_guest_no_flows">Aprovado, sem fluxos ativos</string>
+    <plurals name="share_guest_open_flows">
+        <item quantity="one">%1$d aberto</item>
+        <item quantity="many">%1$d abertos</item>
+        <item quantity="other">%1$d abertos</item>
+    </plurals>
+    <string name="share_guest_idle">Inativo</string>
+    <string name="share_remove">Remover</string>
+    <string name="share_code_no_longer_valid">Este código de convite não é mais válido.</string>
+    <string name="share_clip_label">Código de compartilhamento do OpenTailcat</string>
+
+    <string name="share_error_stop_sharing_first">Pare de compartilhar antes de conectar. O compartilhamento e a VPN não podem funcionar ao mesmo tempo.</string>
+    <string name="share_error_still_stopping">O compartilhamento ainda está sendo encerrado. Aguarde um momento antes de conectar.</string>
+    <string name="share_error_already_active">O compartilhamento já está ativo.</string>
+    <string name="share_error_disconnect_vpn_first">Desconecte a VPN primeiro. O compartilhamento e a VPN não podem funcionar ao mesmo tempo.</string>
+    <string name="share_error_start_failed">Não foi possível iniciar o compartilhamento.</string>
+    <string name="share_error_cancelled">O compartilhamento foi cancelado.</string>
+    <string name="share_error_not_active">O compartilhamento não está ativo.</string>
+    <string name="share_ended_lost_contact">Contato perdido com o mecanismo de compartilhamento. O compartilhamento foi interrompido.</string>
+    <string name="share_ended_vpn_connected">A VPN foi conectada, então o compartilhamento foi interrompido.</string>
+    <string name="share_ended_expired">O período de compartilhamento terminou. O código não é mais válido.</string>
+    <string name="share_ended_stopped">Compartilhamento interrompido.</string>
+
+    <string name="share_engine_ready">Mecanismo de compartilhamento pronto</string>
+    <string name="share_engine_not_installed">O mecanismo nativo não está instalado nesta versão</string>
+    <string name="share_engine_not_included">O compartilhamento não está incluído no mecanismo nativo desta versão</string>
+    <string name="share_engine_not_included_sentence">O compartilhamento não está incluído no mecanismo nativo desta versão.</string>
+    <string name="share_error_no_code">O mecanismo de compartilhamento não retornou nenhum código</string>
+    <string name="share_error_no_status">O mecanismo de compartilhamento não retornou nenhum status</string>
+    <string name="share_error_native_missing">Falta %1$s no mecanismo nativo</string>
+    <string name="share_error_engine_failed">Falha no mecanismo de compartilhamento</string>
+
+    <string name="share_notif_title">Compartilhando este smartphone</string>
+    <string name="share_notif_starting">Iniciando…</string>
+    <string name="share_notif_pending_title">Solicitação de conexão de dispositivo</string>
+    <string name="share_notif_pending_text">Abra o OpenTailcat para analisar a solicitação.</string>
+    <string name="share_notif_summary">%1$s · %2$s · %3$s</string>
+    <plurals name="share_notif_waiting">
+        <item quantity="one">%1$d aguardando aprovação</item>
+        <item quantity="many">%1$d aguardando aprovação</item>
+        <item quantity="other">%1$d aguardando aprovação</item>
+    </plurals>
+    <string name="share_notif_no_devices">nenhum dispositivo</string>
+    <string name="share_notif_no_time_limit">sem limite de tempo</string>
+    <string name="share_left_hours_minutes">%1$d h %2$d min</string>
+    <string name="share_left_minutes">%1$d min</string>
+    <string name="share_left_seconds">%1$d s</string>
+    <string name="share_notif_ended_expired_title">Compartilhamento concluído</string>
+    <string name="share_notif_ended_stopped_title">Compartilhamento interrompido</string>
+    <string name="share_notif_ended_failed_title">Não foi possível continuar o compartilhamento</string>
+    <string name="share_notif_ended_expired_text">O período de compartilhamento terminou. O código não é mais válido.</string>
+    <string name="share_notif_ended_stopped_text">Compartilhamento interrompido. O código não é mais válido.</string>
+    <string name="share_notif_failed_vpn">Desconecte a VPN antes de compartilhar.</string>
+    <string name="share_notif_failed_lost_contact">Contato perdido com o mecanismo de compartilhamento. Abra o OpenTailcat para ver detalhes.</string>
+    <string name="share_notif_failed_relay">Não foi possível alcançar um relay. Abra o OpenTailcat para ver detalhes.</string>
+    <string name="share_notif_failed_other">O compartilhamento foi interrompido por um erro. Abra o OpenTailcat para ver detalhes.</string>
+</resources>

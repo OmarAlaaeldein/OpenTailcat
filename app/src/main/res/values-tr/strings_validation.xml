@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="token_invalid_format">Geçersiz belirteç biçimi</string>
+
+    <string name="token_region_embedded">Gömülü DERP haritası</string>
+    <string name="token_region_default">Varsayılan DERP</string>
+    <string name="token_region_id">DERP bölgesi %1$s</string>
+
+    <string name="token_err_empty">belirteç boş olamaz</string>
+    <string name="token_err_too_long">belirteç azami uzunluğu aşıyor</string>
+    <string name="token_err_edge_whitespace">belirtecin başında veya sonunda boşluk olmamalıdır</string>
+    <string name="token_err_interior_whitespace">belirtecin içinde boşluk olmamalıdır; yapıştırırken eklenen satır sonlarını veya boşlukları kaldırın</string>
+    <string name="token_err_prefix">belirteç tam olarak küçük harfli \"tc\" önekiyle başlamalıdır</string>
+    <string name="token_err_empty_payload">belirteç yükü boş olamaz</string>
+    <string name="token_err_base64_padded">Base64URL dolgusu \'=\' yasaktır; kaynak, dolgusuz base64.RawURLEncoding gerektirir</string>
+    <string name="token_err_base64_char">Base64URL belirteç yükünde geçersiz karakter</string>
+    <string name="token_err_base64_length">geçersiz dolgusuz Base64URL uzunluğu (mod 4 = 1)</string>
+    <string name="token_err_base64_decode">geçersiz Base64URL kodlaması</string>
+    <string name="token_err_cbor_too_large">CBOR yükü azami boyutu aşıyor</string>
+    <string name="token_err_cbor_malformed">CBOR bozuk</string>
+
+    <string name="token_err_unknown_field">bilinmeyen belirteç alanı</string>
+    <plurals name="token_err_node_key_size">
+        <item quantity="one">düğüm ortak anahtarı \'p\' tam olarak %1$d bayt olmalıdır</item>
+        <item quantity="other">düğüm ortak anahtarı \'p\' tam olarak %1$d bayt olmalıdır</item>
+    </plurals>
+    <string name="token_err_node_key_zero">düğüm ortak anahtarı tamamen sıfır baytlardan oluşamaz</string>
+    <plurals name="token_err_disco_key_size">
+        <item quantity="one">disco ortak anahtarı \'k\' tam olarak %1$d bayt olmalıdır</item>
+        <item quantity="other">disco ortak anahtarı \'k\' tam olarak %1$d bayt olmalıdır</item>
+    </plurals>
+    <string name="token_err_disco_key_zero">disco ortak anahtarı tamamen sıfır baytlardan oluşamaz</string>
+    <plurals name="token_err_psk_size">
+        <item quantity="one">önceden paylaşılan anahtar \'q\' tam olarak %1$d bayt olmalıdır</item>
+        <item quantity="other">önceden paylaşılan anahtar \'q\' tam olarak %1$d bayt olmalıdır</item>
+    </plurals>
+    <string name="token_err_psk_zero">önceden paylaşılan anahtar tamamen sıfır baytlardan oluşamaz</string>
+    <string name="token_err_region_id_type">bölge kimliği \'i\' pozitif bir tam sayı olmalıdır</string>
+    <string name="token_err_region_id_range">bölge kimliği \'i\' 1..65535 aralığında olmalıdır</string>
+    <string name="token_err_legacy_region_range">sayısal eski bölge \'r\' aralık dışında</string>
+    <string name="token_err_region_array_empty">gömülü bölge dizisi \'r\' boş olamaz</string>
+    <string name="token_err_structured_region">Geçersiz yapılandırılmış bölge</string>
+    <string name="token_err_region_type">bölge \'r\' bir tam sayı (eski) veya DERP bölgeleri dizisi olmalıdır</string>
+    <string name="token_err_exp_type">son kullanma zaman damgası tam sayı olmalıdır</string>
+    <string name="token_err_exp_range">son kullanma zaman damgası aralık dışında</string>
+    <string name="token_err_iat_type">düzenlenme zaman damgası tam sayı olmalıdır</string>
+    <string name="token_err_iat_range">düzenlenme zaman damgası aralık dışında</string>
+    <string name="token_err_missing_node_key">gerekli düğüm ortak anahtarı \'p\' eksik</string>
+    <string name="token_err_exp_before_iat">son kullanma zaman damgası düzenlenme zaman damgasından önce olamaz</string>
+    <string name="token_err_synthetic_disco">düğüm ortak anahtarına eşit sentetik disco anahtarı yasaktır</string>
+    <string name="token_err_expired">bağlantı belirtecinin süresi doldu</string>
+    <string name="token_err_numeric_r_with_disco">disco anahtarlı resmî belirteçler sayısal \'r\' değil, \'i\' veya yapılandırılmış \'r\' kullanmalıdır</string>
+    <string name="token_err_legacy_reissue">sayısal r içeren eski belirteç şemasında ayrı bir disco anahtarı yok; yeniden oluşturulması gerekir</string>
+    <string name="token_err_missing_disco_key">resmî belirteçte gerekli disco anahtarı \'k\' eksik</string>
+    <string name="token_err_missing_region">bölge belirtimi eksik (ne \'i\' ne de geçerli bir \'r\' var)</string>
+    <string name="token_err_derp_wire_type">gömülü DERP alanının kaynak kodlama türü (wire type) geçersiz</string>
+
+    <string name="token_err_region_entry_not_map">gömülü bölge girdisi bir map olmalıdır</string>
+    <string name="token_err_region_unknown_field">gömülü bölgede bilinmeyen alan var</string>
+    <string name="token_err_region_id_invalid_type">gömülü bölgede geçersiz bölge kimliği</string>
+    <string name="token_err_region_id_invalid">gömülü bölgenin bölge kimliği geçersiz</string>
+    <string name="token_err_region_nodes_empty">gömülü bölgenin düğüm dizisi boş</string>
+    <string name="token_err_node_not_map">gömülü DERP düğümü bir map olmalıdır</string>
+    <string name="token_err_node_insecure">gömülü DERP düğümünde InsecureForTests yasaktır</string>
+    <string name="token_err_node_unknown_field">gömülü DERP düğümünde bilinmeyen alan var</string>
+    <string name="token_err_node_missing_host">gömülü DERP düğümünde gerekli HostName \'h\' eksik</string>
+
+    <string name="token_derp_label_hostname">ana makine adı</string>
+    <string name="token_err_endpoint_non_ascii">gömülü DERP %1$s ASCII olmayan karakterler içeriyor</string>
+    <string name="token_err_endpoint_none">gömülü DERP %1$s \"none\" olamaz</string>
+    <string name="token_err_endpoint_loopback_name">gömülü DERP %1$s bir loopback adı</string>
+    <string name="token_err_endpoint_colon">gömülü DERP %1$s geçerli bir IP olmadığı hâlde \':\' içeriyor</string>
+    <string name="token_err_endpoint_embeds_ip">gömülü DERP %1$s bir IP adresi içeriyor</string>
+    <string name="token_err_endpoint_loopback">gömülü DERP %1$s bir loopback adresi</string>
+    <string name="token_err_endpoint_unspecified">gömülü DERP %1$s belirtilmemiş adres</string>
+    <string name="token_err_endpoint_link_local">gömülü DERP %1$s bir link-local adresi</string>
+    <string name="token_err_endpoint_multicast">gömülü DERP %1$s bir multicast adresi</string>
+    <string name="token_err_endpoint_ipv4_compatible">gömülü DERP %1$s kullanımdan kaldırılmış IPv4 uyumlu IPv6 kullanıyor</string>
+    <string name="token_err_endpoint_local_nat64">gömülü DERP %1$s yerel kullanımlı NAT64 kullanıyor</string>
+
+    <string name="token_cbor_eof">beklenmeyen EOF</string>
+    <string name="token_cbor_length_overflow">uzunluk taşması</string>
+    <string name="token_cbor_indefinite">belirsiz uzunluklu CBOR yasaktır</string>
+    <string name="token_cbor_reserved_info">ayrılmış uzunluk bilgisi: %1$s</string>
+    <string name="token_cbor_not_map">üst düzey CBOR map (major 5) bekleniyordu, %1$s alındı</string>
+    <string name="token_cbor_indefinite_map">belirsiz uzunluklu map yasaktır</string>
+    <string name="token_cbor_too_many_entries">çok fazla map girdisi</string>
+    <string name="token_cbor_key_not_text">map anahtarı text string olmalıdır</string>
+    <string name="token_cbor_key_too_long">map anahtarı uzunluğu sınırı aşıyor</string>
+    <string name="token_cbor_duplicate_key">belirteçte yinelenen map anahtarı</string>
+    <string name="token_cbor_unknown_field">bilinmeyen veya takma ad (alias) belirteç alanı</string>
+    <plurals name="token_cbor_trailing">
+        <item quantity="one">CBOR map\'ten sonra fazladan %1$d bayt</item>
+        <item quantity="other">CBOR map\'ten sonra fazladan %1$d bayt</item>
+    </plurals>
+    <string name="token_cbor_invalid_utf8_text">CBOR text string geçerli UTF-8 değil</string>
+    <string name="token_cbor_invalid_utf8_key">iç içe map anahtarı geçerli UTF-8 değil</string>
+    <string name="token_cbor_depth">özyineleme derinliği aşıldı</string>
+    <string name="token_cbor_indefinite_items">belirsiz uzunluklu öğeler yasaktır</string>
+    <string name="token_cbor_bytes_too_long">byte string çok uzun</string>
+    <string name="token_cbor_text_too_long">text string çok uzun</string>
+    <string name="token_cbor_array_too_large">dizi çok büyük</string>
+    <string name="token_cbor_nested_map_too_large">iç içe map çok büyük</string>
+    <string name="token_cbor_nested_key_not_text">iç içe anahtar text string olmalıdır</string>
+    <string name="token_cbor_nested_key_too_long">iç içe map anahtarı azami uzunluğu aşıyor</string>
+    <string name="token_cbor_nested_key_overrun">iç içe anahtar kalan CBOR baytlarını aşıyor</string>
+    <string name="token_cbor_nested_duplicate">iç içe map\'te yinelenen anahtar</string>
+    <string name="token_cbor_float">kayan noktalı sayılar yasaktır</string>
+    <string name="token_cbor_simple_value">desteklenmeyen simple value: %1$s</string>
+    <string name="token_cbor_major_type">desteklenmeyen major type: %1$s</string>
+
+    <string name="dns_err_empty">DNS sunucusu IP adresi boş olamaz</string>
+    <string name="dns_err_plain_ip">Köşeli parantez, bağlantı noktası, yol, bölge veya CIDR öneki olmadan düz sayısal bir IP girin</string>
+    <string name="dns_err_no_port">Bağlantı noktası, yol, bölge veya CIDR öneki olmadan düz sayısal bir IP girin</string>
+    <string name="dns_err_domain">Alan adları DNS sunucusu IP adresi olarak kullanılamaz</string>
+    <string name="dns_err_format">Geçersiz IP adresi biçimi</string>
+    <string name="dns_err_ipv4_octet_count">IPv4 adresi tam olarak 4 sekizli içermelidir</string>
+    <string name="dns_err_ipv4_octet_invalid">IPv4 adresinde geçersiz sekizli: \'%1$s\'</string>
+    <string name="dns_err_ipv4_octet_non_numeric">Sayısal olmayan sekizli: \'%1$s\'</string>
+    <string name="dns_err_ipv4_leading_zero">IPv4 sekizlilerinde baştaki sıfırlara izin verilmez</string>
+    <string name="dns_err_ipv4_octet_range">Sekizli aralık dışında (0-255): %1$s</string>
+    <string name="dns_err_this_network">0.0.0.0/8 DNS sunucusu olarak kullanılamaz</string>
+    <string name="dns_err_loopback">Loopback adresi tünel DNS sunucusu olarak kullanılamaz</string>
+    <string name="dns_err_multicast">Multicast adresi DNS sunucusu olarak kullanılamaz</string>
+    <string name="dns_err_reserved">Ayrılmış IPv4 adresi DNS sunucusu olarak kullanılamaz</string>
+    <string name="dns_err_private">Özel %1$s adresi tünel DNS sunucusu olarak kullanılamaz (ağ geçidi özel hedefleri reddeder)</string>
+    <string name="dns_err_cgnat">Operatör düzeyinde NAT 100.64.0.0/10 adresi tünel DNS sunucusu olarak kullanılamaz</string>
+    <string name="dns_err_link_local">Link-local 169.254.0.0/16 adresi DNS sunucusu olarak kullanılamaz</string>
+    <string name="dns_err_special_purpose">Özel amaçlı IPv4 adresi DNS sunucusu olarak kullanılamaz</string>
+    <string name="dns_err_documentation_ipv4">Belgeleme amaçlı IPv4 adresi DNS sunucusu olarak kullanılamaz</string>
+    <string name="dns_err_ipv6_format">Geçersiz IPv6 adresi biçimi</string>
+    <string name="dns_err_ipv6_unspecified">:: DNS sunucusu olarak kullanılamaz</string>
+    <string name="dns_err_ipv6_loopback">IPv6 loopback (::1) tünel DNS sunucusu olarak kullanılamaz</string>
+    <string name="dns_err_ipv6_multicast">IPv6 multicast adresi DNS sunucusu olarak kullanılamaz</string>
+    <string name="dns_err_ipv6_link_local">IPv6 link-local adresi DNS sunucusu olarak kullanılamaz</string>
+    <string name="dns_err_ipv6_unique_local">IPv6 unique-local adresi DNS sunucusu olarak kullanılamaz</string>
+    <string name="dns_err_ipv6_site_local">IPv6 site-local adresi DNS sunucusu olarak kullanılamaz</string>
+    <string name="dns_err_ipv4_compatible">IPv4 uyumlu IPv6 adresi DNS sunucusu olarak kullanılamaz</string>
+    <string name="dns_err_discard_only">Yalnızca atma amaçlı 100::/64 adresi DNS sunucusu olarak kullanılamaz</string>
+    <string name="dns_err_documentation_ipv6">Belgeleme amaçlı %1$s adresi DNS sunucusu olarak kullanılamaz</string>
+    <string name="dns_err_6to4">6to4 2002::/16 adresi DNS sunucusu olarak kullanılamaz</string>
+    <string name="dns_err_teredo">Teredo 2001::/32 adresi DNS sunucusu olarak kullanılamaz</string>
+    <string name="dns_err_local_nat64">Yerel kullanımlı NAT64 64:ff9b:1::/48 adresi DNS sunucusu olarak kullanılamaz</string>
+    <string name="dns_gateway_no_ipv6">%1$s DNS sunucusu IPv6, ancak bu ağ geçidinin IPv6 internet erişimi yok. 1.1.1.1 gibi bir IPv4 DNS sunucusu kullanın.</string>
+
+    <string name="qr_invalid_dimensions">Geçersiz QR görüntüsü boyutları</string>
+    <string name="qr_not_found">Görüntüde QR kodu bulunamadı.</string>
+    <string name="qr_exactly_one">Görüntü tam olarak bir QR kodu içermelidir.</string>
+    <string name="qr_not_from_picker">Görüntü, görüntü seçiciden gelmelidir.</string>
+    <string name="qr_cannot_open">QR görüntüsü açılamadı.</string>
+    <string name="qr_unsupported_image">Bu dosya desteklenen bir görüntü değil.</string>
+    <string name="qr_too_many_pixels">Görüntüde çok fazla piksel var. Daha küçük bir görüntü veya QR kodunun ekran görüntüsünü kullanın.</string>
+    <string name="qr_too_large_for_device">Görüntü bu cihazda okunamayacak kadar büyük.</string>
+    <string name="qr_file_too_large">QR görüntüsü çok büyük (en fazla 16 MB).</string>
+    <string name="qr_cannot_decode">QR görüntüsünün kodu çözülemedi.</string>
+    <string name="qr_cannot_resize">QR görüntüsü güvenli şekilde yeniden boyutlandırılamadı.</string>
+
+    <string name="profile_unreadable">Kayıtlı ağ geçitlerinin şifresi şu anda çözülemiyor, bu nedenle değiştirilmeden bırakıldılar. Uygulamayı yeniden başlatın; sorun devam ederse Android ayarlarından uygulamanın depolama alanını temizleyip yeniden eşleyin.</string>
+    <string name="profile_invalid_dns">Geçersiz DNS çözümleyici: %1$s</string>
+    <string name="profile_token_expired_on">Bu ağ geçidi belirtecinin süresi %1$s tarihinde doldu</string>
+    <string name="profile_token_legacy">Eski belirteç şemasında ayrı bir disco anahtarı yok; yeniden oluşturulması gerekir</string>
+    <string name="profile_token_empty">Bağlantı belirteci boş olamaz</string>
+    <string name="profile_save_failed">Ağ geçidi profili güvenli şekilde kaydedilemedi</string>
+    <string name="profile_select_failed">Ağ geçidi kaydedildi ancak seçilemedi</string>
+    <string name="profile_not_found">Profil bulunamadı</string>
+    <string name="profile_dns_save_failed">DNS ayarları güvenli şekilde kaydedilemedi</string>
+</resources>

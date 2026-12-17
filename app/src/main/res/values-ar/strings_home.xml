@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="home_tab_connect">اتصال</string>
+    <string name="home_tab_share">مشاركة</string>
+    <string name="home_tab_settings">الإعدادات</string>
+
+    <string name="home_network_benchmark">قياس أداء الشبكة</string>
+    <string name="home_alert_offline">لا يتوفر اتصال بالإنترنت. اتصل بشبكة Wi-Fi أو ببيانات الجوّال.</string>
+    <string name="home_alert_sharing">عقدة الخروج تشارك اتصال هذا الهاتف.</string>
+    <string name="home_alert_sharing_manage">إدارة</string>
+
+    <string name="home_vpn_permission_denied">لم يُمنح إذن VPN. لم يبدأ أي اتصال.</string>
+    <string name="home_vpn_permission_request_failed">تعذّر على Android طلب إذن VPN.</string>
+    <string name="home_refresh_ip_offline">يتعذّر تحديث عنوان IP أثناء عدم اتصال الجهاز بالإنترنت.</string>
+    <string name="home_profile_select_failed">تعذّر حفظ اختيار البوابة. لا تزال البوابة السابقة هي المحدّدة.</string>
+    <string name="home_gateway_changed">تم تغيير البوابة. اتصل لبدء النفق الجديد.</string>
+    <string name="home_gateway_updated">تم تحديث البوابة. اقطع الاتصال ثم أعد الاتصال لاستخدام رمز الاتصال الجديد.</string>
+    <string name="home_profile_deleted">تم حذف ملف تعريف البوابة.</string>
+
+    <string name="home_add_gateway">إضافة بوابة</string>
+    <string name="home_profile_selector_desc">ملف التعريف، %1$s، اختيار</string>
+    <string name="home_profile_selector_desc_empty">ملف التعريف، لم يتم إقران أي بوابة، اختيار</string>
+    <string name="home_profiles_title">ملفات تعريف البوابات</string>
+    <string name="home_profiles_subtitle">اختر بوابة محفوظة أو أضِف رمز اتصال جديدًا لإقرانه.</string>
+    <string name="home_profile_default_relay">خادم الترحيل الافتراضي</string>
+    <string name="home_profile_subtitle_with_key">%1$s · المفتاح %2$s</string>
+    <string name="home_profile_selected">محدّدة</string>
+    <string name="home_profile_show_qr">عرض رمز QR الخاص بـ %1$s</string>
+    <string name="home_profile_delete">حذف %1$s</string>
+
+    <string name="home_delete_profile_title">هل تريد حذف %1$s؟</string>
+    <string name="home_delete_profile_title_with_key">هل تريد حذف %1$s (%2$s)؟</string>
+    <string name="home_delete_profile_body">ستتم إزالة رمز الاتصال من هذا الجهاز ولن يمكن استرداده هنا. وسيتم قطع أي اتصال نشط بهذه البوابة.</string>
+
+    <string name="home_pair_title">إقران رمز اتصال بوابة</string>
+    <string name="home_pair_intro">الصق رمز اتصال Tailcat (tc...) لإضافة ملف تعريف بوابة.</string>
+    <string name="home_pair_offline_icon">تنبيه عدم الاتصال</string>
+    <string name="home_pair_offline_notice">الجهاز غير متصل بالإنترنت. سيُحفظ رمز الاتصال محليًا، ويلزم اتصال بالإنترنت لبدء الاتصال.</string>
+    <string name="home_pair_token_label">رمز الاتصال (tc...)</string>
+    <string name="home_pair_show_token">إظهار رمز الاتصال</string>
+    <string name="home_pair_hide_token">إخفاء رمز الاتصال</string>
+    <string name="home_pair_token_hint">تُنشئه بوابة خروج (مثلاً tailcat serve exit-node)</string>
+    <string name="home_pair_no_image_picker">لا تتوفر أداة لاختيار الصور. الصق رمز الاتصال.</string>
+    <string name="home_pair_reading_qr">جارٍ قراءة رمز QR…</string>
+    <string name="home_pair_import_qr">استيراد صورة QR</string>
+    <string name="home_pair_show_qr">عرض رمز QR</string>
+    <string name="home_pair_qr_hint">اختر صورة QR. تتم قراءتها على هذا الجهاز ولا يلزم الوصول إلى الكاميرا.</string>
+    <string name="home_pair_qr_import_failed">تعذّر استيراد صورة QR.</string>
+    <string name="home_pair_qr_unreadable">تعذّرت قراءة صورة QR. استخدم صورة أخرى أو الصق رمز الاتصال.</string>
+    <string name="home_pair_name_label">اسم البوابة (اختياري)</string>
+    <string name="home_pair_dns_label">عنوان IP لمحلّل DNS</string>
+    <string name="home_pair_dns_forced_hint">محلّل مفروض: تستخدم كل استعلامات DNS في النفق هذا العنوان</string>
+    <string name="home_pair_dns_profile_hint">محلّل ملف التعريف: تتبع استعلامات DNS وجهة النفق</string>
+    <string name="home_pair_dns_profile_option">محلّل ملف التعريف</string>
+    <string name="home_pair_dns_forced_option">محلّل مفروض</string>
+    <string name="home_pair_invalid_profile">ملف تعريف غير صالح</string>
+    <string name="home_pair_save">حفظ وإقران</string>
+
+    <string name="home_token_valid_icon">صالح</string>
+    <string name="home_token_expired_icon">منتهي الصلاحية</string>
+    <string name="home_token_reissue_icon">تلزم إعادة الإصدار</string>
+    <string name="home_token_invalid_icon">غير صالح</string>
+    <string name="home_token_summary">%1$s • المفتاح: %2$s</string>
+    <string name="home_token_summary_with_expiry">%1$s • المفتاح: %2$s • الانتهاء: %3$s</string>
+    <string name="home_token_expired_on">انتهت صلاحية رمز الاتصال هذا في %1$s. اطلب رمز اتصال جديدًا.</string>
+    <string name="home_token_legacy">يستخدم رمز الاتصال هذا تنسيقًا قديمًا بدون مفتاح disco. يجب أن تُصدر البوابة رمز اتصال جديدًا.</string>
+
+    <string name="home_qr_title">رمز اتصال البوابة</string>
+    <string name="home_qr_title_named">رمز اتصال البوابة: %1$s</string>
+    <string name="home_qr_warning">يكشف مسح هذا الرمز عن رمز اتصال البوابة. لا تشاركه إلا مع جهات موثوقة.</string>
+    <string name="home_qr_too_large">رمز الاتصال هذا كبير جدًا بحيث يتعذّر عرضه كرمز QR.</string>
+
+    <string name="home_power_connect">الاتصال بشبكة VPN</string>
+    <string name="home_power_disconnect">قطع الاتصال بشبكة VPN</string>
+    <string name="home_state_disconnected">غير متصل</string>
+    <string name="home_state_connecting">جارٍ الاتصال</string>
+    <string name="home_state_connected">متصل</string>
+    <string name="home_state_reconnecting">جارٍ إعادة الاتصال</string>
+    <string name="home_state_degraded">متدهور</string>
+
+    <string name="home_status_offline">غير متصل بالإنترنت</string>
+    <string name="home_status_engine_unavailable">المحرك غير متاح</string>
+    <string name="home_status_connected">متصل</string>
+    <string name="home_status_connecting">جارٍ الاتصال…</string>
+    <string name="home_status_reconnecting">جارٍ إعادة الاتصال…</string>
+    <string name="home_status_degraded">متدهور</string>
+    <string name="home_status_not_connected">غير متصل</string>
+    <string name="home_subtitle_no_internet">لا يتوفر اتصال بالإنترنت</string>
+    <string name="home_subtitle_vpn_disabled">شبكة VPN متوقفة</string>
+    <string name="home_subtitle_tunnel_active">نفق WireGuard نشط</string>
+    <string name="home_subtitle_establishing">جارٍ إنشاء النفق</string>
+    <string name="home_subtitle_restoring">جارٍ استعادة جلسة البوابة</string>
+    <string name="home_gateway_not_responding">البوابة لا تستجيب</string>
+    <string name="home_subtitle_ready">جاهز للاتصال</string>
+    <string name="home_subtitle_tap_to_pair">انقر لإقران بوابة</string>
+
+    <string name="home_transport_disconnected">غير متصل</string>
+    <string name="home_transport_direct_p2p">P2P مباشر</string>
+    <string name="home_transport_derp_relay">ترحيل DERP</string>
+    <string name="home_region_id">المنطقة %1$s</string>
+    <string name="home_rtt_no_reply">لا رد</string>
+    <string name="home_rtt_no_reply_for">لا رد منذ %1$s ث</string>
+    <string name="home_rtt_silent_for">صامتة منذ %1$s ث</string>
+
+    <string name="home_route_this_device">هذا الجهاز</string>
+    <string name="home_refresh_ip">تحديث عنوان IP</string>
+    <string name="home_route_no_gateway">لا توجد بوابة</string>
+    <string name="home_route_pair_token">إقران رمز tc…</string>
+    <string name="home_route_default_region">افتراضية</string>
+    <string name="home_route_handshaking">جارٍ إجراء المصافحة…</string>
+    <string name="home_route_starting_tun">جارٍ بدء TUN</string>
+    <string name="home_exit_ip">عنوان IP للخروج</string>
+    <string name="home_device_ip">عنوان IP للجهاز</string>
+    <string name="home_checking">جارٍ التحقق…</string>
+    <string name="home_audit_failed">فشل التدقيق</string>
+    <string name="home_pending">قيد الانتظار</string>
+    <string name="home_egress_unavailable_cause">غير متاح (%1$s)</string>
+    <string name="home_ip_not_checked">لم يتم التحقق</string>
+    <string name="home_ip_unavailable">غير متاح</string>
+
+    <string name="home_details">التفاصيل</string>
+    <string name="home_show_details">عرض تفاصيل الاتصال</string>
+    <string name="home_policy_dns">DNS %1$s · %2$s</string>
+    <string name="home_policy_dns_forced">مفروض</string>
+    <string name="home_policy_dns_profile">ملف التعريف</string>
+    <plurals name="home_policy_apps_bypass">
+        <item quantity="zero">لا تطبيقات تتجاوز شبكة VPN</item>
+        <item quantity="one">تطبيق واحد يتجاوز شبكة VPN</item>
+        <item quantity="two">تطبيقان يتجاوزان شبكة VPN</item>
+        <item quantity="few">%d تطبيقات تتجاوز شبكة VPN</item>
+        <item quantity="many">%d تطبيقًا يتجاوز شبكة VPN</item>
+        <item quantity="other">%d تطبيق يتجاوز شبكة VPN</item>
+    </plurals>
+    <plurals name="home_policy_countries_blocked">
+        <item quantity="zero">لا دول محظورة</item>
+        <item quantity="one">دولة واحدة محظورة</item>
+        <item quantity="two">دولتان محظورتان</item>
+        <item quantity="few">%d دول محظورة</item>
+        <item quantity="many">%d دولة محظورة</item>
+        <item quantity="other">%d دولة محظورة</item>
+    </plurals>
+    <string name="home_policy_tcp_only">TCP فقط</string>
+    <string name="home_policy_ipv4_only">IPv4 فقط</string>
+    <string name="home_policy_always_on">التشغيل الدائم</string>
+
+    <string name="home_details_title">تفاصيل الاتصال</string>
+    <string name="home_detail_status">الحالة</string>
+    <string name="home_detail_transport">مسار النقل</string>
+    <string name="home_detail_latency">زمن الاستجابة (Disco)</string>
+    <string name="home_detail_downloaded">البيانات المستلمة</string>
+    <string name="home_detail_uploaded">البيانات المُرسلة</string>
+    <plurals name="home_detail_mtu_bytes">
+        <item quantity="zero">%1$s بايت</item>
+        <item quantity="one">%1$s بايت</item>
+        <item quantity="two">%1$s بايت</item>
+        <item quantity="few">%1$s بايتات</item>
+        <item quantity="many">%1$s بايتًا</item>
+        <item quantity="other">%1$s بايت</item>
+    </plurals>
+    <string name="home_detail_tunnel_ipv4">عنوان IPv4 للنفق</string>
+    <string name="home_detail_tunnel_ipv6">عنوان IPv6 للنفق</string>
+    <string name="home_detail_confirmed_exit_ip">عنوان IP للخروج المؤكَّد</string>
+    <string name="home_detail_dns_queries">استعلامات DNS غير المشفّرة</string>
+    <string name="home_detail_policy_rejections">حالات الرفض بموجب السياسة</string>
+</resources>

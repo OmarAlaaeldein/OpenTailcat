@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tab_connect">Σύνδεση</string>
+    <string name="home_tab_share">Κοινή χρήση</string>
+    <string name="home_tab_settings">Ρυθμίσεις</string>
+
+    <string name="home_network_benchmark">Δοκιμή απόδοσης δικτύου</string>
+    <string name="home_alert_offline">Δεν υπάρχει σύνδεση στο διαδίκτυο. Συνδεθείτε σε Wi-Fi ή δεδομένα κινητής τηλεφωνίας.</string>
+    <string name="home_alert_sharing">Ο κόμβος εξόδου μοιράζεται τη σύνδεση αυτού του τηλεφώνου.</string>
+    <string name="home_alert_sharing_manage">Διαχείριση</string>
+
+    <string name="home_vpn_permission_denied">Δεν δόθηκε άδεια VPN. Δεν ξεκίνησε σύνδεση.</string>
+    <string name="home_vpn_permission_request_failed">Το Android δεν μπόρεσε να ζητήσει άδεια VPN.</string>
+    <string name="home_refresh_ip_offline">Δεν είναι δυνατή η ανανέωση της διεύθυνσης IP όσο η συσκευή είναι εκτός σύνδεσης.</string>
+    <string name="home_profile_select_failed">Δεν ήταν δυνατή η αποθήκευση της επιλογής πύλης. Η προηγούμενη πύλη παραμένει επιλεγμένη.</string>
+    <string name="home_gateway_changed">Η πύλη άλλαξε. Συνδεθείτε για να ξεκινήσει η νέα σήραγγα.</string>
+    <string name="home_gateway_updated">Η πύλη ενημερώθηκε. Αποσυνδεθείτε και συνδεθείτε ξανά για να χρησιμοποιηθεί το νέο διακριτικό.</string>
+    <string name="home_profile_deleted">Το προφίλ πύλης διαγράφηκε.</string>
+
+    <string name="home_add_gateway">Προσθήκη πύλης</string>
+    <string name="home_profile_selector_desc">Προφίλ, %1$s, Επιλογή</string>
+    <string name="home_profile_selector_desc_empty">Προφίλ, Δεν έχει συζευχθεί πύλη, Επιλογή</string>
+    <string name="home_profiles_title">Προφίλ πυλών</string>
+    <string name="home_profiles_subtitle">Επιλέξτε μια αποθηκευμένη πύλη ή συζεύξτε νέο διακριτικό.</string>
+    <string name="home_profile_default_relay">Προεπιλεγμένος αναμεταδότης</string>
+    <string name="home_profile_subtitle_with_key">%1$s · κλειδί %2$s</string>
+    <string name="home_profile_selected">Επιλεγμένο</string>
+    <string name="home_profile_show_qr">Εμφάνιση κωδικού QR για %1$s</string>
+    <string name="home_profile_delete">Διαγραφή %1$s</string>
+
+    <string name="home_delete_profile_title">Διαγραφή %1$s;</string>
+    <string name="home_delete_profile_title_with_key">Διαγραφή %1$s (%2$s);</string>
+    <string name="home_delete_profile_body">Το διακριτικό θα αφαιρεθεί από αυτή τη συσκευή και δεν θα μπορεί να ανακτηθεί εδώ. Μια ενεργή σύνδεση σε αυτή την πύλη θα αποσυνδεθεί.</string>
+
+    <string name="home_pair_title">Σύζευξη διακριτικού πύλης</string>
+    <string name="home_pair_intro">Επικολλήστε ένα διακριτικό σύνδεσης Tailcat (tc...) για να προσθέσετε προφίλ πύλης.</string>
+    <string name="home_pair_offline_icon">Ειδοποίηση εκτός σύνδεσης</string>
+    <string name="home_pair_offline_notice">Η συσκευή είναι εκτός σύνδεσης. Το διακριτικό θα αποθηκευτεί τοπικά· για σύνδεση απαιτείται σύνδεση στο διαδίκτυο.</string>
+    <string name="home_pair_token_label">Διακριτικό σύνδεσης (tc...)</string>
+    <string name="home_pair_show_token">Εμφάνιση διακριτικού</string>
+    <string name="home_pair_hide_token">Απόκρυψη διακριτικού</string>
+    <string name="home_pair_token_hint">Δημιουργείται από πύλη εξόδου (για παράδειγμα, tailcat serve exit-node)</string>
+    <string name="home_pair_no_image_picker">Δεν υπάρχει διαθέσιμη επιλογή εικόνων. Επικολλήστε το διακριτικό.</string>
+    <string name="home_pair_reading_qr">Ανάγνωση QR…</string>
+    <string name="home_pair_import_qr">Εισαγωγή εικόνας QR</string>
+    <string name="home_pair_show_qr">Εμφάνιση QR</string>
+    <string name="home_pair_qr_hint">Επιλέξτε μια εικόνα QR. Η αποκωδικοποίηση γίνεται σε αυτή τη συσκευή· δεν απαιτείται πρόσβαση στην κάμερα.</string>
+    <string name="home_pair_qr_import_failed">Δεν ήταν δυνατή η εισαγωγή της εικόνας QR.</string>
+    <string name="home_pair_qr_unreadable">Δεν ήταν δυνατή η ανάγνωση της εικόνας QR. Χρησιμοποιήστε άλλη εικόνα ή επικολλήστε το διακριτικό.</string>
+    <string name="home_pair_name_label">Όνομα πύλης (προαιρετικό)</string>
+    <string name="home_pair_dns_label">IP διακομιστή DNS</string>
+    <string name="home_pair_dns_forced_hint">Επιβεβλημένος διακομιστής: όλα τα ερωτήματα DNS της σήραγγας χρησιμοποιούν αυτή τη διεύθυνση</string>
+    <string name="home_pair_dns_profile_hint">Διακομιστής προφίλ: τα ερωτήματα DNS ακολουθούν τον προορισμό τους μέσω της σήραγγας</string>
+    <string name="home_pair_dns_profile_option">Διακομιστής προφίλ</string>
+    <string name="home_pair_dns_forced_option">Επιβεβλημένος διακομιστής</string>
+    <string name="home_pair_invalid_profile">Μη έγκυρο προφίλ</string>
+    <string name="home_pair_save">Αποθήκευση και σύζευξη</string>
+
+    <string name="home_token_valid_icon">Έγκυρο</string>
+    <string name="home_token_expired_icon">Έληξε</string>
+    <string name="home_token_reissue_icon">Απαιτείται επανέκδοση</string>
+    <string name="home_token_invalid_icon">Μη έγκυρο</string>
+    <string name="home_token_summary">%1$s • Κλειδί: %2$s</string>
+    <string name="home_token_summary_with_expiry">%1$s • Κλειδί: %2$s • Λήξη: %3$s</string>
+    <string name="home_token_expired_on">Αυτό το διακριτικό έληξε στις %1$s. Ζητήστε νέο διακριτικό.</string>
+    <string name="home_token_legacy">Αυτό το διακριτικό χρησιμοποιεί παλαιά μορφή χωρίς κλειδί disco. Η πύλη πρέπει να εκδώσει νέο διακριτικό.</string>
+
+    <string name="home_qr_title">Διακριτικό πύλης</string>
+    <string name="home_qr_title_named">Διακριτικό πύλης: %1$s</string>
+    <string name="home_qr_warning">Η σάρωση αυτού του κωδικού αποκαλύπτει το διακριτικό της πύλης. Κοινοποιήστε τον μόνο σε αξιόπιστους παραλήπτες.</string>
+    <string name="home_qr_too_large">Αυτό το διακριτικό είναι πολύ μεγάλο για να εμφανιστεί ως κωδικός QR.</string>
+
+    <string name="home_power_connect">Σύνδεση VPN</string>
+    <string name="home_power_disconnect">Αποσύνδεση VPN</string>
+    <string name="home_state_disconnected">αποσυνδεδεμένο</string>
+    <string name="home_state_connecting">γίνεται σύνδεση</string>
+    <string name="home_state_connected">συνδεδεμένο</string>
+    <string name="home_state_reconnecting">γίνεται επανασύνδεση</string>
+    <string name="home_state_degraded">υποβαθμισμένο</string>
+
+    <string name="home_status_offline">Εκτός σύνδεσης</string>
+    <string name="home_status_engine_unavailable">Η μηχανή δεν είναι διαθέσιμη</string>
+    <string name="home_status_connected">Συνδεδεμένο</string>
+    <string name="home_status_connecting">Σύνδεση…</string>
+    <string name="home_status_reconnecting">Επανασύνδεση…</string>
+    <string name="home_status_degraded">Υποβαθμισμένο</string>
+    <string name="home_status_not_connected">Μη συνδεδεμένο</string>
+    <string name="home_subtitle_no_internet">Δεν υπάρχει σύνδεση στο διαδίκτυο</string>
+    <string name="home_subtitle_vpn_disabled">Το VPN είναι απενεργοποιημένο</string>
+    <string name="home_subtitle_tunnel_active">Η σήραγγα WireGuard είναι ενεργή</string>
+    <string name="home_subtitle_establishing">Δημιουργία σήραγγας</string>
+    <string name="home_subtitle_restoring">Επαναφορά συνεδρίας πύλης</string>
+    <string name="home_gateway_not_responding">Η πύλη δεν αποκρίνεται</string>
+    <string name="home_subtitle_ready">Έτοιμο για σύνδεση</string>
+    <string name="home_subtitle_tap_to_pair">Πατήστε για σύζευξη πύλης</string>
+
+    <string name="home_transport_disconnected">Αποσυνδεδεμένο</string>
+    <string name="home_transport_direct_p2p">Άμεσο P2P</string>
+    <string name="home_transport_derp_relay">Αναμεταδότης DERP</string>
+    <string name="home_region_id">Περιοχή %1$s</string>
+    <string name="home_rtt_no_reply">καμία απάντηση</string>
+    <string name="home_rtt_no_reply_for">καμία απάντηση %1$s δευτ.</string>
+    <string name="home_rtt_silent_for">σιωπή %1$s δευτ.</string>
+
+    <string name="home_route_this_device">Αυτή η συσκευή</string>
+    <string name="home_refresh_ip">Ανανέωση IP</string>
+    <string name="home_route_no_gateway">Καμία πύλη</string>
+    <string name="home_route_pair_token">Σύζευξη διακριτικού tc…</string>
+    <string name="home_route_default_region">Προεπιλογή</string>
+    <string name="home_route_handshaking">Χειραψία…</string>
+    <string name="home_route_starting_tun">Εκκίνηση TUN</string>
+    <string name="home_exit_ip">IP εξόδου</string>
+    <string name="home_device_ip">IP συσκευής</string>
+    <string name="home_checking">Έλεγχος…</string>
+    <string name="home_audit_failed">Ο έλεγχος απέτυχε</string>
+    <string name="home_pending">Σε αναμονή</string>
+    <string name="home_egress_unavailable_cause">μη διαθέσιμο (%1$s)</string>
+    <string name="home_ip_not_checked">Δεν ελέγχθηκε</string>
+    <string name="home_ip_unavailable">Μη διαθέσιμο</string>
+
+    <string name="home_details">Λεπτομέρειες</string>
+    <string name="home_show_details">Εμφάνιση λεπτομερειών σύνδεσης</string>
+    <string name="home_policy_dns">DNS %1$s · %2$s</string>
+    <string name="home_policy_dns_forced">Επιβεβλημένος</string>
+    <string name="home_policy_dns_profile">Προφίλ</string>
+    <plurals name="home_policy_apps_bypass">
+        <item quantity="one">%d εφαρμογή παρακάμπτει το VPN</item>
+        <item quantity="other">%d εφαρμογές παρακάμπτουν το VPN</item>
+    </plurals>
+    <plurals name="home_policy_countries_blocked">
+        <item quantity="one">%d χώρα αποκλεισμένη</item>
+        <item quantity="other">%d χώρες αποκλεισμένες</item>
+    </plurals>
+    <string name="home_policy_tcp_only">Μόνο TCP</string>
+    <string name="home_policy_ipv4_only">Μόνο IPv4</string>
+    <string name="home_policy_always_on">Μόνιμα ενεργό</string>
+
+    <string name="home_details_title">Λεπτομέρειες σύνδεσης</string>
+    <string name="home_detail_status">Κατάσταση</string>
+    <string name="home_detail_transport">Διαδρομή μεταφοράς</string>
+    <string name="home_detail_latency">Καθυστέρηση (Disco)</string>
+    <string name="home_detail_downloaded">Ληφθέντα</string>
+    <string name="home_detail_uploaded">Απεσταλμένα</string>
+    <plurals name="home_detail_mtu_bytes">
+        <item quantity="one">%1$s byte</item>
+        <item quantity="other">%1$s bytes</item>
+    </plurals>
+    <string name="home_detail_tunnel_ipv4">IPv4 σήραγγας</string>
+    <string name="home_detail_tunnel_ipv6">IPv6 σήραγγας</string>
+    <string name="home_detail_confirmed_exit_ip">Επιβεβαιωμένη IP εξόδου</string>
+    <string name="home_detail_dns_queries">Μη κρυπτογραφημένα ερωτήματα DNS</string>
+    <string name="home_detail_policy_rejections">Απορρίψεις βάσει πολιτικής</string>
+</resources>

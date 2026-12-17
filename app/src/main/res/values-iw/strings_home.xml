@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tab_connect">התחברות</string>
+    <string name="home_tab_share">שיתוף</string>
+    <string name="home_tab_settings">הגדרות</string>
+
+    <string name="home_network_benchmark">בדיקת ביצועי רשת</string>
+    <string name="home_alert_offline">אין חיבור לאינטרנט. יש להתחבר לרשת Wi-Fi או לחבילת גלישה.</string>
+    <string name="home_alert_sharing">צומת היציאה משתף את החיבור של הטלפון הזה.</string>
+    <string name="home_alert_sharing_manage">ניהול</string>
+
+    <string name="home_vpn_permission_denied">לא ניתנה הרשאת VPN. החיבור לא הופעל.</string>
+    <string name="home_vpn_permission_request_failed">מערכת Android לא הצליחה לבקש הרשאת VPN.</string>
+    <string name="home_refresh_ip_offline">אי אפשר לרענן את כתובת ה-IP כשהמכשיר לא מחובר לאינטרנט.</string>
+    <string name="home_profile_select_failed">לא ניתן היה לשמור את בחירת השער. השער הקודם עדיין נבחר.</string>
+    <string name="home_gateway_changed">השער הוחלף. יש להתחבר כדי להפעיל את המנהרה החדשה.</string>
+    <string name="home_gateway_updated">השער עודכן. יש להתנתק ולהתחבר מחדש כדי להשתמש באסימון החדש.</string>
+    <string name="home_profile_deleted">פרופיל השער נמחק.</string>
+
+    <string name="home_add_gateway">הוספת שער</string>
+    <string name="home_profile_selector_desc">פרופיל, %1$s, בחירה</string>
+    <string name="home_profile_selector_desc_empty">פרופיל, לא צומד שער, בחירה</string>
+    <string name="home_profiles_title">פרופילי שערים</string>
+    <string name="home_profiles_subtitle">יש לבחור שער שמור או לצמד אסימון חדש.</string>
+    <string name="home_profile_default_relay">ממסר ברירת מחדל</string>
+    <string name="home_profile_subtitle_with_key">%1$s · מפתח %2$s</string>
+    <string name="home_profile_selected">נבחר</string>
+    <string name="home_profile_show_qr">הצגת קוד QR עבור %1$s</string>
+    <string name="home_profile_delete">מחיקת %1$s</string>
+
+    <string name="home_delete_profile_title">למחוק את %1$s?</string>
+    <string name="home_delete_profile_title_with_key">למחוק את %1$s (%2$s)?</string>
+    <string name="home_delete_profile_body">האסימון יוסר מהמכשיר הזה ולא ניתן יהיה לשחזר אותו כאן. חיבור פעיל לשער הזה ינותק.</string>
+
+    <string name="home_pair_title">צימוד אסימון שער</string>
+    <string name="home_pair_intro">יש להדביק אסימון חיבור של Tailcat (tc...) כדי להוסיף פרופיל שער.</string>
+    <string name="home_pair_offline_icon">הודעה על היעדר חיבור</string>
+    <string name="home_pair_offline_notice">המכשיר לא מחובר לאינטרנט. האסימון יישמר באופן מקומי; כדי להתחבר נדרש חיבור לאינטרנט.</string>
+    <string name="home_pair_token_label">אסימון חיבור (tc...)</string>
+    <string name="home_pair_show_token">הצגת האסימון</string>
+    <string name="home_pair_hide_token">הסתרת האסימון</string>
+    <string name="home_pair_token_hint">נוצר על ידי שער יציאה (לדוגמה, tailcat serve exit-node)</string>
+    <string name="home_pair_no_image_picker">אין בורר תמונות זמין. יש להדביק את האסימון.</string>
+    <string name="home_pair_reading_qr">קריאת QR…</string>
+    <string name="home_pair_import_qr">ייבוא תמונת QR</string>
+    <string name="home_pair_show_qr">הצגת QR</string>
+    <string name="home_pair_qr_hint">יש לבחור תמונת QR. הפענוח מתבצע במכשיר הזה; אין צורך בגישה למצלמה.</string>
+    <string name="home_pair_qr_import_failed">לא ניתן היה לייבא את תמונת ה-QR.</string>
+    <string name="home_pair_qr_unreadable">לא ניתן היה לקרוא את תמונת ה-QR. יש להשתמש בתמונה אחרת או להדביק את האסימון.</string>
+    <string name="home_pair_name_label">שם השער (אופציונלי)</string>
+    <string name="home_pair_dns_label">כתובת IP של שרת ה-DNS</string>
+    <string name="home_pair_dns_forced_hint">שרת כפוי: כל שאילתות ה-DNS במנהרה משתמשות בכתובת הזו</string>
+    <string name="home_pair_dns_profile_hint">שרת הפרופיל: שאילתות DNS נשלחות ליעד שלהן דרך המנהרה</string>
+    <string name="home_pair_dns_profile_option">שרת הפרופיל</string>
+    <string name="home_pair_dns_forced_option">שרת כפוי</string>
+    <string name="home_pair_invalid_profile">פרופיל לא תקין</string>
+    <string name="home_pair_save">שמירה וצימוד</string>
+
+    <string name="home_token_valid_icon">תקף</string>
+    <string name="home_token_expired_icon">פג תוקף</string>
+    <string name="home_token_reissue_icon">נדרשת הנפקה מחדש</string>
+    <string name="home_token_invalid_icon">לא תקף</string>
+    <string name="home_token_summary">%1$s • מפתח: %2$s</string>
+    <string name="home_token_summary_with_expiry">%1$s • מפתח: %2$s • תפוגה: %3$s</string>
+    <string name="home_token_expired_on">תוקף האסימון הזה פג ב-%1$s. יש לבקש אסימון חדש.</string>
+    <string name="home_token_legacy">האסימון הזה משתמש בפורמט ישן ללא מפתח disco. השער צריך להנפיק אסימון חדש.</string>
+
+    <string name="home_qr_title">אסימון שער</string>
+    <string name="home_qr_title_named">אסימון שער: %1$s</string>
+    <string name="home_qr_warning">סריקת הקוד הזה חושפת את אסימון השער. יש לשתף אותו רק עם נמענים מהימנים.</string>
+    <string name="home_qr_too_large">האסימון הזה גדול מדי להצגה כקוד QR.</string>
+
+    <string name="home_power_connect">התחברות ל-VPN</string>
+    <string name="home_power_disconnect">ניתוק ה-VPN</string>
+    <string name="home_state_disconnected">מנותק</string>
+    <string name="home_state_connecting">מתחבר</string>
+    <string name="home_state_connected">מחובר</string>
+    <string name="home_state_reconnecting">מתחבר מחדש</string>
+    <string name="home_state_degraded">לקוי</string>
+
+    <string name="home_status_offline">אין חיבור</string>
+    <string name="home_status_engine_unavailable">המנוע לא זמין</string>
+    <string name="home_status_connected">מחובר</string>
+    <string name="home_status_connecting">מתחבר…</string>
+    <string name="home_status_reconnecting">מתחבר מחדש…</string>
+    <string name="home_status_degraded">לקוי</string>
+    <string name="home_status_not_connected">לא מחובר</string>
+    <string name="home_subtitle_no_internet">אין חיבור לאינטרנט</string>
+    <string name="home_subtitle_vpn_disabled">ה-VPN מושבת</string>
+    <string name="home_subtitle_tunnel_active">מנהרת WireGuard פעילה</string>
+    <string name="home_subtitle_establishing">המנהרה נוצרת</string>
+    <string name="home_subtitle_restoring">החיבור לשער משוחזר</string>
+    <string name="home_gateway_not_responding">השער לא מגיב</string>
+    <string name="home_subtitle_ready">מוכן להתחברות</string>
+    <string name="home_subtitle_tap_to_pair">יש להקיש כדי לצמד שער</string>
+
+    <string name="home_transport_disconnected">מנותק</string>
+    <string name="home_transport_direct_p2p">P2P ישיר</string>
+    <string name="home_transport_derp_relay">ממסר DERP</string>
+    <string name="home_region_id">אזור %1$s</string>
+    <string name="home_rtt_no_reply">אין תגובה</string>
+    <string name="home_rtt_no_reply_for">אין תגובה %1$s שנ׳</string>
+    <string name="home_rtt_silent_for">שקט %1$s שנ׳</string>
+
+    <string name="home_route_this_device">המכשיר הזה</string>
+    <string name="home_refresh_ip">רענון IP</string>
+    <string name="home_route_no_gateway">אין שער</string>
+    <string name="home_route_pair_token">צימוד אסימון tc…</string>
+    <string name="home_route_default_region">ברירת מחדל</string>
+    <string name="home_route_handshaking">לחיצת יד…</string>
+    <string name="home_route_starting_tun">הפעלת TUN</string>
+    <string name="home_exit_ip">IP יציאה</string>
+    <string name="home_device_ip">IP המכשיר</string>
+    <string name="home_checking">בבדיקה…</string>
+    <string name="home_audit_failed">הבדיקה נכשלה</string>
+    <string name="home_pending">בהמתנה</string>
+    <string name="home_egress_unavailable_cause">לא זמין (%1$s)</string>
+    <string name="home_ip_not_checked">לא נבדק</string>
+    <string name="home_ip_unavailable">לא זמין</string>
+
+    <string name="home_details">פרטים</string>
+    <string name="home_show_details">הצגת פרטי החיבור</string>
+    <string name="home_policy_dns">DNS %1$s · %2$s</string>
+    <string name="home_policy_dns_forced">כפוי</string>
+    <string name="home_policy_dns_profile">פרופיל</string>
+    <plurals name="home_policy_apps_bypass">
+        <item quantity="one">%d אפליקציה עוקפת את ה-VPN</item>
+        <item quantity="two">%d אפליקציות עוקפות את ה-VPN</item>
+        <item quantity="other">%d אפליקציות עוקפות את ה-VPN</item>
+    </plurals>
+    <plurals name="home_policy_countries_blocked">
+        <item quantity="one">%d מדינה חסומה</item>
+        <item quantity="two">%d מדינות חסומות</item>
+        <item quantity="other">%d מדינות חסומות</item>
+    </plurals>
+    <string name="home_policy_tcp_only">TCP בלבד</string>
+    <string name="home_policy_ipv4_only">IPv4 בלבד</string>
+    <string name="home_policy_always_on">פועל תמיד</string>
+
+    <string name="home_details_title">פרטי החיבור</string>
+    <string name="home_detail_status">מצב</string>
+    <string name="home_detail_transport">נתיב</string>
+    <string name="home_detail_latency">זמן השהיה (Disco)</string>
+    <string name="home_detail_downloaded">הורדו</string>
+    <string name="home_detail_uploaded">הועלו</string>
+    <plurals name="home_detail_mtu_bytes">
+        <item quantity="one">%1$s בייט</item>
+        <item quantity="two">%1$s בייטים</item>
+        <item quantity="other">%1$s בייטים</item>
+    </plurals>
+    <string name="home_detail_tunnel_ipv4">IPv4 של המנהרה</string>
+    <string name="home_detail_tunnel_ipv6">IPv6 של המנהרה</string>
+    <string name="home_detail_confirmed_exit_ip">IP יציאה מאומת</string>
+    <string name="home_detail_dns_queries">שאילתות DNS לא מוצפנות</string>
+    <string name="home_detail_policy_rejections">דחיות לפי מדיניות</string>
+</resources>

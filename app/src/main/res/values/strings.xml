@@ -1,5 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    English source strings. Each screen or area keeps its strings in its own
+    strings_<area>.xml file next to this one; translations live in
+    values-<locale>/ with the same file names and keys.
+
+    Conventions:
+    - Keys are prefixed by area (common_, home_, share_, settings_, speed_, vpn_ ...).
+    - Format arguments are positional (%1$s, %2$d) so translators can reorder them.
+    - Counts use <plurals>.
+    - Product and protocol names (OpenTailcat, Tailcat, DERP, STUN, WireGuard, DNS,
+      IPv4, IPv6, QR, VPN, MTU, P2P) stay untranslated.
+-->
 <resources>
-    <string name="app_name">OpenTailcat</string>
+    <string name="app_name" translatable="false">OpenTailcat</string>
     <string name="vpn_service_desc">OpenTailcat VPN connection</string>
     <string name="vpn_channel_name">VPN status</string>
     <string name="vpn_channel_desc">Connection status and traffic statistics</string>
@@ -7,4 +20,19 @@
     <string name="share_channel_desc">Shown while this phone is sharing its connection</string>
     <string name="share_alert_channel_name">Sharing requests</string>
     <string name="share_alert_channel_desc">Alerts when a device requests a connection</string>
+
+    <!-- Shared actions and words, reused across screens. -->
+    <string name="common_cancel">Cancel</string>
+    <string name="common_close">Close</string>
+    <string name="common_delete">Delete</string>
+    <string name="common_retry">Retry</string>
+    <string name="common_back">Back</string>
+    <string name="common_off">Off</string>
+    <string name="common_unknown">Unknown</string>
+    <string name="common_request_failed">The request failed.</string>
+
+    <plurals name="common_devices">
+        <item quantity="one">%d device</item>
+        <item quantity="other">%d devices</item>
+    </plurals>
 </resources>

@@ -1,7 +1,10 @@
 package com.tailcat.vpn.service
 
+import com.tailcat.vpn.R
 import com.tailcat.vpn.core.exitnode.ExitNodeStats
 import com.tailcat.vpn.core.model.TunnelState
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.uiText
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.json.JSONArray
@@ -16,7 +19,7 @@ import org.junit.Test
 class ExitNodeControllerTest {
 
     private class FakeExitNode(
-        override var availability: EngineAvailability = EngineAvailability(true, "ok")
+        override var availability: EngineAvailability = EngineAvailability(true, UiText.Raw("ok"))
     ) : NativeExitNode {
         var state = "RUNNING"
         /** 0 is how the engine reports a session with no time limit. */
@@ -70,7 +73,7 @@ class ExitNodeControllerTest {
         for (state in TunnelState.entries.filter { it != TunnelState.DISCONNECTED }) {
             tunnel = state
             val refusal = controller.start(config)
-            assertNotNull("started while VPN was $state", refusal)
+            assertEquals("started while VPN was $state", uiText(R.string.share_error_disconnect_vpn_first), refusal)
             assertEquals(ExitNodeUiState.Idle, controller.state.value)
         }
         assertEquals("the engine must not be touched on a refusal", 0, engine.starts)
@@ -80,7 +83,7 @@ class ExitNodeControllerTest {
     fun theVpnIsBlockedWhileSharing() {
         assertNull("nothing shared yet", controller.startBlockReason())
         assertNull(controller.start(config))
-        assertNotNull(controller.startBlockReason())
+        assertEquals(uiText(R.string.share_error_stop_sharing_first), controller.startBlockReason())
         controller.stop()
         assertNull("a stopped session releases the VPN", controller.startBlockReason())
     }
@@ -93,6 +96,7 @@ class ExitNodeControllerTest {
 
         val ended = controller.state.value as ExitNodeUiState.Ended
         assertEquals(ExitNodeEnd.STOPPED, ended.reason)
+        assertEquals(uiText(R.string.share_ended_vpn_connected), ended.message)
         assertEquals("the native session must be torn down", 1, engine.stops)
     }
 
@@ -109,7 +113,7 @@ class ExitNodeControllerTest {
     @Test
     fun aSecondStartIsRefused() {
         assertNull(controller.start(config))
-        assertNotNull(controller.start(config))
+        assertEquals(uiText(R.string.share_error_already_active), controller.start(config))
         assertEquals(1, engine.starts)
     }
 
@@ -118,21 +122,34 @@ class ExitNodeControllerTest {
         val unavailable = ExitNodeController(UnavailableExitNode, { tunnel })
         val refusal = unavailable.start(config)
         assertEquals(UnavailableExitNode.availability.message, refusal)
+        assertEquals(uiText(R.string.share_engine_not_included_sentence), refusal)
         assertEquals(ExitNodeUiState.Idle, unavailable.state.value)
     }
 
     @Test
     fun aFailedStartEndsFailedAndCleansUp() {
         engine.startError = "no relay reachable"
-        assertEquals("no relay reachable", controller.start(config))
+        // Engine errors are shown as the engine wrote them.
+        assertEquals(UiText.Raw("no relay reachable"), controller.start(config))
         val ended = controller.state.value as ExitNodeUiState.Ended
         assertEquals(ExitNodeEnd.FAILED, ended.reason)
+        assertEquals(UiText.Raw("no relay reachable"), ended.message)
         assertFalse(controller.isActive)
         assertTrue("a half-started engine must be stopped", engine.stops >= 1)
         // And it is startable again after acknowledging.
         controller.acknowledgeEnded()
         engine.startError = null
         assertNull(controller.start(config))
+    }
+
+    @Test
+    fun aStartFailureWithoutAMessageFallsBackToOurOwn() {
+        engine.startError = " "
+        assertEquals(uiText(R.string.share_error_start_failed), controller.start(config))
+        assertEquals(
+            uiText(R.string.share_error_start_failed),
+            (controller.state.value as ExitNodeUiState.Ended).message
+        )
     }
 
     // ---- polling ----
@@ -149,6 +166,7 @@ class ExitNodeControllerTest {
         controller.refresh()
         val ended = controller.state.value as ExitNodeUiState.Ended
         assertEquals(ExitNodeEnd.EXPIRED, ended.reason)
+        assertEquals(uiText(R.string.share_ended_expired), ended.message)
         assertEquals(1, engine.stops)
     }
 
@@ -164,7 +182,9 @@ class ExitNodeControllerTest {
         assertEquals(0, engine.stops)
         // The engine can still end it, and Stop still does.
         controller.stop()
-        assertEquals(ExitNodeEnd.STOPPED, (controller.state.value as ExitNodeUiState.Ended).reason)
+        val ended = controller.state.value as ExitNodeUiState.Ended
+        assertEquals(ExitNodeEnd.STOPPED, ended.reason)
+        assertEquals(uiText(R.string.share_ended_stopped), ended.message)
     }
 
     @Test
@@ -188,6 +208,7 @@ class ExitNodeControllerTest {
         controller.refresh()
         val ended = controller.state.value as ExitNodeUiState.Ended
         assertEquals(ExitNodeEnd.FAILED, ended.reason)
+        assertEquals(uiText(R.string.share_ended_lost_contact), ended.message)
         assertEquals(1, engine.stops)
     }
 
@@ -230,7 +251,7 @@ class ExitNodeControllerTest {
 
     @Test
     fun deviceActionsReachTheEngineOnlyWhileSharing() {
-        assertNotNull(controller.approve("nodekey:aa"))
+        assertEquals(uiText(R.string.share_error_not_active), controller.approve("nodekey:aa"))
         assertTrue(engine.approved.isEmpty())
 
         assertNull(controller.start(config))
@@ -249,7 +270,17 @@ class ExitNodeControllerTest {
         }
         val c = ExitNodeController(failing, { tunnel }, { now }, { mono })
         assertNull(c.start(config))
-        assertEquals("session is over", c.approve("nodekey:aa"))
+        assertEquals(UiText.Raw("session is over"), c.approve("nodekey:aa"))
+    }
+
+    @Test
+    fun aDeviceActionFailureWithoutAMessageSaysTheRequestFailed() {
+        val failing = object : NativeExitNode by engine {
+            override fun deny(deviceKey: String) = throw IllegalStateException()
+        }
+        val c = ExitNodeController(failing, { tunnel }, { now }, { mono })
+        assertNull(c.start(config))
+        assertEquals(uiText(R.string.common_request_failed), c.deny("nodekey:aa"))
     }
 
     @Test
@@ -279,8 +310,9 @@ class ExitNodeControllerTest {
         t.start()
         assertTrue(stopEntered.await(5, TimeUnit.SECONDS))
         assertTrue("UI already moved to Ended while native stop runs", c.state.value is ExitNodeUiState.Ended)
-        assertNotNull(
+        assertEquals(
             "VPN start blocker must stay active until native stop returns",
+            uiText(R.string.share_error_still_stopping),
             c.startBlockReason()
         )
 
@@ -303,25 +335,29 @@ class ExitNodeControllerTest {
 
     @Test
     fun aRefusalMadeBeforeStartIsShownAsAnEndedSession() {
-        controller.fail("Disconnect the VPN first.")
+        controller.fail(uiText(R.string.share_error_disconnect_vpn_first))
         val ended = controller.state.value as ExitNodeUiState.Ended
         assertEquals(ExitNodeEnd.FAILED, ended.reason)
-        assertEquals("Disconnect the VPN first.", ended.message)
+        assertEquals(uiText(R.string.share_error_disconnect_vpn_first), ended.message)
         assertFalse("a refusal must not look like a live session", controller.isActive)
     }
 
     @Test
     fun failNeverOverwritesALiveSession() {
         assertNull(controller.start(config))
-        controller.fail("late refusal")
+        controller.fail(UiText.Raw("late refusal"))
         assertTrue(controller.state.value is ExitNodeUiState.Sharing)
     }
 
     @Test
     fun configRejectsOutOfRangeDurations() {
         for (bad in listOf(0L, -1L, ExitNodeConfig.MAX_TTL_SECONDS + 1)) {
-            val threw = runCatching { ExitNodeConfig(bad) }.isFailure
-            assertTrue("ttl $bad accepted", threw)
+            val error = runCatching { ExitNodeConfig(bad) }.exceptionOrNull()
+            assertTrue("ttl $bad accepted", error is IllegalArgumentException)
+            assertEquals(
+                uiText(R.string.share_config_error_ttl_range),
+                (error as InvalidExitNodeConfigException).text
+            )
         }
         ExitNodeConfig(ExitNodeConfig.MAX_TTL_SECONDS)
     }

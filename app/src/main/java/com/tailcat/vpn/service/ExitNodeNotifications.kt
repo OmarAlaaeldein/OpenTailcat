@@ -9,6 +9,8 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 import com.tailcat.vpn.R
 import com.tailcat.vpn.ui.MainActivity
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.resolve
 
 /** The three notifications sharing uses: ongoing status, a heads-up request alert, and the ending note. */
 class ExitNodeNotifications(private val context: Context) {
@@ -35,7 +37,7 @@ class ExitNodeNotifications(private val context: Context) {
         )
     }
 
-    fun ongoing(text: String): Notification {
+    fun ongoing(text: UiText): Notification {
         val stop = PendingIntent.getService(
             context,
             REQUEST_STOP,
@@ -44,8 +46,8 @@ class ExitNodeNotifications(private val context: Context) {
         )
         return NotificationCompat.Builder(context, STATUS_CHANNEL)
             .setSmallIcon(R.drawable.ic_vpn_status)
-            .setContentTitle(ExitNodeNotificationText.TITLE)
-            .setContentText(text)
+            .setContentTitle(ExitNodeNotificationText.TITLE.resolve(context))
+            .setContentText(text.resolve(context))
             .setContentIntent(openShare())
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -55,11 +57,11 @@ class ExitNodeNotifications(private val context: Context) {
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             // Stopping sharing only reduces exposure, so it needs no unlock.
-            .addAction(R.drawable.ic_vpn_status, "Stop sharing", stop)
+            .addAction(R.drawable.ic_vpn_status, context.getString(R.string.share_stop_sharing), stop)
             .build()
     }
 
-    fun update(text: String) {
+    fun update(text: UiText) {
         manager.notify(ONGOING_ID, ongoing(text))
     }
 
@@ -68,8 +70,8 @@ class ExitNodeNotifications(private val context: Context) {
             ALERT_ID,
             NotificationCompat.Builder(context, ALERT_CHANNEL)
                 .setSmallIcon(R.drawable.ic_vpn_status)
-                .setContentTitle(ExitNodeNotificationText.PENDING_TITLE)
-                .setContentText(ExitNodeNotificationText.PENDING_TEXT)
+                .setContentTitle(ExitNodeNotificationText.PENDING_TITLE.resolve(context))
+                .setContentText(ExitNodeNotificationText.PENDING_TEXT.resolve(context))
                 .setContentIntent(openShare())
                 .setAutoCancel(true)
                 .setCategory(NotificationCompat.CATEGORY_MESSAGE)
@@ -81,13 +83,13 @@ class ExitNodeNotifications(private val context: Context) {
 
     fun clearPendingAlert() = manager.cancel(ALERT_ID)
 
-    fun ended(reason: ExitNodeEnd, message: String) {
+    fun ended(reason: ExitNodeEnd, message: UiText) {
         manager.notify(
             ENDED_ID,
             NotificationCompat.Builder(context, STATUS_CHANNEL)
                 .setSmallIcon(R.drawable.ic_vpn_status)
-                .setContentTitle(ExitNodeNotificationText.endedTitle(reason))
-                .setContentText(ExitNodeNotificationText.endedText(reason, message))
+                .setContentTitle(ExitNodeNotificationText.endedTitle(reason).resolve(context))
+                .setContentText(ExitNodeNotificationText.endedText(reason, message).resolve(context))
                 .setContentIntent(openShare())
                 .setAutoCancel(true)
                 .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)

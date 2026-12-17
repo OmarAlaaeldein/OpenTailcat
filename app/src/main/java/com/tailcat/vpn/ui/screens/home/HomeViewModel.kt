@@ -2,6 +2,7 @@ package com.tailcat.vpn.ui.screens.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.tailcat.vpn.R
 import com.tailcat.vpn.TailcatApplication
 import com.tailcat.vpn.core.NetworkType
 import com.tailcat.vpn.core.model.DnsPolicy
@@ -9,6 +10,8 @@ import com.tailcat.vpn.core.model.GatewayProfile
 import com.tailcat.vpn.core.model.NetworkMetrics
 import com.tailcat.vpn.core.model.TunnelState
 import com.tailcat.vpn.service.ExitNodeUiState
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.uiText
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -50,8 +53,9 @@ class HomeViewModel : ViewModel() {
         .map { it is ExitNodeUiState.Starting || it is ExitNodeUiState.Sharing }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), app.exitNodeController.isActive)
 
-    private val _uiEvent = MutableSharedFlow<String>(extraBufferCapacity = 4)
-    val uiEvent: SharedFlow<String> = _uiEvent.asSharedFlow()
+    /** Snackbar messages, resolved against the current locale when shown. */
+    private val _uiEvent = MutableSharedFlow<UiText>(extraBufferCapacity = 4)
+    val uiEvent: SharedFlow<UiText> = _uiEvent.asSharedFlow()
 
     init {
         viewModelScope.launch {
@@ -71,7 +75,7 @@ class HomeViewModel : ViewModel() {
         if (tunnelState.value != TunnelState.DISCONNECTED) return
         if (!networkMonitor.isOnline) {
             viewModelScope.launch {
-                _uiEvent.emit("Cannot refresh the IP address while the device is offline.")
+                _uiEvent.emit(uiText(R.string.home_refresh_ip_offline))
             }
             return
         }
@@ -87,7 +91,7 @@ class HomeViewModel : ViewModel() {
         return true
     }
 
-    fun showMessage(message: String) {
+    fun showMessage(message: UiText) {
         viewModelScope.launch { _uiEvent.emit(message) }
     }
 
@@ -117,7 +121,7 @@ class HomeViewModel : ViewModel() {
     fun selectProfile(profile: GatewayProfile) {
         val changed = profile.id != activeProfile.value?.id
         if (!profileRepository.setActiveProfile(profile)) {
-            showMessage("Could not save the gateway selection. The previous gateway is still selected.")
+            showMessage(uiText(R.string.home_profile_select_failed))
             return
         }
         if (changed) {
@@ -134,7 +138,7 @@ class HomeViewModel : ViewModel() {
         if (tunnelState.value == TunnelState.DISCONNECTED) return
         tunnelController.stopTunnel()
         viewModelScope.launch {
-            _uiEvent.emit("Gateway changed. Connect to start the new tunnel.")
+            _uiEvent.emit(uiText(R.string.home_gateway_changed))
         }
     }
 
@@ -149,7 +153,7 @@ class HomeViewModel : ViewModel() {
             if (saved.id != previous) {
                 stopSessionForProfileChange()
             } else if (tunnelState.value != TunnelState.DISCONNECTED) {
-                showMessage("Gateway updated. Disconnect and reconnect to use the new token.")
+                showMessage(uiText(R.string.home_gateway_updated))
             }
         }
     }
@@ -162,6 +166,6 @@ class HomeViewModel : ViewModel() {
             tunnelController.clearLastError()
         }
         profileRepository.deleteProfile(id)
-        showMessage("Gateway profile deleted.")
+        showMessage(uiText(R.string.home_profile_deleted))
     }
 }

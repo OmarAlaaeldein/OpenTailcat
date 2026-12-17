@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_service_desc">OpenTailcat VPN bağlantısı</string>
+    <string name="vpn_channel_name">VPN durumu</string>
+    <string name="vpn_channel_desc">Bağlantı durumu ve trafik istatistikleri</string>
+    <string name="share_channel_name">Bağlantı paylaşımı</string>
+    <string name="share_channel_desc">Bu telefon bağlantısını paylaşırken gösterilir</string>
+    <string name="share_alert_channel_name">Paylaşım istekleri</string>
+    <string name="share_alert_channel_desc">Bir cihaz bağlantı istediğinde uyarır</string>
+
+    <string name="common_cancel">İptal</string>
+    <string name="common_close">Kapat</string>
+    <string name="common_delete">Sil</string>
+    <string name="common_retry">Tekrar dene</string>
+    <string name="common_back">Geri</string>
+    <string name="common_off">Kapalı</string>
+    <string name="common_unknown">Bilinmiyor</string>
+    <string name="common_request_failed">İstek başarısız oldu.</string>
+
+    <plurals name="common_devices">
+        <item quantity="one">%d cihaz</item>
+        <item quantity="other">%d cihaz</item>
+    </plurals>
+</resources>

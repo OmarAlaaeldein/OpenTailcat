@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_service_desc">Conexiune VPN OpenTailcat</string>
+    <string name="vpn_channel_name">Starea VPN</string>
+    <string name="vpn_channel_desc">Starea conexiunii și statistici de trafic</string>
+    <string name="share_channel_name">Partajarea conexiunii</string>
+    <string name="share_channel_desc">Afișată cât timp acest telefon își partajează conexiunea</string>
+    <string name="share_alert_channel_name">Solicitări de partajare</string>
+    <string name="share_alert_channel_desc">Alerte când un dispozitiv solicită o conexiune</string>
+
+    <string name="common_cancel">Anulați</string>
+    <string name="common_close">Închideți</string>
+    <string name="common_delete">Ștergeți</string>
+    <string name="common_retry">Reîncercați</string>
+    <string name="common_back">Înapoi</string>
+    <string name="common_off">Dezactivat</string>
+    <string name="common_unknown">Necunoscut</string>
+    <string name="common_request_failed">Solicitarea nu a reușit.</string>
+
+    <plurals name="common_devices">
+        <item quantity="one">%d dispozitiv</item>
+        <item quantity="few">%d dispozitive</item>
+        <item quantity="other">%d de dispozitive</item>
+    </plurals>
+</resources>

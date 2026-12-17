@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_service_desc">Conexão VPN do OpenTailcat</string>
+    <string name="vpn_channel_name">Status da VPN</string>
+    <string name="vpn_channel_desc">Status da conexão e estatísticas de tráfego</string>
+    <string name="share_channel_name">Compartilhamento de conexão</string>
+    <string name="share_channel_desc">Exibida enquanto este smartphone compartilha a conexão</string>
+    <string name="share_alert_channel_name">Solicitações de compartilhamento</string>
+    <string name="share_alert_channel_desc">Alertas quando um dispositivo solicita conexão</string>
+
+    <string name="common_cancel">Cancelar</string>
+    <string name="common_close">Fechar</string>
+    <string name="common_delete">Excluir</string>
+    <string name="common_retry">Tentar novamente</string>
+    <string name="common_back">Voltar</string>
+    <string name="common_off">Desativado</string>
+    <string name="common_unknown">Desconhecido</string>
+    <string name="common_request_failed">Falha na solicitação.</string>
+
+    <plurals name="common_devices">
+        <item quantity="one">%d dispositivo</item>
+        <item quantity="many">%d dispositivos</item>
+        <item quantity="other">%d dispositivos</item>
+    </plurals>
+</resources>

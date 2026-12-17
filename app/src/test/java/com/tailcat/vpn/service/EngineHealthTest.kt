@@ -1,8 +1,10 @@
 package com.tailcat.vpn.service
 
+import com.tailcat.vpn.R
 import com.tailcat.vpn.core.model.DropCounters
 import com.tailcat.vpn.core.model.NetworkMetrics
 import com.tailcat.vpn.core.model.TransportType
+import com.tailcat.vpn.ui.text.uiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -36,8 +38,10 @@ class EngineHealthTest {
         val reason = EngineHealth.teardownReason(m, 1_002L)
         assertTrue(reason is EngineHealth.TeardownReason.PumpFailed)
         assertEquals("gVisor output pump exited", (reason as EngineHealth.TeardownReason.PumpFailed).detail)
-        assertTrue(
-            EngineHealth.shortCause(reason).contains("engine packet pump failed")
+        // "engine packet pump failed: gVisor output pump exited"
+        assertEquals(
+            uiText(R.string.vpn_cause_pump_failed_detail, "gVisor output pump exited"),
+            EngineHealth.shortCause(reason)
         )
     }
 
@@ -49,19 +53,23 @@ class EngineHealthTest {
         val stale = reason as EngineHealth.TeardownReason.HealthStale
         assertEquals(100L, stale.ageSec)
         assertEquals("RUNNING", stale.state)
-        assertTrue(EngineHealth.shortCause(reason).contains("100s"))
+        // "no fresh engine health for 100s (state RUNNING)"
+        assertEquals(uiText(R.string.vpn_cause_health_stale, "100", "RUNNING"), EngineHealth.shortCause(reason))
     }
 
     @Test
     fun shortCauseNeverBlank() {
-        val reasons = listOf(
-            EngineHealth.TeardownReason.Healthy,
-            EngineHealth.TeardownReason.PumpFailed(null),
-            EngineHealth.TeardownReason.PumpFailed("boom"),
-            EngineHealth.TeardownReason.HealthStale(7L, "PREPARED")
+        // Every reason names a cause; a pump failure without detail uses the bare sentence.
+        val expected = mapOf(
+            EngineHealth.TeardownReason.Healthy to uiText(R.string.vpn_cause_healthy),
+            EngineHealth.TeardownReason.PumpFailed(null) to uiText(R.string.vpn_cause_pump_failed),
+            EngineHealth.TeardownReason.PumpFailed(" ") to uiText(R.string.vpn_cause_pump_failed),
+            EngineHealth.TeardownReason.PumpFailed("boom") to uiText(R.string.vpn_cause_pump_failed_detail, "boom"),
+            EngineHealth.TeardownReason.HealthStale(7L, "PREPARED") to
+                uiText(R.string.vpn_cause_health_stale, "7", "PREPARED")
         )
-        for (reason in reasons) {
-            assertTrue(EngineHealth.shortCause(reason).isNotBlank())
+        for ((reason, text) in expected) {
+            assertEquals(reason.toString(), text, EngineHealth.shortCause(reason))
         }
     }
 
@@ -109,7 +117,11 @@ class EngineHealthTest {
         val silent = base.copy(discoStale = true, lastDiscoOkUnixSec = 1_000L - EngineHealth.GATEWAY_LOSS_SEC)
         val reason = EngineHealth.teardownReason(silent, 1_000L)
         assertEquals(EngineHealth.TeardownReason.GatewayLost(EngineHealth.GATEWAY_LOSS_SEC), reason)
-        assertTrue(EngineHealth.shortCause(reason).contains("gateway not responding"))
+        // "gateway not responding for 60s"
+        assertEquals(
+            uiText(R.string.vpn_cause_gateway_lost, EngineHealth.GATEWAY_LOSS_SEC.toString()),
+            EngineHealth.shortCause(reason)
+        )
         assertEquals(0, EngineHealth.nextStalePollCount(reason, 2))
     }
 

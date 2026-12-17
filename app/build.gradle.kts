@@ -137,6 +137,13 @@ android {
         compose = true
         buildConfig = true
     }
+    androidResources {
+        // Lists every values-<locale> folder in a generated locale config so
+        // Android 13+ offers the translations under the per-app language
+        // setting. The default (unqualified) strings are en-US, declared in
+        // res/resources.properties.
+        generateLocaleConfig = true
+    }
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"

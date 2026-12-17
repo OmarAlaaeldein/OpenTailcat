@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="share_title">Jaa tämä puhelin</string>
+    <string name="share_no_limit">Ei rajaa</string>
+    <string name="share_time_left">%1$s jäljellä</string>
+
+    <string name="share_setup_intro">Vieraat käyttävät tämän puhelimen IP-osoitetta sekä liittymäsi dataa ja akkua.</string>
+    <string name="share_blocked_vpn_connected">Katkaise ensin VPN-yhteys. Jakaminen ja asiakas-VPN eivät voi olla käynnissä samanaikaisesti.</string>
+    <string name="share_duration_title">Kesto</string>
+    <string name="share_duration_hint_timed">Pysähtyy automaattisesti, kun aika päättyy</string>
+    <string name="share_duration_hint_no_limit">Manuaalinen lopetus · hyväksyntä vaaditaan</string>
+    <string name="share_duration_15_min">15 min</string>
+    <string name="share_duration_1_hour">1 tunti</string>
+    <string name="share_duration_4_hours">4 tuntia</string>
+    <string name="share_duration_24_hours">24 tuntia</string>
+    <string name="share_duration_no_limit">Ei aikarajaa</string>
+    <string name="share_admission_title">Laitteiden hyväksyntä</string>
+    <string name="share_admission_approval_title">Hyväksy jokainen laite</string>
+    <string name="share_admission_approval_body">Uudet vieraat odottavat, kunnes sallit ne.</string>
+    <string name="share_admission_open_title">Ei hyväksyntää</string>
+    <string name="share_admission_open_body">Kuka tahansa koodin saanut voi yhdistää, kunnes koodi vanhenee.</string>
+    <string name="share_admission_open_needs_limit">Vaatii aikarajan, jottei vuotanut koodi toimi loputtomiin.</string>
+    <string name="share_relay_title">Välityspalvelin</string>
+    <string name="share_relay_automatic">Automaattinen</string>
+    <string name="share_relay_custom">Oma välityspalvelin</string>
+    <string name="share_relay_automatic_body">Lähin julkinen DERP-välityspalvelin mitatun viiveen perusteella.</string>
+    <string name="share_relay_hostname">Välityspalvelimen isäntänimi</string>
+    <string name="share_relay_derp_port">DERP-portti</string>
+    <string name="share_relay_stun_port">STUN-portti</string>
+    <string name="share_relay_custom_body">Itse ylläpidetty välityspalvelin, jolla on kelvollinen TLS; sisältyy kutsukoodiin.</string>
+    <string name="share_setup_disclosure">Pidä laite latauksessa tai näyttö päällä jakamisen ajan. Poista Androidin ”Estä yhteydet ilman VPN:ää” -asetus käytöstä, kun jakaminen on käynnissä.</string>
+    <string name="share_start_sharing">Aloita jakaminen</string>
+
+    <string name="share_relay_error_empty">Anna välityspalvelimen isäntänimi</string>
+    <string name="share_relay_error_url">Käytä pelkkää isäntänimeä, älä URL-osoitetta tai muotoa isäntä:portti</string>
+    <string name="share_relay_error_invalid">Anna kelvollinen DNS-isäntänimi</string>
+    <string name="share_relay_error_localhost">localhost ei kelpaa välityspalvelimeksi</string>
+    <string name="share_relay_error_forbidden_host">Tämä isäntä ei kelpaa välityspalvelimeksi</string>
+    <string name="share_relay_error_ip">Käytä DNS-nimeä, älä IP-osoitetta</string>
+    <string name="share_relay_error_embedded_ip">Välityspalvelimen isäntänimi ei saa sisältää IP-osoitetta</string>
+    <string name="share_relay_error_derp_port">DERP-portin on oltava välillä 1–65535</string>
+    <string name="share_relay_error_stun_port">STUN-portin on oltava välillä 1–65535</string>
+    <string name="share_config_error_relay_derp_port">Välityspalvelimen DERP-portin on oltava välillä 1–65535</string>
+    <string name="share_config_error_relay_stun_port">Välityspalvelimen STUN-portin on oltava välillä 1–65535</string>
+    <string name="share_config_error_no_limit_needs_approval">Jakaminen ilman aikarajaa vaatii jokaisen laitteen hyväksynnän</string>
+    <string name="share_config_error_ttl_range">Jakamisajan on oltava 1 sekunnin ja 24 tunnin välillä</string>
+    <string name="share_error_invalid_config">Virheelliset jakamisasetukset.</string>
+
+    <string name="share_starting">Käynnistetään poistumissolmua ja yhdistetään välityspalvelimeen…</string>
+    <string name="share_code_copied">Kutsukoodi kopioitu leikepöydälle</string>
+    <string name="share_pending_title">Odottaa hyväksyntää</string>
+    <string name="share_pending_suspicious">Useampi kuin yksi laite pyytää pääsyä. Koodi on ehkä jaettu eteenpäin – hyväksy vain tuntemasi laitteet.</string>
+    <string name="share_approved_title">Hyväksytyt laitteet</string>
+    <string name="share_no_devices_connected">Laitteita ei ole vielä yhdistetty.</string>
+    <string name="share_no_approved_devices">Ei vielä hyväksyttyjä laitteita. Uudet vieraat näkyvät yllä hyväksyttäviksi.</string>
+    <string name="share_stop_sharing">Lopeta jakaminen</string>
+    <string name="share_stop_note">Lopettaminen hävittää istunnon avaimet heti; tätä koodia ei voi käyttää uudelleen.</string>
+    <string name="share_running">Poistumissolmu käynnissä</string>
+    <string name="share_qr_too_large">Koodi on liian suuri QR-kuvaksi. Käytä Kopioi kutsukoodi -toimintoa.</string>
+    <string name="share_copy_code">Kopioi kutsukoodi</string>
+    <string name="share_open_access_warning">Avoin pääsy: kuka tahansa tämän koodin saanut voi käyttää yhteyttäsi, kunnes koodi vanhenee.</string>
+    <string name="share_approval_note">Hyväksyntä vaaditaan · Kuvakaappaukset on estetty, kun tämä koodi on näkyvissä.</string>
+    <string name="share_stat_approved">Hyväksytty</string>
+    <string name="share_stat_transferred">Siirretty</string>
+    <string name="share_stat_open_flows">Avoimet virrat</string>
+    <plurals name="share_blocked_attempts">
+        <item quantity="one">%1$d estetty yritys tavoittaa tämä puhelin tai sen lähiverkko.</item>
+        <item quantity="other">%1$d estettyä yritystä tavoittaa tämä puhelin tai sen lähiverkko.</item>
+    </plurals>
+    <string name="share_requesting_connection">Pyytää yhteyttä</string>
+    <string name="share_deny">Hylkää</string>
+    <string name="share_approve">Hyväksy</string>
+    <string name="share_guest_no_flows">Hyväksytty, ei aktiivisia virtoja</string>
+    <plurals name="share_guest_open_flows">
+        <item quantity="one">%1$d avoin</item>
+        <item quantity="other">%1$d avointa</item>
+    </plurals>
+    <string name="share_guest_idle">Toimeton</string>
+    <string name="share_remove">Poista</string>
+    <string name="share_code_no_longer_valid">Tämä kutsukoodi ei ole enää voimassa.</string>
+    <string name="share_clip_label">OpenTailcatin jakokoodi</string>
+
+    <string name="share_error_stop_sharing_first">Lopeta jakaminen ennen yhdistämistä. Jakaminen ja VPN eivät voi olla käynnissä samanaikaisesti.</string>
+    <string name="share_error_still_stopping">Jakamista lopetetaan vielä. Odota hetki ennen yhdistämistä.</string>
+    <string name="share_error_already_active">Jakaminen on jo käynnissä.</string>
+    <string name="share_error_disconnect_vpn_first">Katkaise ensin VPN-yhteys. Jakaminen ja VPN eivät voi olla käynnissä samanaikaisesti.</string>
+    <string name="share_error_start_failed">Jakamista ei voitu aloittaa.</string>
+    <string name="share_error_cancelled">Jakaminen peruttiin.</string>
+    <string name="share_error_not_active">Jakaminen ei ole käynnissä.</string>
+    <string name="share_ended_lost_contact">Yhteys jakamismoottoriin katkesi. Jakaminen lopetettiin.</string>
+    <string name="share_ended_vpn_connected">VPN yhdistettiin, joten jakaminen lopetettiin.</string>
+    <string name="share_ended_expired">Jakamisaika on päättynyt. Koodi ei ole enää voimassa.</string>
+    <string name="share_ended_stopped">Jakaminen lopetettu.</string>
+
+    <string name="share_engine_ready">Jakamismoottori valmis</string>
+    <string name="share_engine_not_installed">Natiivimoottoria ei ole asennettu tähän versioon</string>
+    <string name="share_engine_not_included">Tämän version natiivimoottori ei sisällä jakamista</string>
+    <string name="share_engine_not_included_sentence">Tämän version natiivimoottori ei sisällä jakamista.</string>
+    <string name="share_error_no_code">Jakamismoottori ei palauttanut koodia</string>
+    <string name="share_error_no_status">Jakamismoottori ei palauttanut tilaa</string>
+    <string name="share_error_native_missing">Natiivimoottorista puuttuu %1$s</string>
+    <string name="share_error_engine_failed">Jakamismoottori epäonnistui</string>
+
+    <string name="share_notif_title">Tätä puhelinta jaetaan</string>
+    <string name="share_notif_starting">Käynnistetään…</string>
+    <string name="share_notif_pending_title">Laite pyytää yhteyttä</string>
+    <string name="share_notif_pending_text">Tarkista pyyntö avaamalla OpenTailcat.</string>
+    <string name="share_notif_summary">%1$s · %2$s · %3$s</string>
+    <plurals name="share_notif_waiting">
+        <item quantity="one">%1$d odottaa hyväksyntää</item>
+        <item quantity="other">%1$d odottaa hyväksyntää</item>
+    </plurals>
+    <string name="share_notif_no_devices">ei laitteita</string>
+    <string name="share_notif_no_time_limit">ei aikarajaa</string>
+    <string name="share_left_hours_minutes">%1$d t %2$d min</string>
+    <string name="share_left_minutes">%1$d min</string>
+    <string name="share_left_seconds">%1$d s</string>
+    <string name="share_notif_ended_expired_title">Jakaminen päättyi</string>
+    <string name="share_notif_ended_stopped_title">Jakaminen lopetettu</string>
+    <string name="share_notif_ended_failed_title">Jakamista ei voitu jatkaa</string>
+    <string name="share_notif_ended_expired_text">Jakamisaika päättyi. Koodi ei ole enää voimassa.</string>
+    <string name="share_notif_ended_stopped_text">Jakaminen lopetettu. Koodi ei ole enää voimassa.</string>
+    <string name="share_notif_failed_vpn">Katkaise VPN-yhteys ennen jakamista.</string>
+    <string name="share_notif_failed_lost_contact">Yhteys jakamismoottoriin katkesi. Katso tiedot avaamalla OpenTailcat.</string>
+    <string name="share_notif_failed_relay">Välityspalvelinta ei tavoitettu. Katso tiedot avaamalla OpenTailcat.</string>
+    <string name="share_notif_failed_other">Jakaminen lopetettiin virheen vuoksi. Katso tiedot avaamalla OpenTailcat.</string>
+</resources>

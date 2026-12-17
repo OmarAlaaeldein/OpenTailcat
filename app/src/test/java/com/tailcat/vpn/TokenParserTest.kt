@@ -1,8 +1,11 @@
 package com.tailcat.vpn
 
 import com.tailcat.vpn.core.token.TokenClassification
+import com.tailcat.vpn.core.token.TokenErrorCode
 import com.tailcat.vpn.core.token.TokenParser
 import com.tailcat.vpn.core.token.TokenValidationState
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.uiText
 import org.json.JSONArray
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -85,6 +88,8 @@ class TokenParserTest {
                 }
                 val validationState = TokenParser.validate(token)
                 assertTrue("[$name] Validation state must be Invalid", validationState is TokenValidationState.Invalid)
+                // The UI shows the same reason as the parser, translated.
+                assertEquals("[$name] reason", parsed.errorText, (validationState as TokenValidationState.Invalid).reason)
             }
         }
     }
@@ -92,21 +97,16 @@ class TokenParserTest {
     @Test
     fun testDerpRegionDisplayNames() {
         // No city names: the app cannot know them for a fetched DERP map
-        // (the old table called region 6 "London" and 8 "Toronto").
-        val cases = listOf(
-            1 to "DERP region 1",
-            6 to "DERP region 6",
-            8 to "DERP region 8",
-            302 to "DERP region 302"
-        )
-
-        for ((regionId, expectedName) in cases) {
+        // (the old table called region 6 "London" and 8 "Toronto"). The label
+        // is "DERP region <id>" (token_region_id), with the ID as text so it
+        // keeps Latin digits.
+        for (regionId in listOf(1, 6, 8, 302)) {
             val parsed = com.tailcat.vpn.core.token.ParsedToken(
                 rawToken = "tc...",
                 classification = TokenClassification.VALID_OFFICIAL_SHORT,
                 derpRegionId = regionId
             )
-            assertEquals(expectedName, parsed.regionDisplayName)
+            assertEquals(uiText(R.string.token_region_id, regionId.toString()), parsed.regionLabel)
         }
 
         val embedded = com.tailcat.vpn.core.token.ParsedToken(
@@ -115,7 +115,13 @@ class TokenParserTest {
             derpRegionId = 1,
             hasEmbeddedRegion = true
         )
-        assertEquals("Embedded DERP map", embedded.regionDisplayName)
+        assertEquals(uiText(R.string.token_region_embedded), embedded.regionLabel)
+
+        val noRegion = com.tailcat.vpn.core.token.ParsedToken(
+            rawToken = "tc...",
+            classification = TokenClassification.VALID_OFFICIAL_SHORT
+        )
+        assertEquals(uiText(R.string.token_region_default), noRegion.regionLabel)
     }
 
     @Test
@@ -127,6 +133,7 @@ class TokenParserTest {
             parsed.errorCode
         )
         assertTrue(parsed.errorMessage!!.contains("InsecureForTests"))
+        assertEquals(uiText(R.string.token_err_node_insecure), parsed.errorText)
         assertFalse(parsed.isConnectable)
     }
 
@@ -146,6 +153,10 @@ class TokenParserTest {
         val parsed = TokenParser.parse(LOOPBACK_DERP_TOKEN)
         assertEquals(TokenClassification.INVALID, parsed.classification)
         assertTrue(parsed.errorMessage!!.contains("loopback"))
+        assertEquals(
+            uiText(R.string.token_err_endpoint_loopback, UiText.Raw("IPv4")),
+            parsed.errorText
+        )
         assertFalse(parsed.isConnectable)
     }
 
@@ -154,6 +165,10 @@ class TokenParserTest {
         val parsed = TokenParser.parse(LINK_LOCAL_DERP_TOKEN)
         assertEquals(TokenClassification.INVALID, parsed.classification)
         assertTrue(parsed.errorMessage!!.contains("link-local"))
+        assertEquals(
+            uiText(R.string.token_err_endpoint_link_local, UiText.Raw("IPv4")),
+            parsed.errorText
+        )
         assertFalse(parsed.isConnectable)
     }
 
@@ -192,6 +207,10 @@ class TokenParserTest {
             assertFalse(parsed.isConnectable)
             val state = TokenParser.validate(token)
             assertTrue(state is TokenValidationState.Invalid)
+            assertEquals(
+                uiText(R.string.token_err_interior_whitespace),
+                (state as TokenValidationState.Invalid).reason
+            )
         }
     }
 
@@ -271,6 +290,54 @@ class TokenParserTest {
         assertFalse(unknownParsed.errorMessage.orEmpty().contains(secretField))
         assertFalse(control.toString().contains(control.rawToken))
         assertTrue(control.toString().contains("<redacted>"))
+    }
+
+    @Test
+    fun everyRejectionInTheDifferentialCorpusHasATranslatableReason() {
+        // Each rejected token must carry a reason from string resources, so
+        // no parser path shows untranslated English (UiText.Raw) in the UI.
+        val stream = javaClass.classLoader?.getResourceAsStream("token_differential.json")
+        assertNotNull("token_differential.json not found on the test classpath", stream)
+        val cases = JSONArray(stream!!.bufferedReader().use { it.readText() })
+        val missing = mutableListOf<String>()
+        for (i in 0 until cases.length()) {
+            val parsed = TokenParser.parse(cases.getJSONObject(i).getString("token"))
+            val text = parsed.errorText
+            if (parsed.classification == TokenClassification.VALID_OFFICIAL_SHORT ||
+                parsed.classification == TokenClassification.VALID_OFFICIAL_RESOLVED
+            ) {
+                assertEquals("#$i valid token must have no error text", null, text)
+            } else if (text == null || text is UiText.Raw) {
+                missing += "#$i ${parsed.errorCode}: ${parsed.errorMessage}"
+            }
+        }
+        assertTrue(
+            "${missing.size} rejections have no translatable reason:\n" + missing.take(25).joinToString("\n"),
+            missing.isEmpty()
+        )
+    }
+
+    @Test
+    fun validationReasonsComeFromStringResources() {
+        assertEquals(TokenValidationState.Empty, TokenParser.validate(""))
+
+        val badPrefix = TokenParser.validate("TCabc") as TokenValidationState.Invalid
+        assertEquals(uiText(R.string.token_err_prefix), badPrefix.reason)
+        assertEquals(TokenErrorCode.ERR_INVALID_PREFIX, badPrefix.errorCode)
+
+        val padded = TokenParser.validate("tcAAAA=") as TokenValidationState.Invalid
+        assertEquals(uiText(R.string.token_err_base64_padded), padded.reason)
+
+        // An empty CBOR map ("tc" + base64url(0xA0)) is missing the node key.
+        val emptyMap = TokenParser.validate("tcoA") as TokenValidationState.Invalid
+        assertEquals(uiText(R.string.token_err_missing_node_key), emptyMap.reason)
+        assertEquals(TokenErrorCode.ERR_MISSING_NODE_KEY, emptyMap.errorCode)
+
+        // A CBOR array (0x80) is not a map: the strict reader's reason, with
+        // the major type passed as text so it keeps Latin digits.
+        val notMap = TokenParser.validate("tcgA") as TokenValidationState.Invalid
+        assertEquals(uiText(R.string.token_cbor_not_map, "4"), notMap.reason)
+        assertEquals(TokenErrorCode.ERR_NOT_MAP, notMap.errorCode)
     }
 
     companion object {

@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="token_invalid_format">Ongeldige tokenindeling</string>
+
+    <string name="token_region_embedded">Ingesloten DERP-map</string>
+    <string name="token_region_default">Standaard-DERP</string>
+    <string name="token_region_id">DERP-regio %1$s</string>
+
+    <string name="token_err_empty">token mag niet leeg zijn</string>
+    <string name="token_err_too_long">token overschrijdt de maximale lengte</string>
+    <string name="token_err_edge_whitespace">token mag niet beginnen of eindigen met witruimte</string>
+    <string name="token_err_interior_whitespace">token mag geen witruimte bevatten; verwijder regeleinden of spaties die bij het plakken zijn ontstaan</string>
+    <string name="token_err_prefix">token moet beginnen met exact het prefix \"tc\" in kleine letters</string>
+    <string name="token_err_empty_payload">payload van token mag niet leeg zijn</string>
+    <string name="token_err_base64_padded">Base64URL-padding \'=\' is niet toegestaan; upstream vereist base64.RawURLEncoding zonder padding</string>
+    <string name="token_err_base64_char">ongeldig teken in Base64URL-payload van token</string>
+    <string name="token_err_base64_length">ongeldige lengte voor Base64URL zonder padding (mod 4 is 1)</string>
+    <string name="token_err_base64_decode">ongeldige Base64URL-codering</string>
+    <string name="token_err_cbor_too_large">CBOR-payload overschrijdt de maximale grootte</string>
+    <string name="token_err_cbor_malformed">CBOR onjuist gevormd</string>
+
+    <string name="token_err_unknown_field">onbekend tokenveld</string>
+    <plurals name="token_err_node_key_size">
+        <item quantity="one">openbare nodesleutel \'p\' moet precies %1$d byte zijn</item>
+        <item quantity="other">openbare nodesleutel \'p\' moet precies %1$d bytes zijn</item>
+    </plurals>
+    <string name="token_err_node_key_zero">openbare nodesleutel mag niet uit alleen nulbytes bestaan</string>
+    <plurals name="token_err_disco_key_size">
+        <item quantity="one">openbare disco-sleutel \'k\' moet precies %1$d byte zijn</item>
+        <item quantity="other">openbare disco-sleutel \'k\' moet precies %1$d bytes zijn</item>
+    </plurals>
+    <string name="token_err_disco_key_zero">openbare disco-sleutel mag niet uit alleen nulbytes bestaan</string>
+    <plurals name="token_err_psk_size">
+        <item quantity="one">vooraf gedeelde sleutel \'q\' moet precies %1$d byte zijn</item>
+        <item quantity="other">vooraf gedeelde sleutel \'q\' moet precies %1$d bytes zijn</item>
+    </plurals>
+    <string name="token_err_psk_zero">vooraf gedeelde sleutel mag niet uit alleen nulbytes bestaan</string>
+    <string name="token_err_region_id_type">regio-ID \'i\' moet een positief geheel getal zijn</string>
+    <string name="token_err_region_id_range">regio-ID \'i\' moet tussen 1..65535 liggen</string>
+    <string name="token_err_legacy_region_range">numerieke verouderde regio \'r\' buiten bereik</string>
+    <string name="token_err_region_array_empty">ingesloten regio-array \'r\' mag niet leeg zijn</string>
+    <string name="token_err_structured_region">Ongeldige gestructureerde regio</string>
+    <string name="token_err_region_type">regio \'r\' moet een geheel getal (verouderd) of een array van DERP-regio\'s zijn</string>
+    <string name="token_err_exp_type">vervaltijdstempel moet een geheel getal zijn</string>
+    <string name="token_err_exp_range">vervaltijdstempel buiten bereik</string>
+    <string name="token_err_iat_type">tijdstempel van uitgifte moet een geheel getal zijn</string>
+    <string name="token_err_iat_range">tijdstempel van uitgifte buiten bereik</string>
+    <string name="token_err_missing_node_key">verplichte openbare nodesleutel \'p\' ontbreekt</string>
+    <string name="token_err_exp_before_iat">vervaltijdstempel mag niet eerder zijn dan tijdstempel van uitgifte</string>
+    <string name="token_err_synthetic_disco">synthetische disco-sleutel gelijk aan openbare nodesleutel is niet toegestaan</string>
+    <string name="token_err_expired">verbindingstoken is verlopen</string>
+    <string name="token_err_numeric_r_with_disco">officiële tokens met disco-sleutel moeten \'i\' of gestructureerde \'r\' gebruiken, geen numerieke \'r\'</string>
+    <string name="token_err_legacy_reissue">verouderd tokenschema met numerieke r heeft geen aparte disco-sleutel; opnieuw uitgeven vereist</string>
+    <string name="token_err_missing_disco_key">officieel token mist verplichte disco-sleutel \'k\'</string>
+    <string name="token_err_missing_region">regiospecificatie ontbreekt (geen \'i\' en geen geldige \'r\' aanwezig)</string>
+    <string name="token_err_derp_wire_type">ingesloten DERP-veld heeft een ongeldig upstream-wiretype</string>
+
+    <string name="token_err_region_entry_not_map">ingesloten regio-item moet een map zijn</string>
+    <string name="token_err_region_unknown_field">ingesloten regio heeft onbekend veld</string>
+    <string name="token_err_region_id_invalid_type">ongeldige regio-ID in ingesloten regio</string>
+    <string name="token_err_region_id_invalid">ingesloten regio heeft ongeldige regio-ID</string>
+    <string name="token_err_region_nodes_empty">ingesloten regio heeft lege nodes-array</string>
+    <string name="token_err_node_not_map">ingesloten DERP-node moet een map zijn</string>
+    <string name="token_err_node_insecure">InsecureForTests in ingesloten DERP-node is niet toegestaan</string>
+    <string name="token_err_node_unknown_field">ingesloten DERP-node heeft onbekend veld</string>
+    <string name="token_err_node_missing_host">ingesloten DERP-node mist verplichte HostName \'h\'</string>
+
+    <string name="token_derp_label_hostname">hostnaam</string>
+    <string name="token_err_endpoint_non_ascii">ingesloten DERP-%1$s bevat niet-ASCII-tekens</string>
+    <string name="token_err_endpoint_none">ingesloten DERP-%1$s mag niet \"none\" zijn</string>
+    <string name="token_err_endpoint_loopback_name">ingesloten DERP-%1$s is een loopbacknaam</string>
+    <string name="token_err_endpoint_colon">ingesloten DERP-%1$s bevat \':\' maar is geen geldig IP</string>
+    <string name="token_err_endpoint_embeds_ip">ingesloten DERP-%1$s bevat een IP-adres</string>
+    <string name="token_err_endpoint_loopback">ingesloten DERP-%1$s is een loopbackadres</string>
+    <string name="token_err_endpoint_unspecified">ingesloten DERP-%1$s is niet gespecificeerd</string>
+    <string name="token_err_endpoint_link_local">ingesloten DERP-%1$s is een link-local-adres</string>
+    <string name="token_err_endpoint_multicast">ingesloten DERP-%1$s is een multicastadres</string>
+    <string name="token_err_endpoint_ipv4_compatible">ingesloten DERP-%1$s gebruikt verouderd IPv4-compatibel IPv6</string>
+    <string name="token_err_endpoint_local_nat64">ingesloten DERP-%1$s gebruikt NAT64 voor lokaal gebruik</string>
+
+    <string name="token_cbor_eof">onverwacht EOF</string>
+    <string name="token_cbor_length_overflow">lengte-overloop</string>
+    <string name="token_cbor_indefinite">CBOR met onbepaalde lengte is niet toegestaan</string>
+    <string name="token_cbor_reserved_info">gereserveerde lengte-info: %1$s</string>
+    <string name="token_cbor_not_map">CBOR-map op hoogste niveau verwacht (major 5), kreeg %1$s</string>
+    <string name="token_cbor_indefinite_map">map met onbepaalde lengte niet toegestaan</string>
+    <string name="token_cbor_too_many_entries">te veel map-items</string>
+    <string name="token_cbor_key_not_text">map-sleutel moet een tekststring zijn</string>
+    <string name="token_cbor_key_too_long">lengte van map-sleutel overschrijdt limiet</string>
+    <string name="token_cbor_duplicate_key">dubbele map-sleutel in token</string>
+    <string name="token_cbor_unknown_field">onbekend tokenveld of alias</string>
+    <plurals name="token_cbor_trailing">
+        <item quantity="one">%1$d overtollige byte na CBOR-map</item>
+        <item quantity="other">%1$d overtollige bytes na CBOR-map</item>
+    </plurals>
+    <string name="token_cbor_invalid_utf8_text">CBOR-tekststring is geen geldige UTF-8</string>
+    <string name="token_cbor_invalid_utf8_key">geneste map-sleutel is geen geldige UTF-8</string>
+    <string name="token_cbor_depth">recursiediepte overschreden</string>
+    <string name="token_cbor_indefinite_items">items met onbepaalde lengte niet toegestaan</string>
+    <string name="token_cbor_bytes_too_long">bytestring te lang</string>
+    <string name="token_cbor_text_too_long">tekststring te lang</string>
+    <string name="token_cbor_array_too_large">array te groot</string>
+    <string name="token_cbor_nested_map_too_large">geneste map te groot</string>
+    <string name="token_cbor_nested_key_not_text">geneste sleutel moet een tekststring zijn</string>
+    <string name="token_cbor_nested_key_too_long">geneste map-sleutel overschrijdt maximale lengte</string>
+    <string name="token_cbor_nested_key_overrun">geneste sleutel overschrijdt resterende CBOR-bytes</string>
+    <string name="token_cbor_nested_duplicate">dubbele sleutel in geneste map</string>
+    <string name="token_cbor_float">drijvendekommagetallen niet toegestaan</string>
+    <string name="token_cbor_simple_value">niet-ondersteunde simple value: %1$s</string>
+    <string name="token_cbor_major_type">niet-ondersteund major type: %1$s</string>
+
+    <string name="dns_err_empty">IP van DNS-server mag niet leeg zijn</string>
+    <string name="dns_err_plain_ip">Voer een numeriek IP in zonder haakjes, poorten, paden, zones of CIDR-prefixen</string>
+    <string name="dns_err_no_port">Voer een numeriek IP in zonder poorten, paden, zones of CIDR-prefixen</string>
+    <string name="dns_err_domain">Domeinnamen kunnen niet als IP van DNS-server worden gebruikt</string>
+    <string name="dns_err_format">Ongeldige indeling van IP-adres</string>
+    <string name="dns_err_ipv4_octet_count">IPv4-adres moet precies 4 octetten bevatten</string>
+    <string name="dns_err_ipv4_octet_invalid">Ongeldig octet in IPv4-adres: ‘%1$s’</string>
+    <string name="dns_err_ipv4_octet_non_numeric">Niet-numeriek octet: ‘%1$s’</string>
+    <string name="dns_err_ipv4_leading_zero">Voorloopnullen zijn niet toegestaan in IPv4-octetten</string>
+    <string name="dns_err_ipv4_octet_range">Octet buiten bereik (0-255): %1$s</string>
+    <string name="dns_err_this_network">0.0.0.0/8 kan niet als DNS-server worden gebruikt</string>
+    <string name="dns_err_loopback">Loopbackadres kan niet als DNS-server in de tunnel worden gebruikt</string>
+    <string name="dns_err_multicast">Multicastadres kan niet als DNS-server worden gebruikt</string>
+    <string name="dns_err_reserved">Gereserveerd IPv4-adres kan niet als DNS-server worden gebruikt</string>
+    <string name="dns_err_private">Privé-%1$s-adres kan niet als DNS-server in de tunnel worden gebruikt (gateway weigert privébestemmingen)</string>
+    <string name="dns_err_cgnat">Carrier-grade NAT-adres 100.64.0.0/10 kan niet als DNS-server in de tunnel worden gebruikt</string>
+    <string name="dns_err_link_local">Link-local-adres 169.254.0.0/16 kan niet als DNS-server worden gebruikt</string>
+    <string name="dns_err_special_purpose">IPv4-adres voor speciale doeleinden kan niet als DNS-server worden gebruikt</string>
+    <string name="dns_err_documentation_ipv4">IPv4-documentatieadres kan niet als DNS-server worden gebruikt</string>
+    <string name="dns_err_ipv6_format">Ongeldige indeling van IPv6-adres</string>
+    <string name="dns_err_ipv6_unspecified">:: kan niet als DNS-server worden gebruikt</string>
+    <string name="dns_err_ipv6_loopback">IPv6-loopback (::1) kan niet als DNS-server in de tunnel worden gebruikt</string>
+    <string name="dns_err_ipv6_multicast">IPv6-multicastadres kan niet als DNS-server worden gebruikt</string>
+    <string name="dns_err_ipv6_link_local">IPv6-link-local-adres kan niet als DNS-server worden gebruikt</string>
+    <string name="dns_err_ipv6_unique_local">IPv6-unique-local-adres kan niet als DNS-server worden gebruikt</string>
+    <string name="dns_err_ipv6_site_local">IPv6-site-local-adres kan niet als DNS-server worden gebruikt</string>
+    <string name="dns_err_ipv4_compatible">IPv4-compatibel IPv6-adres kan niet als DNS-server worden gebruikt</string>
+    <string name="dns_err_discard_only">Discard-only-adres 100::/64 kan niet als DNS-server worden gebruikt</string>
+    <string name="dns_err_documentation_ipv6">Documentatieadres %1$s kan niet als DNS-server worden gebruikt</string>
+    <string name="dns_err_6to4">6to4-adres 2002::/16 kan niet als DNS-server worden gebruikt</string>
+    <string name="dns_err_teredo">Teredo-adres 2001::/32 kan niet als DNS-server worden gebruikt</string>
+    <string name="dns_err_local_nat64">NAT64-adres voor lokaal gebruik 64:ff9b:1::/48 kan niet als DNS-server worden gebruikt</string>
+    <string name="dns_gateway_no_ipv6">DNS-server %1$s is IPv6, maar deze gateway heeft geen IPv6-internet. Gebruik een IPv4-DNS-server zoals 1.1.1.1.</string>
+
+    <string name="qr_invalid_dimensions">Ongeldige afmetingen van QR-afbeelding</string>
+    <string name="qr_not_found">Geen QR-code gevonden in de afbeelding.</string>
+    <string name="qr_exactly_one">De afbeelding moet precies één QR-code bevatten.</string>
+    <string name="qr_not_from_picker">De afbeelding moet uit de afbeeldingenkiezer komen.</string>
+    <string name="qr_cannot_open">Kan de QR-afbeelding niet openen.</string>
+    <string name="qr_unsupported_image">Dit bestand is geen ondersteunde afbeelding.</string>
+    <string name="qr_too_many_pixels">De afbeelding heeft te veel pixels. Gebruik een kleinere afbeelding of een screenshot van de QR-code.</string>
+    <string name="qr_too_large_for_device">De afbeelding is te groot om op dit apparaat te lezen.</string>
+    <string name="qr_file_too_large">QR-afbeelding is te groot (maximaal 16 MB).</string>
+    <string name="qr_cannot_decode">Kan de QR-afbeelding niet decoderen.</string>
+    <string name="qr_cannot_resize">QR-afbeelding kan niet veilig worden verkleind.</string>
+
+    <string name="profile_unreadable">Opgeslagen gateways kunnen nu niet worden ontsleuteld en zijn daarom ongewijzigd gelaten. Start de app opnieuw; als dit blijft gebeuren, wis je de opslag van de app in de Android-instellingen en koppel je opnieuw.</string>
+    <string name="profile_invalid_dns">Ongeldige DNS-resolver: %1$s</string>
+    <string name="profile_token_expired_on">Dit gatewaytoken is verlopen op %1$s</string>
+    <string name="profile_token_legacy">Verouderd tokenschema heeft geen aparte disco-sleutel; opnieuw uitgeven vereist</string>
+    <string name="profile_token_empty">Verbindingstoken mag niet leeg zijn</string>
+    <string name="profile_save_failed">Kan gatewayprofiel niet veilig opslaan</string>
+    <string name="profile_select_failed">De gateway is opgeslagen maar kan niet worden geselecteerd</string>
+    <string name="profile_not_found">Profiel niet gevonden</string>
+    <string name="profile_dns_save_failed">Kan DNS-instellingen niet veilig opslaan</string>
+</resources>

@@ -10,6 +10,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -56,6 +57,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -63,6 +65,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.tailcat.vpn.R
+import com.tailcat.vpn.core.model.TunnelState
 import com.tailcat.vpn.TailcatApplication
 import com.tailcat.vpn.service.ExitNodeUiState
 import com.tailcat.vpn.ui.screens.home.HomeScreen
@@ -71,6 +75,7 @@ import com.tailcat.vpn.ui.screens.settings.SettingsSubScreen
 import com.tailcat.vpn.ui.screens.share.ShareScreen
 import com.tailcat.vpn.ui.screens.speedtest.SpeedTestScreen
 import com.tailcat.vpn.ui.theme.AccentMint
+import com.tailcat.vpn.ui.theme.ActiveBlue
 import com.tailcat.vpn.ui.theme.BgDark
 import com.tailcat.vpn.ui.theme.BorderSubtle
 import com.tailcat.vpn.ui.theme.SurfaceBar
@@ -105,10 +110,10 @@ internal fun SecureWindowWhile(enabled: Boolean) {
     }
 }
 
-private enum class TopTab(val route: String, val label: String, val icon: ImageVector) {
-    CONNECT("home", "Connect", Icons.Default.Shield),
-    SHARE("share", "Share", Icons.Default.Share),
-    SETTINGS("settings", "Settings", Icons.Default.Settings)
+private enum class TopTab(val route: String, @StringRes val labelRes: Int, val icon: ImageVector) {
+    CONNECT("home", R.string.home_tab_connect, Icons.Default.Shield),
+    SHARE("share", R.string.home_tab_share, Icons.Default.Share),
+    SETTINGS("settings", R.string.home_tab_settings, Icons.Default.Settings)
 }
 
 class MainActivity : ComponentActivity() {
@@ -140,6 +145,10 @@ class MainActivity : ComponentActivity() {
                         .collectAsStateWithLifecycle()
                     val isSharing = exitNodeState is ExitNodeUiState.Starting ||
                         exitNodeState is ExitNodeUiState.Sharing
+                    val tunnelState by TailcatApplication.instance.tunnelController.tunnelState
+                        .collectAsStateWithLifecycle()
+                    val isConnected = tunnelState == TunnelState.CONNECTED ||
+                        tunnelState == TunnelState.DEGRADED
 
                     LaunchedEffect(requestedScreen.value) {
                         requestedScreen.value?.let { wanted ->
@@ -169,6 +178,7 @@ class MainActivity : ComponentActivity() {
                                 TailcatBottomBar(
                                     currentRoute = currentScreen,
                                     isSharing = isSharing,
+                                    isConnected = isConnected,
                                     onSelect = { route ->
                                         settingsSubScreen = null
                                         currentScreen = route
@@ -260,6 +270,7 @@ class MainActivity : ComponentActivity() {
 private fun TailcatBottomBar(
     currentRoute: String,
     isSharing: Boolean,
+    isConnected: Boolean,
     onSelect: (String) -> Unit
 ) {
     Column(
@@ -277,7 +288,13 @@ private fun TailcatBottomBar(
         ) {
             TopTab.entries.forEach { tab ->
                 val isSelected = currentRoute == tab.route
-                val iconTint = if (isSelected) AccentMint else TextMuted
+                val isActive = (tab == TopTab.CONNECT && isConnected) ||
+                    (tab == TopTab.SHARE && isSharing)
+                val iconTint = when {
+                    isActive -> ActiveBlue
+                    isSelected -> AccentMint
+                    else -> TextMuted
+                }
                 val labelTint = if (isSelected) TextPrimary else TextMuted
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -301,13 +318,13 @@ private fun TailcatBottomBar(
                                 modifier = Modifier
                                     .size(7.dp)
                                     .align(Alignment.TopEnd)
-                                    .background(AccentMint, CircleShape)
+                                    .background(ActiveBlue, CircleShape)
                             )
                         }
                     }
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        text = tab.label,
+                        text = stringResource(tab.labelRes),
                         color = labelTint,
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium

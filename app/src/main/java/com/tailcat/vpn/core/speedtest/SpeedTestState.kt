@@ -2,6 +2,7 @@ package com.tailcat.vpn.core.speedtest
 
 import com.tailcat.vpn.core.model.NetworkMetrics
 import com.tailcat.vpn.core.model.TunnelState
+import com.tailcat.vpn.ui.text.UiText
 import java.util.Locale
 
 /**
@@ -31,10 +32,12 @@ data class SpeedTestResult(
     val uploadMbps: Double = 0.0,
     val progress: Float = 0f, // 0.0 to 1.0
     val currentSpeedGauge: Double = 0.0,
-    val errorMessage: String? = null,
+    /** Sanitized failure text (engine messages stay raw inside it). */
+    val errorMessage: UiText? = null,
     val viaGateway: Boolean = false,
     val failedStage: SpeedTestStage? = null,
-    val stageDetail: String? = null,
+    /** Which measurement was running, for findings and the report. */
+    val stageDetail: UiText? = null,
     val findings: List<TroubleshootFinding> = emptyList(),
     val metricsSnapshot: NetworkMetrics? = null,
     val tunnelState: TunnelState = TunnelState.DISCONNECTED

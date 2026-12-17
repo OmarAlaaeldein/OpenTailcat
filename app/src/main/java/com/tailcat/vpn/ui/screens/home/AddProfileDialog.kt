@@ -32,6 +32,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -52,6 +53,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -66,14 +68,23 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.common.BitMatrix
 import com.google.zxing.qrcode.QRCodeWriter
+import com.tailcat.vpn.R
 import com.tailcat.vpn.TailcatApplication
 import com.tailcat.vpn.core.dns.DnsValidationResult
 import com.tailcat.vpn.core.dns.DnsValidator
 import com.tailcat.vpn.core.model.DnsPolicy
 import com.tailcat.vpn.core.model.GatewayProfile
+import com.tailcat.vpn.core.token.ParsedToken
 import com.tailcat.vpn.core.qr.QrImageImporter
 import com.tailcat.vpn.core.token.TokenParser
 import com.tailcat.vpn.core.token.TokenValidationState
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.UiTextException
+import com.tailcat.vpn.ui.text.asString
+import com.tailcat.vpn.ui.text.ltr
+import com.tailcat.vpn.ui.text.ltrContent
+import com.tailcat.vpn.ui.text.toUiText
+import com.tailcat.vpn.ui.text.uiText
 import com.tailcat.vpn.ui.theme.AccentMint
 import com.tailcat.vpn.ui.theme.TailcatButtons
 import com.tailcat.vpn.ui.theme.BorderSubtle
@@ -104,7 +115,7 @@ fun AddProfileDialog(
     var dnsPolicy by rememberSaveable {
         mutableStateOf(DnsPolicy.PROFILE_RESOLVER)
     }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var errorMessage by remember { mutableStateOf<UiText?>(null) }
     var showQr by remember { mutableStateOf(false) }
     var importingQr by remember { mutableStateOf(false) }
     val context = LocalContext.current
@@ -118,10 +129,12 @@ fun AddProfileDialog(
                     errorMessage = null
                 } catch (cancelled: CancellationException) {
                     throw cancelled
+                } catch (error: UiTextException) {
+                    errorMessage = error.text
                 } catch (error: IllegalArgumentException) {
-                    errorMessage = error.message ?: "Could not import the QR image."
+                    errorMessage = error.toUiText(R.string.home_pair_qr_import_failed)
                 } catch (_: Exception) {
-                    errorMessage = "The QR image could not be read. Use another image or paste the token."
+                    errorMessage = uiText(R.string.home_pair_qr_unreadable)
                 } finally {
                     importingQr = false
                 }
@@ -142,12 +155,12 @@ fun AddProfileDialog(
         properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn),
         containerColor = SurfaceElevated,
         title = {
-            Text("Pair gateway token", color = TextPrimary)
+            Text(stringResource(R.string.home_pair_title), color = TextPrimary)
         },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Text(
-                    text = "Paste a Tailcat connection token (tc...) to add a gateway profile.",
+                    text = stringResource(R.string.home_pair_intro),
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextSecondary
                 )
@@ -166,13 +179,13 @@ fun AddProfileDialog(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 imageVector = Icons.Default.WarningAmber,
-                                contentDescription = "Offline Notice",
+                                contentDescription = stringResource(R.string.home_pair_offline_icon),
                                 tint = YellowWarning,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "The device is offline. The token will be saved locally; an internet connection is required to connect.",
+                                text = stringResource(R.string.home_pair_offline_notice),
                                 style = MaterialTheme.typography.bodySmall.copy(
                                     color = YellowWarning,
                                     fontSize = 11.sp
@@ -190,7 +203,9 @@ fun AddProfileDialog(
                         tokenInput = it
                         errorMessage = null
                     },
-                    label = { Text("Connection token (tc...)") },
+                    label = { Text(stringResource(R.string.home_pair_token_label)) },
+                    // Tokens are Base64URL text; keep them left to right in RTL layouts.
+                    textStyle = LocalTextStyle.current.ltrContent(),
                     // The keyboard type does not mask the field in Compose.
                     visualTransformation = if (showToken) {
                         VisualTransformation.None
@@ -205,7 +220,9 @@ fun AddProfileDialog(
                                 } else {
                                     Icons.Default.Visibility
                                 },
-                                contentDescription = if (showToken) "Hide token" else "Show token",
+                                contentDescription = stringResource(
+                                    if (showToken) R.string.home_pair_hide_token else R.string.home_pair_show_token
+                                ),
                                 tint = TextSecondary
                             )
                         }
@@ -217,7 +234,7 @@ fun AddProfileDialog(
                     ),
                     supportingText = {
                         Text(
-                            "Generated by an exit gateway (for example, tailcat serve exit-node)",
+                            stringResource(R.string.home_pair_token_hint),
                             fontSize = 11.sp,
                             color = TextMuted
                         )
@@ -235,13 +252,13 @@ fun AddProfileDialog(
                             try {
                                 imagePicker.launch("image/*")
                             } catch (_: ActivityNotFoundException) {
-                                errorMessage = "No image picker is available. Paste the token."
+                                errorMessage = uiText(R.string.home_pair_no_image_picker)
                             }
                         },
                         modifier = Modifier.weight(1f).height(40.dp)
                     ) {
                         Text(
-                            if (importingQr) "Reading QR…" else "Import QR image",
+                            stringResource(if (importingQr) R.string.home_pair_reading_qr else R.string.home_pair_import_qr),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             softWrap = false
@@ -252,11 +269,16 @@ fun AddProfileDialog(
                         enabled = !importingQr && validationState is TokenValidationState.Valid,
                         modifier = Modifier.weight(1f).height(40.dp)
                     ) {
-                        Text("Show QR", maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
+                        Text(
+                            stringResource(R.string.home_pair_show_qr),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            softWrap = false
+                        )
                     }
                 }
                 Text(
-                    "Select a QR image. It is decoded on this device; camera access is not required.",
+                    stringResource(R.string.home_pair_qr_hint),
                     color = TextMuted,
                     fontSize = 11.sp
                 )
@@ -265,7 +287,7 @@ fun AddProfileDialog(
                 OutlinedTextField(
                     value = nameInput,
                     onValueChange = { if (it.length <= 64) nameInput = it },
-                    label = { Text("Gateway name (optional)") },
+                    label = { Text(stringResource(R.string.home_pair_name_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -277,17 +299,21 @@ fun AddProfileDialog(
                         dnsInput = it
                         errorMessage = null
                     },
-                    label = { Text("DNS resolver IP") },
+                    label = { Text(stringResource(R.string.home_pair_dns_label)) },
+                    // IP addresses keep their own order in RTL layouts.
+                    textStyle = LocalTextStyle.current.ltrContent(),
                     supportingText = {
                         if (dnsValidation is DnsValidationResult.Invalid) {
-                            Text(dnsValidation.reason, color = RedDegraded, fontSize = 11.sp)
+                            Text(dnsValidation.reason.asString(), color = RedDegraded, fontSize = 11.sp)
                         } else {
                             Text(
-                                if (dnsPolicy == DnsPolicy.FORCED_RESOLVER) {
-                                    "Forced resolver: all tunnel DNS queries use this address"
-                                } else {
-                                    "Profile resolver: DNS queries follow the tunnel destination"
-                                },
+                                stringResource(
+                                    if (dnsPolicy == DnsPolicy.FORCED_RESOLVER) {
+                                        R.string.home_pair_dns_forced_hint
+                                    } else {
+                                        R.string.home_pair_dns_profile_hint
+                                    }
+                                ),
                                 color = TextMuted,
                                 fontSize = 11.sp
                             )
@@ -300,9 +326,9 @@ fun AddProfileDialog(
                 Spacer(modifier = Modifier.height(8.dp))
                 Column(modifier = Modifier.fillMaxWidth()) {
                     listOf(
-                        DnsPolicy.PROFILE_RESOLVER to "Profile resolver",
-                        DnsPolicy.FORCED_RESOLVER to "Forced resolver"
-                    ).forEach { (policy, label) ->
+                        DnsPolicy.PROFILE_RESOLVER to R.string.home_pair_dns_profile_option,
+                        DnsPolicy.FORCED_RESOLVER to R.string.home_pair_dns_forced_option
+                    ).forEach { (policy, labelRes) ->
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
@@ -322,7 +348,11 @@ fun AddProfileDialog(
                                 )
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(label, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                            Text(
+                                stringResource(labelRes),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSecondary
+                            )
                         }
                     }
                 }
@@ -333,7 +363,7 @@ fun AddProfileDialog(
 
                 if (errorMessage != null) {
                     Spacer(modifier = Modifier.height(6.dp))
-                    Text(errorMessage!!, color = RedDegraded, fontSize = 12.sp)
+                    Text(errorMessage!!.asString(), color = RedDegraded, fontSize = 12.sp)
                 }
             }
         },
@@ -344,18 +374,19 @@ fun AddProfileDialog(
                     if (result.isSuccess) {
                         onDismiss()
                     } else {
-                        errorMessage = result.exceptionOrNull()?.message ?: "Invalid profile"
+                        errorMessage = result.exceptionOrNull()?.toUiText(R.string.home_pair_invalid_profile)
+                            ?: uiText(R.string.home_pair_invalid_profile)
                     }
                 },
                 colors = TailcatButtons.filled(),
                 enabled = !importingQr && validationState is TokenValidationState.Valid && dnsValidation is DnsValidationResult.Valid
             ) {
-                Text("Save and pair")
+                Text(stringResource(R.string.home_pair_save))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = TextSecondary)
+                Text(stringResource(R.string.common_cancel), color = TextSecondary)
             }
         }
     )
@@ -371,7 +402,14 @@ private fun TokenValidationPreview(validationState: TokenValidationState) {
     when (validationState) {
         is TokenValidationState.Valid -> {
             val parsed = validationState.parsed
-            val expText = if (parsed.expirationFormatted != null) " • Exp: ${parsed.expirationFormatted}" else ""
+            val region = parsed.regionLabel.asString()
+            val key = ltr(parsed.serverKeyShort)
+            val expiry = parsed.expirationFormatted
+            val summary = if (expiry != null) {
+                stringResource(R.string.home_token_summary_with_expiry, region, key, expiry)
+            } else {
+                stringResource(R.string.home_token_summary, region, key)
+            }
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -383,13 +421,13 @@ private fun TokenValidationPreview(validationState: TokenValidationState) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Default.CheckCircle,
-                        contentDescription = "Valid",
+                        contentDescription = stringResource(R.string.home_token_valid_icon),
                         tint = EmeraldConnected,
                         modifier = Modifier.size(14.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "${parsed.regionDisplayName} • Key: ${parsed.serverKeyShort}$expText",
+                        text = summary,
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = EmeraldConnected,
                             fontSize = 11.sp,
@@ -411,13 +449,13 @@ private fun TokenValidationPreview(validationState: TokenValidationState) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Default.ErrorOutline,
-                        contentDescription = "Expired",
+                        contentDescription = stringResource(R.string.home_token_expired_icon),
                         tint = RedDegraded,
                         modifier = Modifier.size(14.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "This token expired on ${validationState.expiredDate}. Request a new token.",
+                        text = stringResource(R.string.home_token_expired_on, validationState.expiredDate),
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = RedDegraded,
                             fontSize = 11.sp,
@@ -439,13 +477,13 @@ private fun TokenValidationPreview(validationState: TokenValidationState) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Default.WarningAmber,
-                        contentDescription = "Reissue Required",
+                        contentDescription = stringResource(R.string.home_token_reissue_icon),
                         tint = YellowWarning,
                         modifier = Modifier.size(14.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "This token uses a legacy format without a disco key. The gateway must issue a new token.",
+                        text = stringResource(R.string.home_token_legacy),
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = YellowWarning,
                             fontSize = 11.sp,
@@ -467,13 +505,13 @@ private fun TokenValidationPreview(validationState: TokenValidationState) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Default.ErrorOutline,
-                        contentDescription = "Invalid",
+                        contentDescription = stringResource(R.string.home_token_invalid_icon),
                         tint = RedDegraded,
                         modifier = Modifier.size(14.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = validationState.reason,
+                        text = validationState.reason.asString(),
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = RedDegraded,
                             fontSize = 11.sp
@@ -502,19 +540,27 @@ internal fun TokenQrDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn),
-        title = { Text(if (profileName != null) "Gateway token: $profileName" else "Gateway token") },
+        title = {
+            Text(
+                if (profileName != null) {
+                    stringResource(R.string.home_qr_title_named, profileName)
+                } else {
+                    stringResource(R.string.home_qr_title)
+                }
+            )
+        },
         text = {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Scanning this code reveals the gateway token. Share it only with trusted recipients.")
+                Text(stringResource(R.string.home_qr_warning))
                 Spacer(Modifier.height(16.dp))
                 if (matrix == null) {
-                    Text("This token is too large to display as a QR code.")
+                    Text(stringResource(R.string.home_qr_too_large))
                 } else {
                     QrMatrixCanvas(matrix, Modifier.fillMaxWidth().height(280.dp))
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } }
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) } }
     )
 }
 

@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="home_tab_connect">Conectare</string>
+    <string name="home_tab_share">Partajare</string>
+    <string name="home_tab_settings">Setări</string>
+
+    <string name="home_network_benchmark">Test de rețea</string>
+    <string name="home_alert_offline">Nu există conexiune la internet. Conectați-vă la Wi-Fi sau la datele mobile.</string>
+    <string name="home_alert_sharing">Nodul de ieșire partajează conexiunea acestui telefon.</string>
+    <string name="home_alert_sharing_manage">Gestionați</string>
+
+    <string name="home_vpn_permission_denied">Permisiunea VPN nu a fost acordată. Nu s-a pornit nicio conexiune.</string>
+    <string name="home_vpn_permission_request_failed">Android nu a putut solicita permisiunea VPN.</string>
+    <string name="home_refresh_ip_offline">Adresa IP nu poate fi actualizată cât timp dispozitivul este offline.</string>
+    <string name="home_profile_select_failed">Selecția gateway-ului nu a putut fi salvată. Gateway-ul anterior rămâne selectat.</string>
+    <string name="home_gateway_changed">Gateway schimbat. Conectați-vă pentru a porni noul tunel.</string>
+    <string name="home_gateway_updated">Gateway actualizat. Deconectați-vă și reconectați-vă pentru a folosi noul token.</string>
+    <string name="home_profile_deleted">Profilul gateway-ului a fost șters.</string>
+
+    <string name="home_add_gateway">Adăugați un gateway</string>
+    <string name="home_profile_selector_desc">Profil, %1$s, Selectați</string>
+    <string name="home_profile_selector_desc_empty">Profil, Niciun gateway asociat, Selectați</string>
+    <string name="home_profiles_title">Profiluri de gateway</string>
+    <string name="home_profiles_subtitle">Selectați un gateway salvat sau asociați un token nou.</string>
+    <string name="home_profile_default_relay">Releu implicit</string>
+    <string name="home_profile_subtitle_with_key">%1$s · cheie %2$s</string>
+    <string name="home_profile_selected">Selectat</string>
+    <string name="home_profile_show_qr">Afișați codul QR pentru %1$s</string>
+    <string name="home_profile_delete">Ștergeți %1$s</string>
+
+    <string name="home_delete_profile_title">Ștergeți %1$s?</string>
+    <string name="home_delete_profile_title_with_key">Ștergeți %1$s (%2$s)?</string>
+    <string name="home_delete_profile_body">Tokenul va fi eliminat de pe acest dispozitiv și nu va mai putea fi recuperat aici. O conexiune activă la acest gateway va fi întreruptă.</string>
+
+    <string name="home_pair_title">Asociați tokenul gateway-ului</string>
+    <string name="home_pair_intro">Inserați un token de conexiune Tailcat (tc...) pentru a adăuga un profil de gateway.</string>
+    <string name="home_pair_offline_icon">Notificare offline</string>
+    <string name="home_pair_offline_notice">Dispozitivul este offline. Tokenul va fi salvat local; pentru conectare este necesară o conexiune la internet.</string>
+    <string name="home_pair_token_label">Token de conexiune (tc...)</string>
+    <string name="home_pair_show_token">Afișați tokenul</string>
+    <string name="home_pair_hide_token">Ascundeți tokenul</string>
+    <string name="home_pair_token_hint">Generat de un gateway de ieșire (de exemplu, tailcat serve exit-node)</string>
+    <string name="home_pair_no_image_picker">Nu este disponibil niciun selector de imagini. Inserați tokenul.</string>
+    <string name="home_pair_reading_qr">Se citește codul QR…</string>
+    <string name="home_pair_import_qr">Importați imagine QR</string>
+    <string name="home_pair_show_qr">Afișați QR</string>
+    <string name="home_pair_qr_hint">Selectați o imagine QR. Este decodificată pe acest dispozitiv; accesul la cameră nu este necesar.</string>
+    <string name="home_pair_qr_import_failed">Imaginea QR nu a putut fi importată.</string>
+    <string name="home_pair_qr_unreadable">Imaginea QR nu a putut fi citită. Folosiți altă imagine sau inserați tokenul.</string>
+    <string name="home_pair_name_label">Numele gateway-ului (opțional)</string>
+    <string name="home_pair_dns_label">IP-ul resolverului DNS</string>
+    <string name="home_pair_dns_forced_hint">Resolver forțat: toate interogările DNS din tunel folosesc această adresă</string>
+    <string name="home_pair_dns_profile_hint">Resolverul profilului: interogările DNS urmează destinația din tunel</string>
+    <string name="home_pair_dns_profile_option">Resolverul profilului</string>
+    <string name="home_pair_dns_forced_option">Resolver forțat</string>
+    <string name="home_pair_invalid_profile">Profil nevalid</string>
+    <string name="home_pair_save">Salvați și asociați</string>
+
+    <string name="home_token_valid_icon">Valid</string>
+    <string name="home_token_expired_icon">Expirat</string>
+    <string name="home_token_reissue_icon">Necesită reemitere</string>
+    <string name="home_token_invalid_icon">Nevalid</string>
+    <string name="home_token_summary">%1$s • Cheie: %2$s</string>
+    <string name="home_token_summary_with_expiry">%1$s • Cheie: %2$s • Exp.: %3$s</string>
+    <string name="home_token_expired_on">Acest token a expirat pe %1$s. Solicitați un token nou.</string>
+    <string name="home_token_legacy">Acest token folosește un format vechi, fără cheie disco. Gateway-ul trebuie să emită un token nou.</string>
+
+    <string name="home_qr_title">Tokenul gateway-ului</string>
+    <string name="home_qr_title_named">Tokenul gateway-ului: %1$s</string>
+    <string name="home_qr_warning">Scanarea acestui cod dezvăluie tokenul gateway-ului. Partajați-l doar cu persoane de încredere.</string>
+    <string name="home_qr_too_large">Acest token este prea mare pentru a fi afișat drept cod QR.</string>
+
+    <string name="home_power_connect">Conectați VPN</string>
+    <string name="home_power_disconnect">Deconectați VPN</string>
+    <string name="home_state_disconnected">deconectat</string>
+    <string name="home_state_connecting">se conectează</string>
+    <string name="home_state_connected">conectat</string>
+    <string name="home_state_reconnecting">se reconectează</string>
+    <string name="home_state_degraded">degradat</string>
+
+    <string name="home_status_offline">Offline</string>
+    <string name="home_status_engine_unavailable">Motor indisponibil</string>
+    <string name="home_status_connected">Conectat</string>
+    <string name="home_status_connecting">Se conectează…</string>
+    <string name="home_status_reconnecting">Se reconectează…</string>
+    <string name="home_status_degraded">Degradat</string>
+    <string name="home_status_not_connected">Neconectat</string>
+    <string name="home_subtitle_no_internet">Nu există conexiune la internet</string>
+    <string name="home_subtitle_vpn_disabled">VPN dezactivat</string>
+    <string name="home_subtitle_tunnel_active">Tunel WireGuard activ</string>
+    <string name="home_subtitle_establishing">Se stabilește tunelul</string>
+    <string name="home_subtitle_restoring">Se restabilește sesiunea gateway-ului</string>
+    <string name="home_gateway_not_responding">Gateway-ul nu răspunde</string>
+    <string name="home_subtitle_ready">Gata de conectare</string>
+    <string name="home_subtitle_tap_to_pair">Atingeți pentru a asocia un gateway</string>
+
+    <string name="home_transport_disconnected">Deconectat</string>
+    <string name="home_transport_direct_p2p">P2P direct</string>
+    <string name="home_transport_derp_relay">Releu DERP</string>
+    <string name="home_region_id">Regiunea %1$s</string>
+    <string name="home_rtt_no_reply">fără răspuns</string>
+    <string name="home_rtt_no_reply_for">fără răspuns de %1$ss</string>
+    <string name="home_rtt_silent_for">tăcut %1$ss</string>
+
+    <string name="home_route_this_device">Acest dispozitiv</string>
+    <string name="home_refresh_ip">Actualizați IP-ul</string>
+    <string name="home_route_no_gateway">Niciun gateway</string>
+    <string name="home_route_pair_token">Asociați un token tc…</string>
+    <string name="home_route_default_region">Implicit</string>
+    <string name="home_route_handshaking">Se negociază conexiunea…</string>
+    <string name="home_route_starting_tun">Se pornește TUN</string>
+    <string name="home_exit_ip">IP de ieșire</string>
+    <string name="home_device_ip">IP-ul dispozitivului</string>
+    <string name="home_checking">Se verifică…</string>
+    <string name="home_audit_failed">Verificare nereușită</string>
+    <string name="home_pending">În așteptare</string>
+    <string name="home_egress_unavailable_cause">indisponibil (%1$s)</string>
+    <string name="home_ip_not_checked">Neverificat</string>
+    <string name="home_ip_unavailable">Indisponibil</string>
+
+    <string name="home_details">Detalii</string>
+    <string name="home_show_details">Afișați detaliile conexiunii</string>
+    <string name="home_policy_dns">DNS %1$s · %2$s</string>
+    <string name="home_policy_dns_forced">Forțat</string>
+    <string name="home_policy_dns_profile">Profil</string>
+    <plurals name="home_policy_apps_bypass">
+        <item quantity="one">%d aplicație ocolește VPN-ul</item>
+        <item quantity="few">%d aplicații ocolesc VPN-ul</item>
+        <item quantity="other">%d de aplicații ocolesc VPN-ul</item>
+    </plurals>
+    <plurals name="home_policy_countries_blocked">
+        <item quantity="one">%d țară blocată</item>
+        <item quantity="few">%d țări blocate</item>
+        <item quantity="other">%d de țări blocate</item>
+    </plurals>
+    <string name="home_policy_tcp_only">Doar TCP</string>
+    <string name="home_policy_ipv4_only">Doar IPv4</string>
+    <string name="home_policy_always_on">Activat permanent</string>
+
+    <string name="home_details_title">Detaliile conexiunii</string>
+    <string name="home_detail_status">Stare</string>
+    <string name="home_detail_transport">Transport</string>
+    <string name="home_detail_latency">Latență (Disco)</string>
+    <string name="home_detail_downloaded">Descărcat</string>
+    <string name="home_detail_uploaded">Încărcat</string>
+    <plurals name="home_detail_mtu_bytes">
+        <item quantity="one">%1$s octet</item>
+        <item quantity="few">%1$s octeți</item>
+        <item quantity="other">%1$s de octeți</item>
+    </plurals>
+    <string name="home_detail_tunnel_ipv4">IPv4 al tunelului</string>
+    <string name="home_detail_tunnel_ipv6">IPv6 al tunelului</string>
+    <string name="home_detail_confirmed_exit_ip">IP de ieșire confirmat</string>
+    <string name="home_detail_dns_queries">Interogări DNS necriptate</string>
+    <string name="home_detail_policy_rejections">Respingeri conform politicii</string>
+</resources>

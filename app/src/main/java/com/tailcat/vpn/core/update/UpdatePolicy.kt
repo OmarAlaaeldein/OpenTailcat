@@ -1,11 +1,15 @@
 package com.tailcat.vpn.core.update
 
 import com.tailcat.vpn.BuildConfig
+import com.tailcat.vpn.R
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.uiText
 import java.net.URI
 
 /**
  * Pure checks the in-app updater applies before it downloads or offers to
- * install a release APK. Kept free of Android types so they run on the JVM.
+ * install a release APK. Kept free of Android types so they run on the JVM;
+ * refusal reasons are [UiText] so the UI shows them in the user's language.
  */
 object UpdatePolicy {
 
@@ -57,11 +61,11 @@ object UpdatePolicy {
     fun isSafeApkName(name: String): Boolean = APK_NAME.matches(name) && !name.startsWith(".")
 
     /** Returns null when [asset] may be downloaded, otherwise the reason to refuse. */
-    fun assetRejection(asset: ReleaseAsset): String? = when {
-        !isSafeApkName(asset.name) -> "The release asset has an unexpected name."
-        asset.size <= 0 || asset.size > MAX_APK_BYTES -> "The release asset has an unexpected size."
-        asset.sha256 == null -> "The release has no SHA-256 digest. The download was refused."
-        !isAllowedDownloadUrl(asset.browserDownloadUrl) -> "The release asset is not hosted on GitHub."
+    fun assetRejection(asset: ReleaseAsset): UiText? = when {
+        !isSafeApkName(asset.name) -> uiText(R.string.update_error_asset_name)
+        asset.size <= 0 || asset.size > MAX_APK_BYTES -> uiText(R.string.update_error_asset_size)
+        asset.sha256 == null -> uiText(R.string.update_error_asset_no_digest)
+        !isAllowedDownloadUrl(asset.browserDownloadUrl) -> uiText(R.string.update_error_asset_host)
         else -> null
     }
 
@@ -100,11 +104,11 @@ object UpdatePolicy {
         archiveCurrent: Set<String>,
         archiveHistory: List<String>?,
         trusted: Set<String> = TRUSTED_SIGNER_SHA256
-    ): String? {
-        if (archiveCurrent.isEmpty()) return "The downloaded APK has no readable signature."
-        if (installedCurrent.isEmpty()) return "The signing certificate of this app could not be read."
+    ): UiText? {
+        if (archiveCurrent.isEmpty()) return uiText(R.string.update_error_no_archive_signature)
+        if (installedCurrent.isEmpty()) return uiText(R.string.update_error_no_installed_signature)
         if (!trusted.containsAll(archiveCurrent)) {
-            return "The APK is not signed with a trusted OpenTailcat release key."
+            return uiText(R.string.update_error_untrusted_key)
         }
         if (archiveCurrent == installedCurrent) return null
         val rotatesFromInstalled = installedCurrent.size == 1 &&
@@ -115,7 +119,7 @@ object UpdatePolicy {
         return if (rotatesFromInstalled) {
             null
         } else {
-            "The APK is not signed with this app's key; installation would fail."
+            uiText(R.string.update_error_key_mismatch)
         }
     }
 }

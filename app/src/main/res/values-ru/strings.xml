@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_service_desc">VPN-подключение OpenTailcat</string>
+    <string name="vpn_channel_name">Статус VPN</string>
+    <string name="vpn_channel_desc">Статус подключения и статистика трафика</string>
+    <string name="share_channel_name">Раздача подключения</string>
+    <string name="share_channel_desc">Показывается, пока этот телефон раздаёт своё подключение</string>
+    <string name="share_alert_channel_name">Запросы на подключение</string>
+    <string name="share_alert_channel_desc">Оповещения о запросах устройств на подключение</string>
+    <string name="common_cancel">Отмена</string>
+    <string name="common_close">Закрыть</string>
+    <string name="common_delete">Удалить</string>
+    <string name="common_retry">Повторить</string>
+    <string name="common_back">Назад</string>
+    <string name="common_off">Выкл.</string>
+    <string name="common_unknown">Неизвестно</string>
+    <string name="common_request_failed">Не удалось выполнить запрос.</string>
+    <plurals name="common_devices">
+        <item quantity="one">%d устройство</item>
+        <item quantity="few">%d устройства</item>
+        <item quantity="many">%d устройств</item>
+        <item quantity="other">%d устройства</item>
+    </plurals>
+</resources>

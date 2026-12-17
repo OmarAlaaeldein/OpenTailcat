@@ -1,7 +1,9 @@
 package com.tailcat.vpn.ui.screens.share
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.tailcat.vpn.R
 import com.tailcat.vpn.TailcatApplication
 import com.tailcat.vpn.core.model.TunnelState
 import com.tailcat.vpn.service.ExitNodeAdmission
@@ -10,6 +12,7 @@ import com.tailcat.vpn.service.ExitNodeNotifications
 import com.tailcat.vpn.service.ExitNodeRelay
 import com.tailcat.vpn.service.ExitNodeService
 import com.tailcat.vpn.service.ExitNodeUiState
+import com.tailcat.vpn.ui.text.UiText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,12 +28,12 @@ import kotlinx.coroutines.launch
  * default is deliberately short. [NO_LIMIT] (seconds null) runs until the host
  * stops it and is allowed only with approval admission.
  */
-enum class ShareDuration(val label: String, val seconds: Long?) {
-    QUARTER_HOUR("15 min", 15 * 60L),
-    HOUR("1 hour", 60 * 60L),
-    FOUR_HOURS("4 hours", 4 * 60 * 60L),
-    DAY("24 hours", ExitNodeConfig.MAX_TTL_SECONDS),
-    NO_LIMIT("No time limit", null);
+enum class ShareDuration(@StringRes val labelRes: Int, val seconds: Long?) {
+    QUARTER_HOUR(R.string.share_duration_15_min, 15 * 60L),
+    HOUR(R.string.share_duration_1_hour, 60 * 60L),
+    FOUR_HOURS(R.string.share_duration_4_hours, 4 * 60 * 60L),
+    DAY(R.string.share_duration_24_hours, ExitNodeConfig.MAX_TTL_SECONDS),
+    NO_LIMIT(R.string.share_duration_no_limit, null);
 
     val isTimed: Boolean get() = seconds != null
 }
@@ -46,7 +49,7 @@ data class ShareRelay(
     val stunPort: String = ExitNodeRelay.DEFAULT_STUN_PORT.toString()
 ) {
     /** A user-facing problem with the current fields, or null. */
-    val problem: String?
+    val problem: UiText?
         get() = if (enabled) ExitNodeRelay.problem(hostname, derpPort, stunPort) else null
 
     /** Only valid when [problem] is null. */
@@ -74,8 +77,9 @@ class ShareViewModel : ViewModel() {
     private val _relay = MutableStateFlow(ShareRelay())
     val relay: StateFlow<ShareRelay> = _relay.asStateFlow()
 
-    private val _events = MutableSharedFlow<String>(extraBufferCapacity = 4)
-    val events: SharedFlow<String> = _events.asSharedFlow()
+    /** One-off messages for the snackbar, resolved by the screen. */
+    private val _events = MutableSharedFlow<UiText>(extraBufferCapacity = 4)
+    val events: SharedFlow<UiText> = _events.asSharedFlow()
 
     /** Choosing no time limit also switches to approval: an open share must expire. */
     fun selectDuration(value: ShareDuration) {
@@ -132,7 +136,7 @@ class ShareViewModel : ViewModel() {
         controller.acknowledgeEnded()
     }
 
-    private fun deviceAction(block: () -> String?) {
+    private fun deviceAction(block: () -> UiText?) {
         viewModelScope.launch(Dispatchers.IO) { block()?.let { _events.emit(it) } }
     }
 

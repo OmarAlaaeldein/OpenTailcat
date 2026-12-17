@@ -1,5 +1,6 @@
 package com.tailcat.vpn.ui
 
+import com.tailcat.vpn.R
 import com.tailcat.vpn.core.model.TunnelState
 import com.tailcat.vpn.core.speedtest.SpeedTestStage
 import com.tailcat.vpn.ui.screens.speedtest.SpeedTestBanner
@@ -32,5 +33,12 @@ class SpeedTestBannerTest {
         assertEquals(SpeedTestBanner.GATEWAY, SpeedTestBanner.text(SpeedTestStage.COMPLETED, true, TunnelState.DISCONNECTED))
         assertEquals(SpeedTestBanner.HALF_UP, SpeedTestBanner.text(SpeedTestStage.COMPLETED, false, TunnelState.RECONNECTING))
         assertEquals(SpeedTestBanner.DEVICE, SpeedTestBanner.text(SpeedTestStage.COMPLETED, false, TunnelState.DISCONNECTED))
+    }
+
+    @Test
+    fun eachBannerIsItsOwnStringResource() {
+        assertEquals(R.string.speed_banner_gateway, SpeedTestBanner.GATEWAY)
+        assertEquals(R.string.speed_banner_device, SpeedTestBanner.DEVICE)
+        assertEquals(R.string.speed_banner_half_up, SpeedTestBanner.HALF_UP)
     }
 }

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_service_desc">Kết nối VPN OpenTailcat</string>
+    <string name="vpn_channel_name">Trạng thái VPN</string>
+    <string name="vpn_channel_desc">Trạng thái kết nối và thống kê lưu lượng</string>
+    <string name="share_channel_name">Chia sẻ kết nối</string>
+    <string name="share_channel_desc">Hiển thị khi điện thoại này đang chia sẻ kết nối</string>
+    <string name="share_alert_channel_name">Yêu cầu chia sẻ</string>
+    <string name="share_alert_channel_desc">Cảnh báo khi có thiết bị yêu cầu kết nối</string>
+    <string name="common_cancel">Hủy</string>
+    <string name="common_close">Đóng</string>
+    <string name="common_delete">Xóa</string>
+    <string name="common_retry">Thử lại</string>
+    <string name="common_back">Quay lại</string>
+    <string name="common_off">Tắt</string>
+    <string name="common_unknown">Không xác định</string>
+    <string name="common_request_failed">Yêu cầu không thành công.</string>
+    <plurals name="common_devices">
+        <item quantity="other">%d thiết bị</item>
+    </plurals>
+</resources>

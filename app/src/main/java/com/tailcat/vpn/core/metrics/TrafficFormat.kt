@@ -1,7 +1,10 @@
 package com.tailcat.vpn.core.metrics
 
+import com.tailcat.vpn.R
 import com.tailcat.vpn.core.model.NetworkMetrics
 import com.tailcat.vpn.core.model.TransportType
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.uiText
 import java.util.Locale
 
 /**
@@ -18,7 +21,8 @@ import java.util.Locale
  *
  * Units are decimal throughout so a rate and a total always agree:
  * 100 Mb/s for 10 s is exactly 125.0 MB. Totals use B/kB/MB/GB, rates use
- * kb/s, Mb/s, Gb/s (the same scale as the speed test's Mbps).
+ * kb/s, Mb/s, Gb/s (the same scale as the speed test's Mbps). Numbers and
+ * unit symbols are not localized: they use Locale.US and Latin digits.
  */
 object TrafficFormat {
     private const val BASE = 1000.0
@@ -54,15 +58,21 @@ object TrafficFormat {
      * Foreground-notification content while CONNECTED: transport + live
      * download/upload rates from TUN pump accounting.
      */
-    fun connectedNotificationContent(metrics: NetworkMetrics): String {
-        val rttSuffix = if (metrics.rttLatencyMs > 0) " (${metrics.rttLatencyMs}ms)" else ""
-        val transportStr = when (metrics.transportType) {
-            TransportType.DIRECT_P2P -> "Direct P2P$rttSuffix"
-            TransportType.DERP_RELAY -> "DERP Relay #${metrics.derpRegionId ?: "?"}$rttSuffix"
-            TransportType.UNKNOWN -> "Establishing transport..."
+    fun connectedNotificationContent(metrics: NetworkMetrics): UiText {
+        val path: UiText? = when (metrics.transportType) {
+            TransportType.DIRECT_P2P -> uiText(R.string.vpn_transport_direct)
+            TransportType.DERP_RELAY -> uiText(R.string.vpn_transport_derp, (metrics.derpRegionId ?: "?").toString())
+            TransportType.UNKNOWN -> null
+        }
+        val transport: UiText = if (path == null) {
+            uiText(R.string.vpn_transport_establishing)
+        } else if (metrics.rttLatencyMs > 0) {
+            uiText(R.string.vpn_transport_with_rtt, path, metrics.rttLatencyMs.toString())
+        } else {
+            path
         }
         val down = formatRate(metrics.rxRateKbps)
         val up = formatRate(metrics.txRateKbps)
-        return "$transportStr | ⬇ $down  ⬆ $up"
+        return uiText(R.string.vpn_notification_traffic, transport, down, up)
     }
 }

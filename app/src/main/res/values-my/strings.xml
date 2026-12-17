@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_service_desc">OpenTailcat VPN ချိတ်ဆက်မှု</string>
+    <string name="vpn_channel_name">VPN အခြေအနေ</string>
+    <string name="vpn_channel_desc">ချိတ်ဆက်မှု အခြေအနေနှင့် ဒေတာအသုံးပြုမှု စာရင်း</string>
+    <string name="share_channel_name">ချိတ်ဆက်မှု မျှဝေခြင်း</string>
+    <string name="share_channel_desc">ဤဖုန်းက ၎င်း၏ ချိတ်ဆက်မှုကို မျှဝေနေစဉ် ပြသည်</string>
+    <string name="share_alert_channel_name">မျှဝေရန် တောင်းဆိုချက်များ</string>
+    <string name="share_alert_channel_desc">စက်ပစ္စည်းတစ်ခုက ချိတ်ဆက်ရန် တောင်းဆိုသောအခါ သတိပေးသည်</string>
+    <string name="common_cancel">မလုပ်တော့</string>
+    <string name="common_close">ပိတ်ရန်</string>
+    <string name="common_delete">ဖျက်ရန်</string>
+    <string name="common_retry">ထပ်စမ်းကြည့်ရန်</string>
+    <string name="common_back">နောက်သို့</string>
+    <string name="common_off">ပိတ်</string>
+    <string name="common_unknown">မသိ</string>
+    <string name="common_request_failed">တောင်းဆိုမှု မအောင်မြင်ပါ။</string>
+    <plurals name="common_devices">
+        <item quantity="other">စက်ပစ္စည်း %d ခု</item>
+    </plurals>
+</resources>

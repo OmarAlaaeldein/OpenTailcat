@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_service_desc">OpenTailcat-VPN-verbinding</string>
+    <string name="vpn_channel_name">VPN-status</string>
+    <string name="vpn_channel_desc">Verbindingsstatus en verkeersstatistieken</string>
+    <string name="share_channel_name">Verbinding delen</string>
+    <string name="share_channel_desc">Wordt getoond terwijl deze telefoon zijn verbinding deelt</string>
+    <string name="share_alert_channel_name">Verbindingsverzoeken</string>
+    <string name="share_alert_channel_desc">Meldingen wanneer een apparaat om een verbinding vraagt</string>
+
+    <string name="common_cancel">Annuleren</string>
+    <string name="common_close">Sluiten</string>
+    <string name="common_delete">Verwijderen</string>
+    <string name="common_retry">Opnieuw proberen</string>
+    <string name="common_back">Terug</string>
+    <string name="common_off">Uit</string>
+    <string name="common_unknown">Onbekend</string>
+    <string name="common_request_failed">Het verzoek is mislukt.</string>
+
+    <plurals name="common_devices">
+        <item quantity="one">%d apparaat</item>
+        <item quantity="other">%d apparaten</item>
+    </plurals>
+</resources>

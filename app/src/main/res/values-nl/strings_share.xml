@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="share_title">Deze telefoon delen</string>
+    <string name="share_no_limit">Geen limiet</string>
+    <string name="share_time_left">Nog %1$s</string>
+
+    <string name="share_setup_intro">Gasten gaan via het IP-adres van deze telefoon het internet op en gebruiken je databundel en batterij.</string>
+    <string name="share_blocked_vpn_connected">Verbreek eerst de VPN-verbinding. Delen en de client-VPN kunnen niet tegelijk actief zijn.</string>
+    <string name="share_duration_title">Duur</string>
+    <string name="share_duration_hint_timed">Stopt automatisch na afloop</string>
+    <string name="share_duration_hint_no_limit">Handmatig stoppen · goedkeuring vereist</string>
+    <string name="share_duration_15_min">15 min</string>
+    <string name="share_duration_1_hour">1 uur</string>
+    <string name="share_duration_4_hours">4 uur</string>
+    <string name="share_duration_24_hours">24 uur</string>
+    <string name="share_duration_no_limit">Geen tijdslimiet</string>
+    <string name="share_admission_title">Goedkeuring van apparaten</string>
+    <string name="share_admission_approval_title">Elk apparaat goedkeuren</string>
+    <string name="share_admission_approval_body">Nieuwe gasten blijven in afwachting totdat je ze toestaat.</string>
+    <string name="share_admission_open_title">Geen goedkeuring vereist</string>
+    <string name="share_admission_open_body">Iedereen met de code kan verbinden totdat deze verloopt.</string>
+    <string name="share_admission_open_needs_limit">Vereist een tijdslimiet, zodat een uitgelekte code niet onbeperkt werkt.</string>
+    <string name="share_relay_title">Relay</string>
+    <string name="share_relay_automatic">Automatisch</string>
+    <string name="share_relay_custom">Eigen relay</string>
+    <string name="share_relay_automatic_body">Dichtstbijzijnde openbare DERP-relay op basis van gemeten latentie.</string>
+    <string name="share_relay_hostname">Hostnaam van relay</string>
+    <string name="share_relay_derp_port">DERP-poort</string>
+    <string name="share_relay_stun_port">STUN-poort</string>
+    <string name="share_relay_custom_body">Zelf gehoste relay met geldig TLS; opgenomen in de uitnodigingscode.</string>
+    <string name="share_setup_disclosure">Houd het apparaat aan de lader of het scherm aan tijdens het delen. Schakel Android-instelling ‘Verbindingen zonder VPN blokkeren’ uit zolang delen actief is.</string>
+    <string name="share_start_sharing">Delen starten</string>
+
+    <string name="share_relay_error_empty">Voer de hostnaam van de relay in</string>
+    <string name="share_relay_error_url">Gebruik alleen een hostnaam, geen URL of host:port</string>
+    <string name="share_relay_error_invalid">Voer een geldige DNS-hostnaam in</string>
+    <string name="share_relay_error_localhost">localhost kan niet als relay worden gebruikt</string>
+    <string name="share_relay_error_forbidden_host">Die host kan niet als relay worden gebruikt</string>
+    <string name="share_relay_error_ip">Gebruik een DNS-naam, geen IP-adres</string>
+    <string name="share_relay_error_embedded_ip">De hostnaam van de relay mag geen IP-adres bevatten</string>
+    <string name="share_relay_error_derp_port">DERP-poort moet tussen 1 en 65535 liggen</string>
+    <string name="share_relay_error_stun_port">STUN-poort moet tussen 1 en 65535 liggen</string>
+    <string name="share_config_error_relay_derp_port">DERP-poort van relay moet tussen 1 en 65535 liggen</string>
+    <string name="share_config_error_relay_stun_port">STUN-poort van relay moet tussen 1 en 65535 liggen</string>
+    <string name="share_config_error_no_limit_needs_approval">Delen zonder tijdslimiet vereist goedkeuring voor elk apparaat</string>
+    <string name="share_config_error_ttl_range">De deeltijd moet tussen 1 seconde en 24 uur liggen</string>
+    <string name="share_error_invalid_config">Ongeldige configuratie voor delen.</string>
+
+    <string name="share_starting">Exitnode starten en verbinden met relay…</string>
+    <string name="share_code_copied">Uitnodigingscode gekopieerd naar klembord</string>
+    <string name="share_pending_title">Wacht op goedkeuring</string>
+    <string name="share_pending_suspicious">Meer dan één apparaat vraagt om toegang. De code is mogelijk gedeeld — keur alleen apparaten goed die je herkent.</string>
+    <string name="share_approved_title">Goedgekeurde apparaten</string>
+    <string name="share_no_devices_connected">Nog geen apparaten verbonden.</string>
+    <string name="share_no_approved_devices">Nog geen goedgekeurde apparaten. Nieuwe gasten verschijnen hierboven ter goedkeuring.</string>
+    <string name="share_stop_sharing">Delen stoppen</string>
+    <string name="share_stop_note">Bij stoppen worden de sessiesleutels direct verwijderd; deze code kan niet opnieuw worden gebruikt.</string>
+    <string name="share_running">Exitnode actief</string>
+    <string name="share_qr_too_large">De code is te groot voor een QR-afbeelding. Gebruik Uitnodigingscode kopiëren.</string>
+    <string name="share_copy_code">Uitnodigingscode kopiëren</string>
+    <string name="share_open_access_warning">Open toegang: iedereen met deze code kan je verbinding gebruiken totdat deze verloopt.</string>
+    <string name="share_approval_note">Goedkeuring vereist · Screenshots zijn geblokkeerd zolang deze code zichtbaar is.</string>
+    <string name="share_stat_approved">Goedgekeurd</string>
+    <string name="share_stat_transferred">Overgedragen</string>
+    <string name="share_stat_open_flows">Open verbindingen</string>
+    <plurals name="share_blocked_attempts">
+        <item quantity="one">%1$d geblokkeerde poging om deze telefoon of het lokale netwerk te bereiken.</item>
+        <item quantity="other">%1$d geblokkeerde pogingen om deze telefoon of het lokale netwerk te bereiken.</item>
+    </plurals>
+    <string name="share_requesting_connection">Vraagt om verbinding</string>
+    <string name="share_deny">Weigeren</string>
+    <string name="share_approve">Goedkeuren</string>
+    <string name="share_guest_no_flows">Goedgekeurd, geen actieve verbindingen</string>
+    <plurals name="share_guest_open_flows">
+        <item quantity="one">%1$d open</item>
+        <item quantity="other">%1$d open</item>
+    </plurals>
+    <string name="share_guest_idle">Inactief</string>
+    <string name="share_remove">Verwijderen</string>
+    <string name="share_code_no_longer_valid">Deze uitnodigingscode is niet meer geldig.</string>
+    <string name="share_clip_label">OpenTailcat-uitnodigingscode</string>
+
+    <string name="share_error_stop_sharing_first">Stop het delen voordat je verbinding maakt. Delen en de VPN kunnen niet tegelijk actief zijn.</string>
+    <string name="share_error_still_stopping">Delen wordt nog gestopt. Wacht even voordat je verbinding maakt.</string>
+    <string name="share_error_already_active">Delen is al actief.</string>
+    <string name="share_error_disconnect_vpn_first">Verbreek eerst de VPN-verbinding. Delen en de VPN kunnen niet tegelijk actief zijn.</string>
+    <string name="share_error_start_failed">Delen kan niet worden gestart.</string>
+    <string name="share_error_cancelled">Delen is geannuleerd.</string>
+    <string name="share_error_not_active">Delen is niet actief.</string>
+    <string name="share_ended_lost_contact">Contact met de deelengine verloren. Delen is gestopt.</string>
+    <string name="share_ended_vpn_connected">De VPN is verbonden, dus delen is gestopt.</string>
+    <string name="share_ended_expired">De deelperiode is afgelopen. De code is niet meer geldig.</string>
+    <string name="share_ended_stopped">Delen gestopt.</string>
+
+    <string name="share_engine_ready">Deelengine gereed</string>
+    <string name="share_engine_not_installed">De native engine is niet geïnstalleerd in deze build</string>
+    <string name="share_engine_not_included">Delen zit niet in de native engine van deze build</string>
+    <string name="share_engine_not_included_sentence">Delen zit niet in de native engine van deze build.</string>
+    <string name="share_error_no_code">De deelengine gaf geen code terug</string>
+    <string name="share_error_no_status">De deelengine gaf geen status terug</string>
+    <string name="share_error_native_missing">De native engine mist %1$s</string>
+    <string name="share_error_engine_failed">De deelengine is mislukt</string>
+
+    <string name="share_notif_title">Deze telefoon wordt gedeeld</string>
+    <string name="share_notif_starting">Starten…</string>
+    <string name="share_notif_pending_title">Verbindingsverzoek van apparaat</string>
+    <string name="share_notif_pending_text">Open OpenTailcat om het verzoek te bekijken.</string>
+    <string name="share_notif_summary">%1$s · %2$s · %3$s</string>
+    <plurals name="share_notif_waiting">
+        <item quantity="one">%1$d wacht op goedkeuring</item>
+        <item quantity="other">%1$d wachten op goedkeuring</item>
+    </plurals>
+    <string name="share_notif_no_devices">geen apparaten</string>
+    <string name="share_notif_no_time_limit">geen tijdslimiet</string>
+    <string name="share_left_hours_minutes">%1$d u %2$d min</string>
+    <string name="share_left_minutes">%1$d min</string>
+    <string name="share_left_seconds">%1$d s</string>
+    <string name="share_notif_ended_expired_title">Delen voltooid</string>
+    <string name="share_notif_ended_stopped_title">Delen gestopt</string>
+    <string name="share_notif_ended_failed_title">Delen kan niet doorgaan</string>
+    <string name="share_notif_ended_expired_text">De deelperiode is afgelopen. De code is niet meer geldig.</string>
+    <string name="share_notif_ended_stopped_text">Delen gestopt. De code is niet meer geldig.</string>
+    <string name="share_notif_failed_vpn">Verbreek de VPN-verbinding voordat je gaat delen.</string>
+    <string name="share_notif_failed_lost_contact">Contact met de deelengine verloren. Open OpenTailcat voor details.</string>
+    <string name="share_notif_failed_relay">Kan geen relay bereiken. Open OpenTailcat voor details.</string>
+    <string name="share_notif_failed_other">Delen gestopt door een fout. Open OpenTailcat voor details.</string>
+</resources>

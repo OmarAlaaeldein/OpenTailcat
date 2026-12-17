@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="vpn_engine_not_installed">VPN-engine is niet geïnstalleerd in deze build</string>
+    <string name="vpn_engine_ready">VPN-engine gereed</string>
+    <string name="vpn_engine_unavailable">VPN-engine is niet beschikbaar</string>
+    <string name="vpn_engine_invalid_capabilities">VPN-engine gaf ongeldige mogelijkheden terug</string>
+    <string name="vpn_engine_unknown_capabilities">VPN-engine meldt onbekende mogelijkheidsvelden: %1$s</string>
+    <string name="vpn_engine_outdated">API-versie %1$s van de VPN-engine is verouderd (vereist v%2$s); verbindingen blijven geblokkeerd</string>
+    <string name="vpn_engine_not_ready">Dataplane van de VPN-engine is niet productierijp (ontbreekt: %1$s)</string>
+    <string name="vpn_engine_missing_call">VPN-engine mist %1$s</string>
+    <string name="vpn_engine_operation_failed">Bewerking van VPN-engine mislukt</string>
+    <string name="vpn_engine_invalid_telemetry">Tunnelengine gaf ongeldige telemetrie terug</string>
+
+    <string name="vpn_start_no_token">Voeg een gatewaytoken toe voordat je verbinding maakt.</string>
+    <string name="vpn_start_offline">Er is geen gevalideerde internetverbinding beschikbaar.</string>
+    <string name="vpn_start_token_expired">Het geselecteerde gatewaytoken is verlopen.</string>
+    <string name="vpn_start_token_legacy">Dit token gebruikt een verouderd schema zonder aparte disco-sleutel. De gateway moet het opnieuw uitgeven.</string>
+    <string name="vpn_start_token_empty">Het geselecteerde gatewaytoken is leeg.</string>
+    <string name="vpn_permission_required">VPN-toestemming is nodig voordat de verbinding kan starten.</string>
+    <string name="vpn_no_profile_selected">Er is geen gatewayprofiel geselecteerd.</string>
+    <string name="vpn_android_start_failed">Android kon de VPN-service niet starten.</string>
+    <string name="vpn_android_stop_failed">Android kon de VPN-service niet stoppen.</string>
+
+    <string name="vpn_engine_failed_to_start">De VPN-engine kon niet starten.</string>
+    <string name="vpn_engine_not_running">De VPN-engine is niet actief.</string>
+    <string name="vpn_engine_not_live_after_attach">De VPN-engine werd niet actief na het koppelen van de interface.</string>
+    <string name="vpn_interface_establish_failed">Android kon de VPN-interface niet opzetten.</string>
+    <string name="vpn_country_filter_unreadable">Het opgeslagen landenfilter kan niet worden gelezen, dus de tunnel is niet gestart.</string>
+    <string name="vpn_invalid_dns_resolver">Ongeldige DNS-resolver in het profiel: %1$s</string>
+    <string name="vpn_unknown_error">onbekende fout</string>
+    <string name="vpn_start_retrying">%1$s. Nieuwe poging over %2$d s.</string>
+    <string name="vpn_lost_engine">Contact met de VPN-engine verloren</string>
+    <plurals name="vpn_lost_engine_debug">
+        <item quantity="one">Contact met de VPN-engine verloren (%1$d mislukte poging op rij; laatste: %2$s)</item>
+        <item quantity="other">Contact met de VPN-engine verloren (%1$d mislukte pogingen op rij; laatste: %2$s)</item>
+    </plurals>
+    <string name="vpn_no_detail">geen details</string>
+    <string name="vpn_data_plane_failed">VPN-dataplane mislukt: %1$s</string>
+    <string name="vpn_data_plane_failed_debug">VPN-dataplane mislukt: %1$s %2$s</string>
+
+    <string name="vpn_cause_healthy">tunnel in orde</string>
+    <string name="vpn_cause_pump_failed">pakketpomp van engine mislukt</string>
+    <string name="vpn_cause_pump_failed_detail">pakketpomp van engine mislukt: %1$s</string>
+    <string name="vpn_cause_health_stale">al %1$s s geen actuele engine-status (status %2$s)</string>
+    <string name="vpn_cause_gateway_lost">gateway reageert al %1$s s niet</string>
+
+    <string name="vpn_notification_connecting">Verbinden met %1$s</string>
+    <string name="vpn_notification_connected">Verbonden met %1$s</string>
+    <string name="vpn_notification_reconnecting">Opnieuw verbinden</string>
+    <string name="vpn_notification_degraded">Tunnel beperkt</string>
+    <string name="vpn_notification_disconnected">Niet verbonden</string>
+    <string name="vpn_notification_open">Open om de verbinding te beheren</string>
+    <string name="vpn_notification_disconnect">Verbreken</string>
+    <string name="vpn_transport_direct">Direct P2P</string>
+    <string name="vpn_transport_derp">DERP-relay #%1$s</string>
+    <string name="vpn_transport_establishing">Transport opzetten…</string>
+    <string name="vpn_transport_with_rtt">%1$s (%2$s ms)</string>
+
+    <string name="vpn_lockdown_status_unsupported">Status: Android 8–9 meldt de status van Altijd-aan VPN niet aan apps. Controleer de VPN-instellingen van Android.</string>
+    <string name="vpn_lockdown_status_unknown">Status: alleen bekend terwijl de VPN verbonden is.</string>
+    <string name="vpn_lockdown_status_protected">Status: Altijd-aan VPN met ‘Verbindingen zonder VPN blokkeren’ staat AAN voor deze app.</string>
+    <string name="vpn_lockdown_status_no_lockdown">Status: Altijd-aan VPN staat aan, maar ‘Verbindingen zonder VPN blokkeren’ staat uit: apps gebruiken het netwerk van het apparaat wanneer de VPN opnieuw verbinding maakt.</string>
+    <string name="vpn_lockdown_status_off">Status: Altijd-aan VPN staat uit voor deze app.</string>
+
+    <string name="speed_title">Netwerkbenchmark</string>
+    <string name="speed_copy_report">Diagnoserapport kopiëren</string>
+    <string name="speed_report_copied">Rapport gekopieerd naar klembord</string>
+    <string name="speed_report_clip_label">OpenTailcat-diagnoserapport</string>
+    <string name="speed_reset">Resetten</string>
+    <string name="speed_https_latency">HTTPS-latentie</string>
+    <string name="speed_https_jitter">HTTPS-jitter</string>
+    <string name="speed_download">Download</string>
+    <string name="speed_upload">Upload</string>
+    <string name="speed_latency_note">Latentie en jitter meten een volledig HTTPS-verzoek, geen netwerk-roundtrip.</string>
+    <string name="speed_start">Snelheidstest starten</string>
+    <string name="speed_test_again">Opnieuw testen</string>
+    <string name="speed_retry_test">Test opnieuw proberen</string>
+    <string name="speed_running">Benchmark wordt uitgevoerd…</string>
+
+    <string name="speed_banner_gateway">Gatewaybenchmark: verkeer wordt gemeten via de verbonden gateway.</string>
+    <string name="speed_banner_device">Apparaatbenchmark: de tunnel staat uit, dus dit meet het eigen netwerkpad van het apparaat.</string>
+    <string name="speed_banner_half_up">De tunnel is niet verbonden. Deze meting gebruikt apparaatroutes, die de VPN-interface in gaan zolang die actief is; het is geen gatewaymeting.</string>
+
+    <string name="speed_stage_ready">Gereed</string>
+    <string name="speed_stage_latency">Latentie meten</string>
+    <string name="speed_stage_download">Download</string>
+    <string name="speed_stage_upload">Upload</string>
+    <string name="speed_stage_complete">Voltooid</string>
+    <string name="speed_stage_failed">Mislukt</string>
+
+    <string name="speed_error_generic">Er is een fout opgetreden bij de snelheidstest</string>
+    <string name="speed_tunnel_latency_failed">Latentieverzoek via tunnel mislukt</string>
+    <string name="speed_latency_unreachable">Latentie-endpoint onbereikbaar</string>
+    <string name="speed_latency_no_response">Het latentie-endpoint reageerde niet</string>
+    <string name="speed_tunnel_download_failed">Download via tunnel mislukt</string>
+    <string name="speed_tunnel_upload_failed">Upload via tunnel mislukt</string>
+    <string name="speed_download_no_data">Downloadtest leverde geen gegevens op</string>
+    <string name="speed_upload_no_data">Uploadtest leverde geen gegevens op</string>
+    <string name="speed_download_http">Download-endpoint gaf HTTP %1$s terug</string>
+    <string name="speed_upload_http">Upload-endpoint gaf HTTP %1$s terug</string>
+    <string name="speed_download_failed">Downloadtest mislukt: %1$s</string>
+    <string name="speed_upload_failed">Uploadtest mislukt: %1$s</string>
+    <string name="speed_network_error">netwerkfout</string>
+
+    <string name="speed_detail_gateway_download">gatewaydownload via Client.DialTCP</string>
+    <string name="speed_detail_gateway_upload">gatewayupload via Client.DialTCP</string>
+    <string name="speed_detail_device_download">download via apparaatroute</string>
+    <string name="speed_detail_device_upload">upload via apparaatroute</string>
+
+    <string name="speed_benchmark_incomplete">De benchmark kon niet worden voltooid</string>
+    <string name="speed_finding_no_telemetry">Geen live telemetrie van de tunnel. Een trage of mislukte gatewaybenchmark kan niet worden verklaard.</string>
+    <string name="speed_finding_health_not_live">Tunnelstatus is niet live (state=%1$s). Snelheidstests via de gateway zullen mislukken.</string>
+    <string name="speed_finding_disco_stale">De gateway reageerde niet op recente discovery-pings. De getoonde RTT en het pad zijn niet actueel.</string>
+    <string name="speed_finding_derp">Doorgestuurd via DERP (regio %1$s). Verwacht een hogere latentie dan bij een direct pad.</string>
+    <string name="speed_finding_transport_unknown">Transportpad is onbekend. Directe en doorgestuurde paden kunnen niet worden onderscheiden.</string>
+    <string name="speed_finding_tcp_only">De gateway werkt in deze sessie alleen via TCP. UDP behalve DNS wordt verworpen; DNS gebruikt TCP.</string>
+    <string name="speed_finding_high_rtt">Tunnel-RTT is %1$s ms. Het pad is traag of de relay is ver weg.</string>
+    <string name="speed_finding_drops">Verworpen pakketten in dataplane: malformed=%1$s, mtu=%2$s, queue=%3$s, policy=%4$s, link=%5$s, udpbuf=%6$s</string>
+    <string name="speed_finding_exit_audit_failed">Controle van exit-adres mislukt: %1$s</string>
+    <string name="speed_finding_ipv6_off">IPv6-uitgang van de gateway staat uit. IPv6-bestemmingen vallen terug op getunneld IPv4.</string>
+    <string name="speed_finding_not_connected">De tunnel was niet verbonden. Deze meting gebruikte apparaatroutes, die de VPN-interface in gaan zolang die actief is; het is geen gatewaymeting</string>
+    <string name="speed_finding_retest">Test opnieuw op het fysieke pad (verbreek eerst de verbinding) om gateway- en apparaatnetwerk te vergelijken.</string>
+</resources>

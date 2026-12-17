@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_engine_not_installed">VPN motoru bu derlemede yüklü değil</string>
+    <string name="vpn_engine_ready">VPN motoru hazır</string>
+    <string name="vpn_engine_unavailable">VPN motoru kullanılamıyor</string>
+    <string name="vpn_engine_invalid_capabilities">VPN motoru geçersiz yetenekler döndürdü</string>
+    <string name="vpn_engine_unknown_capabilities">VPN motoru bilinmeyen yetenek alanları bildirdi: %1$s</string>
+    <string name="vpn_engine_outdated">VPN motoru API sürümü %1$s eski (v%2$s gerekli); güvenlik için bağlantı engellendi</string>
+    <string name="vpn_engine_not_ready">VPN motoru veri düzlemi kullanıma hazır değil (eksik: %1$s)</string>
+    <string name="vpn_engine_missing_call">VPN motorunda %1$s eksik</string>
+    <string name="vpn_engine_operation_failed">VPN motoru işlemi başarısız oldu</string>
+    <string name="vpn_engine_invalid_telemetry">Tünel motoru geçersiz telemetri döndürdü</string>
+
+    <string name="vpn_start_no_token">Bağlanmadan önce bir ağ geçidi belirteci ekleyin.</string>
+    <string name="vpn_start_offline">Doğrulanmış bir internet bağlantısı yok.</string>
+    <string name="vpn_start_token_expired">Seçilen ağ geçidi belirtecinin süresi doldu.</string>
+    <string name="vpn_start_token_legacy">Bu belirteç, ayrı bir disco anahtarı içermeyen eski bir şema kullanıyor. Ağ geçidinin belirteci yeniden oluşturması gerekir.</string>
+    <string name="vpn_start_token_empty">Seçilen ağ geçidi belirteci boş.</string>
+    <string name="vpn_permission_required">Bağlantının başlayabilmesi için VPN izni gerekir.</string>
+    <string name="vpn_no_profile_selected">Hiçbir ağ geçidi profili seçilmedi.</string>
+    <string name="vpn_android_start_failed">Android, VPN hizmetini başlatamadı.</string>
+    <string name="vpn_android_stop_failed">Android, VPN hizmetini durduramadı.</string>
+
+    <string name="vpn_engine_failed_to_start">VPN motoru başlatılamadı.</string>
+    <string name="vpn_engine_not_running">VPN motoru çalışmıyor.</string>
+    <string name="vpn_engine_not_live_after_attach">VPN motoru, arayüz bağlandıktan sonra etkin hâle gelmedi.</string>
+    <string name="vpn_interface_establish_failed">Android, VPN arayüzünü oluşturamadı.</string>
+    <string name="vpn_country_filter_unreadable">Kayıtlı ülke filtresi okunamıyor, bu nedenle tünel başlatılmadı.</string>
+    <string name="vpn_invalid_dns_resolver">Profilde geçersiz DNS çözümleyici: %1$s</string>
+    <string name="vpn_unknown_error">bilinmeyen hata</string>
+    <string name="vpn_start_retrying">%1$s. %2$d sn içinde yeniden denenecek.</string>
+    <string name="vpn_lost_engine">VPN motoruyla bağlantı kesildi</string>
+    <plurals name="vpn_lost_engine_debug">
+        <item quantity="one">VPN motoruyla bağlantı kesildi (art arda %1$d hata; son: %2$s)</item>
+        <item quantity="other">VPN motoruyla bağlantı kesildi (art arda %1$d hata; son: %2$s)</item>
+    </plurals>
+    <string name="vpn_no_detail">ayrıntı yok</string>
+    <string name="vpn_data_plane_failed">VPN veri düzlemi başarısız oldu: %1$s</string>
+    <string name="vpn_data_plane_failed_debug">VPN veri düzlemi başarısız oldu: %1$s %2$s</string>
+
+    <string name="vpn_cause_healthy">tünel sağlıklı</string>
+    <string name="vpn_cause_pump_failed">motorun paket pompası başarısız oldu</string>
+    <string name="vpn_cause_pump_failed_detail">motorun paket pompası başarısız oldu: %1$s</string>
+    <string name="vpn_cause_health_stale">%1$s sn boyunca motordan güncel durum bilgisi yok (durum %2$s)</string>
+    <string name="vpn_cause_gateway_lost">ağ geçidi %1$s sn boyunca yanıt vermedi</string>
+
+    <string name="vpn_notification_connecting">Bağlanılıyor: %1$s</string>
+    <string name="vpn_notification_connected">Bağlandı: %1$s</string>
+    <string name="vpn_notification_reconnecting">Yeniden bağlanıyor</string>
+    <string name="vpn_notification_degraded">Tünel sorunlu</string>
+    <string name="vpn_notification_disconnected">Bağlı değil</string>
+    <string name="vpn_notification_open">Bağlantıyı yönetmek için açın</string>
+    <string name="vpn_notification_disconnect">Bağlantıyı kes</string>
+    <string name="vpn_transport_direct">Doğrudan P2P</string>
+    <string name="vpn_transport_derp">DERP Rölesi #%1$s</string>
+    <string name="vpn_transport_establishing">Aktarım yolu kuruluyor...</string>
+    <string name="vpn_transport_with_rtt">%1$s (%2$sms)</string>
+
+    <string name="vpn_lockdown_status_unsupported">Durum: Android 8–9, Her zaman açık VPN durumunu uygulamalara bildirmez. Android VPN ayarlarını kontrol edin.</string>
+    <string name="vpn_lockdown_status_unknown">Durum: Yalnızca VPN bağlıyken bilinir.</string>
+    <string name="vpn_lockdown_status_protected">Durum: Bu uygulama için ‘VPN olmadan bağlantıları engelle’ ile birlikte Her zaman açık VPN AÇIK.</string>
+    <string name="vpn_lockdown_status_no_lockdown">Durum: Her zaman açık VPN açık, ancak ‘VPN olmadan bağlantıları engelle’ kapalı: VPN yeniden bağlanırken uygulamalar cihaz ağını kullanır.</string>
+    <string name="vpn_lockdown_status_off">Durum: Bu uygulama için Her zaman açık VPN kapalı.</string>
+
+    <string name="speed_title">Ağ performans testi</string>
+    <string name="speed_copy_report">Tanılama raporunu kopyala</string>
+    <string name="speed_report_copied">Rapor panoya kopyalandı</string>
+    <string name="speed_report_clip_label">OpenTailcat tanılama raporu</string>
+    <string name="speed_reset">Sıfırla</string>
+    <string name="speed_https_latency">HTTPS gecikmesi</string>
+    <string name="speed_https_jitter">HTTPS seğirmesi</string>
+    <string name="speed_download">İndirme</string>
+    <string name="speed_upload">Yükleme</string>
+    <string name="speed_latency_note">Gecikme ve seğirme, ağ gidiş-dönüş süresini değil, eksiksiz bir HTTPS isteğinin süresini ölçer.</string>
+    <string name="speed_start">Hız testini başlat</string>
+    <string name="speed_test_again">Tekrar test et</string>
+    <string name="speed_retry_test">Testi yeniden dene</string>
+    <string name="speed_running">Performans testi çalışıyor…</string>
+
+    <string name="speed_banner_gateway">Ağ geçidi testi: trafik, bağlı ağ geçidi üzerinden ölçülür.</string>
+    <string name="speed_banner_device">Cihaz testi: tünel kapalı, bu nedenle cihazın kendi ağ yolu ölçülür.</string>
+    <string name="speed_banner_half_up">Tünel bağlı değil. Bu test, VPN arayüzü etkinken ona giren cihaz rotalarını kullanır; bir ağ geçidi ölçümü değildir.</string>
+
+    <string name="speed_stage_ready">Hazır</string>
+    <string name="speed_stage_latency">Gecikme ölçülüyor</string>
+    <string name="speed_stage_download">İndirme</string>
+    <string name="speed_stage_upload">Yükleme</string>
+    <string name="speed_stage_complete">Tamamlandı</string>
+    <string name="speed_stage_failed">Başarısız</string>
+
+    <string name="speed_error_generic">Hız testinde bir hata oluştu</string>
+    <string name="speed_tunnel_latency_failed">Tünel gecikme isteği başarısız oldu</string>
+    <string name="speed_latency_unreachable">Gecikme uç noktasına ulaşılamıyor</string>
+    <string name="speed_latency_no_response">Gecikme uç noktası yanıt vermedi</string>
+    <string name="speed_tunnel_download_failed">Tünel üzerinden indirme başarısız oldu</string>
+    <string name="speed_tunnel_upload_failed">Tünel üzerinden yükleme başarısız oldu</string>
+    <string name="speed_download_no_data">İndirme testi veri döndürmedi</string>
+    <string name="speed_upload_no_data">Yükleme testi veri döndürmedi</string>
+    <string name="speed_download_http">İndirme uç noktası HTTP %1$s döndürdü</string>
+    <string name="speed_upload_http">Yükleme uç noktası HTTP %1$s döndürdü</string>
+    <string name="speed_download_failed">İndirme testi başarısız oldu: %1$s</string>
+    <string name="speed_upload_failed">Yükleme testi başarısız oldu: %1$s</string>
+    <string name="speed_network_error">ağ hatası</string>
+
+    <string name="speed_detail_gateway_download">Client.DialTCP ile ağ geçidi üzerinden indirme</string>
+    <string name="speed_detail_gateway_upload">Client.DialTCP ile ağ geçidi üzerinden yükleme</string>
+    <string name="speed_detail_device_download">cihaz rotası üzerinden indirme</string>
+    <string name="speed_detail_device_upload">cihaz rotası üzerinden yükleme</string>
+
+    <string name="speed_benchmark_incomplete">Performans testi tamamlanamadı</string>
+    <string name="speed_finding_no_telemetry">Canlı tünel telemetrisi yok. Yavaş veya başarısız bir ağ geçidi testinin nedeni belirlenemez.</string>
+    <string name="speed_finding_health_not_live">Tünel durumu canlı değil (state=%1$s). Ağ geçidi hız testleri başarısız olacak.</string>
+    <string name="speed_finding_disco_stale">Ağ geçidi son keşif ping\'lerine yanıt vermedi. Gösterilen RTT ve yol güncel değil.</string>
+    <string name="speed_finding_derp">DERP üzerinden aktarılıyor (bölge %1$s). Doğrudan yola göre daha yüksek gecikme bekleyin.</string>
+    <string name="speed_finding_transport_unknown">Aktarım yolu bilinmiyor. Doğrudan ve röle üzerinden yollar ayırt edilemiyor.</string>
+    <string name="speed_finding_tcp_only">Ağ geçidi bu oturumda yalnızca TCP kullanıyor. DNS dışındaki UDP trafiği atılır; DNS, TCP kullanır.</string>
+    <string name="speed_finding_high_rtt">Tünel RTT değeri %1$s ms. Yol yavaş veya röle uzak.</string>
+    <string name="speed_finding_drops">Veri düzlemi kayıpları: malformed=%1$s, mtu=%2$s, queue=%3$s, policy=%4$s, link=%5$s, udpbuf=%6$s</string>
+    <string name="speed_finding_exit_audit_failed">Çıkış denetimi yoklaması başarısız oldu: %1$s</string>
+    <string name="speed_finding_ipv6_off">Ağ geçidinin IPv6 çıkışı kapalı. IPv6 hedefleri tünel üzerinden IPv4\'e geri döner.</string>
+    <string name="speed_finding_not_connected">Tünel bağlı değildi. Bu test, VPN arayüzü etkinken ona giren cihaz rotalarını kullandı; bir ağ geçidi ölçümü değildir</string>
+    <string name="speed_finding_retest">Ağ geçidi ve cihaz ağlarını karşılaştırmak için fiziksel yolda yeniden test edin (önce bağlantıyı kesin).</string>
+</resources>

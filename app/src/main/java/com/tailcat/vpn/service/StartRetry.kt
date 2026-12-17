@@ -1,6 +1,9 @@
 package com.tailcat.vpn.service
 
+import androidx.annotation.StringRes
 import com.tailcat.vpn.core.NetworkType
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.toUiText
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
@@ -45,7 +48,9 @@ object StartRetry {
     /**
      * Engine errors that no retry can fix. Prefixes match the native
      * `Prepare` errors in core-engine/lifecycle.go and the Kotlin engine
-     * loader in [TunnelEngine].
+     * loader in [TunnelEngine]. Always pass the raw exception message (Go
+     * text, or the English message of an [EngineException]), never text
+     * that was translated for the user.
      */
     fun isPermanentEngineError(message: String?): Boolean {
         if (message == null) return false
@@ -60,5 +65,27 @@ object StartRetry {
     )
 }
 
-/** A start failure caused by configuration or consent, not the network. */
-class PermanentStartFailure(message: String) : IllegalStateException(message)
+/**
+ * A start failure caused by configuration or consent, not the network.
+ * [message] is for logs and tests; [text] is what the user sees. The
+ * single-argument form shows [message] as is.
+ */
+class PermanentStartFailure(
+    message: String,
+    val text: UiText = UiText.Raw(message)
+) : IllegalStateException(message) {
+    /** For failures that only have user text; [message] is then its debug form. */
+    constructor(text: UiText) : this(text.toString(), text)
+}
+
+/**
+ * The text to show for a failed start or engine call. Failures raised by this
+ * app ([PermanentStartFailure], [EngineException], [com.tailcat.vpn.ui.text.UiTextException])
+ * carry translated text; engine (Go) and platform errors are shown raw, and
+ * [fallback] is used when there is no message at all.
+ */
+fun Throwable.userFacingText(@StringRes fallback: Int): UiText = when (this) {
+    is PermanentStartFailure -> text
+    is EngineException -> text
+    else -> toUiText(fallback)
+}

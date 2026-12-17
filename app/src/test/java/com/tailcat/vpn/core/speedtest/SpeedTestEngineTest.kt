@@ -1,7 +1,10 @@
 package com.tailcat.vpn.core.speedtest
 
+import com.tailcat.vpn.R
 import com.tailcat.vpn.core.model.NetworkMetrics
 import com.tailcat.vpn.core.model.TunnelState
+import com.tailcat.vpn.ui.text.UiText
+import com.tailcat.vpn.ui.text.uiText
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -104,5 +107,47 @@ class SpeedTestEngineTest {
         assertEquals("0.05", formatSpeedMbps(0.05))
         assertEquals("0.0", formatSpeedMbps(0.0))
         assertEquals("123.4", formatSpeedMbps(123.44))
+    }
+
+    /** Connected tunnel whose gateway download does what [download] says. */
+    private class FailingDownloadBackend(private val download: () -> Double) : SpeedTestBackend {
+        override fun tunnelState() = TunnelState.CONNECTED
+        override fun tunnelStats(): NetworkMetrics? = null
+        override fun gatewayPingMs() = 20L
+        override fun gatewayDownloadMbps(onProgress: (Double, Float) -> Unit): Double = download()
+        override fun gatewayUploadMbps(onProgress: (Double, Float) -> Unit) = 5.0
+        override fun devicePingMs() = 30L
+        override suspend fun deviceDownloadMbps(onProgress: (Double, Float) -> Unit) = 1.0
+        override suspend fun deviceUploadMbps(onProgress: (Double, Float) -> Unit) = 1.0
+    }
+
+    @Test
+    fun anEngineFailureIsShownRawButSanitized() = runBlocking {
+        val engine = SpeedTestEngine(
+            FailingDownloadBackend { throw IllegalStateException("dial 203.0.113.9 failed") }
+        )
+        engine.runSpeedTest(viaGateway = true)
+        val state = engine.testState.value
+
+        assertEquals(SpeedTestStage.FAILED, state.stage)
+        assertEquals(SpeedTestStage.TESTING_DOWNLOAD, state.failedStage)
+        assertEquals(UiText.Raw("dial [ip-redacted] failed"), state.errorMessage)
+        assertEquals(uiText(R.string.speed_detail_gateway_download), state.stageDetail)
+        // The headline finding equals the error, so the screen can skip it.
+        assertEquals(
+            TroubleshootFinding(FindingSeverity.ERROR, UiText.Raw("dial [ip-redacted] failed")),
+            state.findings.first()
+        )
+    }
+
+    @Test
+    fun appFailuresUseTheirOwnTextOrTheFallback() = runBlocking {
+        val empty = SpeedTestEngine(FailingDownloadBackend { 0.0 })
+        empty.runSpeedTest(viaGateway = true)
+        assertEquals(uiText(R.string.speed_download_no_data), empty.testState.value.errorMessage)
+
+        val silent = SpeedTestEngine(FailingDownloadBackend { throw IllegalStateException() })
+        silent.runSpeedTest(viaGateway = true)
+        assertEquals(uiText(R.string.speed_tunnel_download_failed), silent.testState.value.errorMessage)
     }
 }

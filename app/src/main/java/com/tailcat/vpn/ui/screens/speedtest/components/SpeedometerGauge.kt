@@ -18,8 +18,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.tailcat.vpn.R
 import com.tailcat.vpn.core.speedtest.SpeedTestStage
 import com.tailcat.vpn.core.speedtest.formatSpeedMbps
 import com.tailcat.vpn.ui.theme.AccentMint
@@ -141,14 +143,16 @@ fun SpeedometerGauge(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.padding(top = gaugeSize * 0.16f)
         ) {
-            val stageLabel = when (stage) {
-                SpeedTestStage.IDLE -> "Ready"
-                SpeedTestStage.MEASURING_PING -> "Measuring latency"
-                SpeedTestStage.TESTING_DOWNLOAD -> "Download"
-                SpeedTestStage.TESTING_UPLOAD -> "Upload"
-                SpeedTestStage.COMPLETED -> "Complete"
-                SpeedTestStage.FAILED -> "Failed"
-            }
+            val stageLabel = stringResource(
+                when (stage) {
+                    SpeedTestStage.IDLE -> R.string.speed_stage_ready
+                    SpeedTestStage.MEASURING_PING -> R.string.speed_stage_latency
+                    SpeedTestStage.TESTING_DOWNLOAD -> R.string.speed_stage_download
+                    SpeedTestStage.TESTING_UPLOAD -> R.string.speed_stage_upload
+                    SpeedTestStage.COMPLETED -> R.string.speed_stage_complete
+                    SpeedTestStage.FAILED -> R.string.speed_stage_failed
+                }
+            )
             val stageColor = when (stage) {
                 SpeedTestStage.MEASURING_PING,
                 SpeedTestStage.TESTING_DOWNLOAD,
@@ -165,6 +169,7 @@ fun SpeedometerGauge(
                 color = TextPrimary,
                 style = TailcatText.Display
             )
+            // Unit symbol, deliberately not localized.
             Text(text = "Mbps", color = TextMuted, style = TailcatText.Eyebrow)
         }
     }

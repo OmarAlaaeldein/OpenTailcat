@@ -38,14 +38,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.tailcat.vpn.R
 import com.tailcat.vpn.core.model.GatewayProfile
 import com.tailcat.vpn.ui.screens.home.components.TelemetryDisplay
+import com.tailcat.vpn.ui.text.ltr
 import com.tailcat.vpn.ui.theme.AccentMint
 import com.tailcat.vpn.ui.theme.BorderSubtle
 import com.tailcat.vpn.ui.theme.RedDegraded
@@ -74,9 +77,15 @@ fun ProfileSelector(
 
     val shortKey = activeProfile?.let { TelemetryDisplay.shortKey(it.serverPublicKey) }.orEmpty()
     val pillLabel = when {
-        activeProfile == null -> "Add gateway"
-        shortKey.isNotEmpty() -> "${activeProfile.name} · $shortKey"
+        activeProfile == null -> stringResource(R.string.home_add_gateway)
+        // Name and key fingerprint are independent values; the separator stays in code.
+        shortKey.isNotEmpty() -> "${activeProfile.name} · ${ltr(shortKey)}"
         else -> activeProfile.name
+    }
+    val selectorDescription = if (activeProfile != null) {
+        stringResource(R.string.home_profile_selector_desc, activeProfile.name)
+    } else {
+        stringResource(R.string.home_profile_selector_desc_empty)
     }
 
     Row(
@@ -86,11 +95,7 @@ fun ProfileSelector(
             .panel(TailcatShapes.Tile, fill = SurfaceDark)
             .clip(TailcatShapes.Tile)
             .semantics {
-                contentDescription = if (activeProfile != null) {
-                    "Profile, ${activeProfile.name}, Select"
-                } else {
-                    "Profile, No gateway paired, Select"
-                }
+                contentDescription = selectorDescription
             }
             .clickable(role = Role.Button) {
                 if (profiles.isEmpty()) onAddProfile() else showSheet = true
@@ -133,13 +138,13 @@ fun ProfileSelector(
                     .padding(bottom = 28.dp)
             ) {
                 Text(
-                    text = "Gateway profiles",
+                    text = stringResource(R.string.home_profiles_title),
                     style = MaterialTheme.typography.titleMedium,
                     color = TextPrimary
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Select a saved gateway or pair a new token.",
+                    text = stringResource(R.string.home_profiles_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary
                 )
@@ -156,8 +161,14 @@ fun ProfileSelector(
                         }
                         val isSelected = profile.id == activeProfile?.id
                         val keyTag = TelemetryDisplay.shortKey(profile.serverPublicKey)
-                        val regionText = profile.derpRegionId?.let { "Region $it" } ?: "Default relay"
-                        val subtitle = if (keyTag.isNotEmpty()) "$regionText · key $keyTag" else regionText
+                        val regionText = profile.derpRegionId
+                            ?.let { stringResource(R.string.home_region_id, it.toString()) }
+                            ?: stringResource(R.string.home_profile_default_relay)
+                        val subtitle = if (keyTag.isNotEmpty()) {
+                            stringResource(R.string.home_profile_subtitle_with_key, regionText, ltr(keyTag))
+                        } else {
+                            regionText
+                        }
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
@@ -184,7 +195,7 @@ fun ProfileSelector(
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Icon(
                                             imageVector = Icons.Default.Check,
-                                            contentDescription = "Selected",
+                                            contentDescription = stringResource(R.string.home_profile_selected),
                                             tint = AccentMint,
                                             modifier = Modifier.size(16.dp)
                                         )
@@ -206,7 +217,7 @@ fun ProfileSelector(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.QrCode2,
-                                    contentDescription = "Show QR code for ${profile.name}",
+                                    contentDescription = stringResource(R.string.home_profile_show_qr, profile.name),
                                     tint = TextSecondary,
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -219,7 +230,7 @@ fun ProfileSelector(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.DeleteOutline,
-                                    contentDescription = "Delete ${profile.name}",
+                                    contentDescription = stringResource(R.string.home_profile_delete, profile.name),
                                     tint = RedDegraded,
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -242,7 +253,7 @@ fun ProfileSelector(
                 ) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Add gateway")
+                    Text(stringResource(R.string.home_add_gateway))
                 }
             }
         }
@@ -264,26 +275,29 @@ fun DeleteProfileDialog(
     onDismiss: () -> Unit
 ) {
     val keyTag = TelemetryDisplay.shortKey(profile.serverPublicKey)
-    val label = if (keyTag.isNotEmpty()) "${profile.name} ($keyTag)" else profile.name
+    val title = if (keyTag.isNotEmpty()) {
+        stringResource(R.string.home_delete_profile_title_with_key, profile.name, ltr(keyTag))
+    } else {
+        stringResource(R.string.home_delete_profile_title, profile.name)
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = SurfaceElevated,
-        title = { Text("Delete $label?", color = TextPrimary) },
+        title = { Text(title, color = TextPrimary) },
         text = {
             Text(
-                "The token will be removed from this device and cannot be recovered here. " +
-                    "An active connection to this gateway will be disconnected.",
+                stringResource(R.string.home_delete_profile_body),
                 color = TextSecondary
             )
         },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text("Delete", color = RedDegraded, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.common_delete), color = RedDegraded, fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = TextSecondary)
+                Text(stringResource(R.string.common_cancel), color = TextSecondary)
             }
         }
     )

@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="token_invalid_format">Formato de token inválido</string>
+
+    <string name="token_region_embedded">Mapa DERP incorporado</string>
+    <string name="token_region_default">DERP padrão</string>
+    <string name="token_region_id">Região DERP %1$s</string>
+
+    <string name="token_err_empty">o token não pode estar vazio</string>
+    <string name="token_err_too_long">o token excede o comprimento máximo</string>
+    <string name="token_err_edge_whitespace">o token não pode ter espaços no início ou no fim</string>
+    <string name="token_err_interior_whitespace">o token não pode conter espaços internos; remova quebras de linha ou espaços inseridos ao colar</string>
+    <string name="token_err_prefix">o token precisa começar exatamente com o prefixo \"tc\" em minúsculas</string>
+    <string name="token_err_empty_payload">o conteúdo do token não pode estar vazio</string>
+    <string name="token_err_base64_padded">o preenchimento \'=\' do Base64URL é proibido; o upstream exige base64.RawURLEncoding sem preenchimento</string>
+    <string name="token_err_base64_char">caractere inválido no conteúdo Base64URL do token</string>
+    <string name="token_err_base64_length">comprimento inválido de Base64URL sem preenchimento (mod 4 é 1)</string>
+    <string name="token_err_base64_decode">codificação Base64URL inválida</string>
+    <string name="token_err_cbor_too_large">o conteúdo CBOR excede o tamanho máximo</string>
+    <string name="token_err_cbor_malformed">CBOR malformado</string>
+
+    <string name="token_err_unknown_field">campo de token desconhecido</string>
+    <plurals name="token_err_node_key_size">
+        <item quantity="one">a chave pública do nó \'p\' precisa ter exatamente %1$d byte</item>
+        <item quantity="many">a chave pública do nó \'p\' precisa ter exatamente %1$d bytes</item>
+        <item quantity="other">a chave pública do nó \'p\' precisa ter exatamente %1$d bytes</item>
+    </plurals>
+    <string name="token_err_node_key_zero">a chave pública do nó não pode ter todos os bytes zerados</string>
+    <plurals name="token_err_disco_key_size">
+        <item quantity="one">a chave pública disco \'k\' precisa ter exatamente %1$d byte</item>
+        <item quantity="many">a chave pública disco \'k\' precisa ter exatamente %1$d bytes</item>
+        <item quantity="other">a chave pública disco \'k\' precisa ter exatamente %1$d bytes</item>
+    </plurals>
+    <string name="token_err_disco_key_zero">a chave pública disco não pode ter todos os bytes zerados</string>
+    <plurals name="token_err_psk_size">
+        <item quantity="one">a chave pré-compartilhada \'q\' precisa ter exatamente %1$d byte</item>
+        <item quantity="many">a chave pré-compartilhada \'q\' precisa ter exatamente %1$d bytes</item>
+        <item quantity="other">a chave pré-compartilhada \'q\' precisa ter exatamente %1$d bytes</item>
+    </plurals>
+    <string name="token_err_psk_zero">a chave pré-compartilhada não pode ter todos os bytes zerados</string>
+    <string name="token_err_region_id_type">o ID de região \'i\' precisa ser um inteiro positivo</string>
+    <string name="token_err_region_id_range">o ID de região \'i\' precisa estar no intervalo 1..65535</string>
+    <string name="token_err_legacy_region_range">região numérica antiga \'r\' fora do intervalo</string>
+    <string name="token_err_region_array_empty">a matriz de regiões incorporada \'r\' não pode estar vazia</string>
+    <string name="token_err_structured_region">Região estruturada inválida</string>
+    <string name="token_err_region_type">a região \'r\' precisa ser um inteiro (antigo) ou uma matriz de regiões DERP</string>
+    <string name="token_err_exp_type">o carimbo de data/hora de expiração precisa ser um inteiro</string>
+    <string name="token_err_exp_range">carimbo de data/hora de expiração fora do intervalo</string>
+    <string name="token_err_iat_type">o carimbo de data/hora de emissão precisa ser um inteiro</string>
+    <string name="token_err_iat_range">carimbo de data/hora de emissão fora do intervalo</string>
+    <string name="token_err_missing_node_key">falta a chave pública do nó \'p\', que é obrigatória</string>
+    <string name="token_err_exp_before_iat">o carimbo de data/hora de expiração não pode ser anterior ao de emissão</string>
+    <string name="token_err_synthetic_disco">chave disco sintética igual à chave pública do nó é proibida</string>
+    <string name="token_err_expired">o token de conexão expirou</string>
+    <string name="token_err_numeric_r_with_disco">tokens oficiais com chave disco precisam usar \'i\' ou \'r\' estruturado, não \'r\' numérico</string>
+    <string name="token_err_legacy_reissue">o esquema antigo de token com r numérico não tem chave disco separada; é necessária uma nova emissão</string>
+    <string name="token_err_missing_disco_key">falta a chave disco \'k\', obrigatória no token oficial</string>
+    <string name="token_err_missing_region">falta a especificação de região (nem \'i\' nem um \'r\' válido presente)</string>
+    <string name="token_err_derp_wire_type">o campo DERP incorporado tem um tipo de codificação upstream inválido</string>
+
+    <string name="token_err_region_entry_not_map">a entrada de região incorporada precisa ser um mapa</string>
+    <string name="token_err_region_unknown_field">a região incorporada tem um campo desconhecido</string>
+    <string name="token_err_region_id_invalid_type">ID de região inválido na região incorporada</string>
+    <string name="token_err_region_id_invalid">a região incorporada tem um ID de região inválido</string>
+    <string name="token_err_region_nodes_empty">a região incorporada tem uma matriz de nós vazia</string>
+    <string name="token_err_node_not_map">o nó DERP incorporado precisa ser um mapa</string>
+    <string name="token_err_node_insecure">InsecureForTests é proibido no nó DERP incorporado</string>
+    <string name="token_err_node_unknown_field">o nó DERP incorporado tem um campo desconhecido</string>
+    <string name="token_err_node_missing_host">falta o HostName \'h\', obrigatório no nó DERP incorporado</string>
+
+    <string name="token_derp_label_hostname">nome do host</string>
+    <string name="token_err_endpoint_non_ascii">%1$s do DERP incorporado contém caracteres não ASCII</string>
+    <string name="token_err_endpoint_none">%1$s do DERP incorporado não pode ser \"none\"</string>
+    <string name="token_err_endpoint_loopback_name">%1$s do DERP incorporado é um nome de loopback</string>
+    <string name="token_err_endpoint_colon">%1$s do DERP incorporado contém \':\' sem ser um IP válido</string>
+    <string name="token_err_endpoint_embeds_ip">%1$s do DERP incorporado contém um endereço IP</string>
+    <string name="token_err_endpoint_loopback">%1$s do DERP incorporado é um endereço de loopback</string>
+    <string name="token_err_endpoint_unspecified">%1$s do DERP incorporado não está especificado</string>
+    <string name="token_err_endpoint_link_local">%1$s do DERP incorporado é um endereço link-local</string>
+    <string name="token_err_endpoint_multicast">%1$s do DERP incorporado é um endereço multicast</string>
+    <string name="token_err_endpoint_ipv4_compatible">%1$s do DERP incorporado usa IPv6 compatível com IPv4, que está obsoleto</string>
+    <string name="token_err_endpoint_local_nat64">%1$s do DERP incorporado usa NAT64 de uso local</string>
+
+    <string name="token_cbor_eof">EOF inesperado</string>
+    <string name="token_cbor_length_overflow">estouro de comprimento</string>
+    <string name="token_cbor_indefinite">CBOR de comprimento indefinido é proibido</string>
+    <string name="token_cbor_reserved_info">informação de comprimento reservada: %1$s</string>
+    <string name="token_cbor_not_map">esperado um mapa CBOR de nível superior (major 5), recebido %1$s</string>
+    <string name="token_cbor_indefinite_map">mapa de comprimento indefinido é proibido</string>
+    <string name="token_cbor_too_many_entries">entradas de mapa em excesso</string>
+    <string name="token_cbor_key_not_text">a chave do mapa precisa ser uma text string</string>
+    <string name="token_cbor_key_too_long">o comprimento da chave do mapa excede o limite</string>
+    <string name="token_cbor_duplicate_key">chave de mapa duplicada no token</string>
+    <string name="token_cbor_unknown_field">campo de token desconhecido ou alias</string>
+    <plurals name="token_cbor_trailing">
+        <item quantity="one">%1$d byte sobrando após o mapa CBOR</item>
+        <item quantity="many">%1$d bytes sobrando após o mapa CBOR</item>
+        <item quantity="other">%1$d bytes sobrando após o mapa CBOR</item>
+    </plurals>
+    <string name="token_cbor_invalid_utf8_text">a text string CBOR não é UTF-8 válido</string>
+    <string name="token_cbor_invalid_utf8_key">a chave do mapa aninhado não é UTF-8 válido</string>
+    <string name="token_cbor_depth">profundidade de recursão excedida</string>
+    <string name="token_cbor_indefinite_items">itens de comprimento indefinido são proibidos</string>
+    <string name="token_cbor_bytes_too_long">byte string longa demais</string>
+    <string name="token_cbor_text_too_long">text string longa demais</string>
+    <string name="token_cbor_array_too_large">matriz grande demais</string>
+    <string name="token_cbor_nested_map_too_large">mapa aninhado grande demais</string>
+    <string name="token_cbor_nested_key_not_text">a chave aninhada precisa ser uma text string</string>
+    <string name="token_cbor_nested_key_too_long">a chave do mapa aninhado excede o comprimento máximo</string>
+    <string name="token_cbor_nested_key_overrun">a chave aninhada excede os bytes CBOR restantes</string>
+    <string name="token_cbor_nested_duplicate">chave duplicada no mapa aninhado</string>
+    <string name="token_cbor_float">números de ponto flutuante são proibidos</string>
+    <string name="token_cbor_simple_value">simple value não suportado: %1$s</string>
+    <string name="token_cbor_major_type">major type não suportado: %1$s</string>
+
+    <string name="dns_err_empty">O IP do servidor DNS não pode estar vazio</string>
+    <string name="dns_err_plain_ip">Insira um IP numérico simples, sem colchetes, portas, caminhos, zonas ou prefixos CIDR</string>
+    <string name="dns_err_no_port">Insira um IP numérico simples, sem portas, caminhos, zonas ou prefixos CIDR</string>
+    <string name="dns_err_domain">Nomes de domínio não podem ser usados como IP de servidor DNS</string>
+    <string name="dns_err_format">Formato de endereço IP inválido</string>
+    <string name="dns_err_ipv4_octet_count">O endereço IPv4 precisa ter exatamente 4 octetos</string>
+    <string name="dns_err_ipv4_octet_invalid">Octeto inválido no endereço IPv4: \'%1$s\'</string>
+    <string name="dns_err_ipv4_octet_non_numeric">Octeto não numérico: \'%1$s\'</string>
+    <string name="dns_err_ipv4_leading_zero">Zeros à esquerda não são permitidos em octetos IPv4</string>
+    <string name="dns_err_ipv4_octet_range">Octeto fora do intervalo (0-255): %1$s</string>
+    <string name="dns_err_this_network">0.0.0.0/8 não pode ser usado como servidor DNS</string>
+    <string name="dns_err_loopback">Um endereço de loopback não pode ser usado como servidor DNS do túnel</string>
+    <string name="dns_err_multicast">Um endereço multicast não pode ser usado como servidor DNS</string>
+    <string name="dns_err_reserved">Um endereço IPv4 reservado não pode ser usado como servidor DNS</string>
+    <string name="dns_err_private">Um endereço privado %1$s não pode ser usado como servidor DNS do túnel (o gateway rejeita destinos privados)</string>
+    <string name="dns_err_cgnat">Um endereço NAT de operadora 100.64.0.0/10 não pode ser usado como servidor DNS do túnel</string>
+    <string name="dns_err_link_local">Um endereço link-local 169.254.0.0/16 não pode ser usado como servidor DNS</string>
+    <string name="dns_err_special_purpose">Um endereço IPv4 de uso especial não pode ser usado como servidor DNS</string>
+    <string name="dns_err_documentation_ipv4">Um endereço IPv4 de documentação não pode ser usado como servidor DNS</string>
+    <string name="dns_err_ipv6_format">Formato de endereço IPv6 inválido</string>
+    <string name="dns_err_ipv6_unspecified">:: não pode ser usado como servidor DNS</string>
+    <string name="dns_err_ipv6_loopback">O loopback IPv6 (::1) não pode ser usado como servidor DNS do túnel</string>
+    <string name="dns_err_ipv6_multicast">Um endereço multicast IPv6 não pode ser usado como servidor DNS</string>
+    <string name="dns_err_ipv6_link_local">Um endereço link-local IPv6 não pode ser usado como servidor DNS</string>
+    <string name="dns_err_ipv6_unique_local">Um endereço local único IPv6 não pode ser usado como servidor DNS</string>
+    <string name="dns_err_ipv6_site_local">Um endereço site-local IPv6 não pode ser usado como servidor DNS</string>
+    <string name="dns_err_ipv4_compatible">Um endereço IPv6 compatível com IPv4 não pode ser usado como servidor DNS</string>
+    <string name="dns_err_discard_only">Um endereço de descarte 100::/64 não pode ser usado como servidor DNS</string>
+    <string name="dns_err_documentation_ipv6">Um endereço de documentação %1$s não pode ser usado como servidor DNS</string>
+    <string name="dns_err_6to4">Um endereço 6to4 2002::/16 não pode ser usado como servidor DNS</string>
+    <string name="dns_err_teredo">Um endereço Teredo 2001::/32 não pode ser usado como servidor DNS</string>
+    <string name="dns_err_local_nat64">Um endereço NAT64 de uso local 64:ff9b:1::/48 não pode ser usado como servidor DNS</string>
+    <string name="dns_gateway_no_ipv6">O servidor DNS %1$s é IPv6, mas este gateway não tem internet IPv6. Use um servidor DNS IPv4, como 1.1.1.1.</string>
+
+    <string name="qr_invalid_dimensions">Dimensões da imagem QR inválidas</string>
+    <string name="qr_not_found">Nenhum código QR encontrado na imagem.</string>
+    <string name="qr_exactly_one">A imagem precisa conter exatamente um código QR.</string>
+    <string name="qr_not_from_picker">A imagem precisa vir do seletor de imagens.</string>
+    <string name="qr_cannot_open">Não foi possível abrir a imagem QR.</string>
+    <string name="qr_unsupported_image">Este arquivo não é uma imagem compatível.</string>
+    <string name="qr_too_many_pixels">A imagem tem pixels demais. Use uma imagem menor ou uma captura de tela do código QR.</string>
+    <string name="qr_too_large_for_device">A imagem é grande demais para ser lida neste dispositivo.</string>
+    <string name="qr_file_too_large">A imagem QR é grande demais (máximo de 16 MB).</string>
+    <string name="qr_cannot_decode">Não foi possível decodificar a imagem QR.</string>
+    <string name="qr_cannot_resize">Não foi possível redimensionar a imagem QR com segurança.</string>
+
+    <string name="profile_unreadable">Não é possível descriptografar os gateways salvos agora, então eles não foram alterados. Reinicie o app; se o problema continuar, limpe o armazenamento dele nas configurações do Android e pareie novamente.</string>
+    <string name="profile_invalid_dns">Resolvedor DNS inválido: %1$s</string>
+    <string name="profile_token_expired_on">Este token de gateway expirou em %1$s</string>
+    <string name="profile_token_legacy">O esquema antigo de token não tem chave disco separada; é necessária uma nova emissão</string>
+    <string name="profile_token_empty">O token de conexão não pode estar vazio</string>
+    <string name="profile_save_failed">Não foi possível salvar o perfil de gateway com segurança</string>
+    <string name="profile_select_failed">O gateway foi salvo, mas não pôde ser selecionado</string>
+    <string name="profile_not_found">Perfil não encontrado</string>
+    <string name="profile_dns_save_failed">Não foi possível salvar as configurações de DNS com segurança</string>
+</resources>

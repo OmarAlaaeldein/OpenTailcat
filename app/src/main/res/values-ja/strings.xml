@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_service_desc">OpenTailcat VPN 接続</string>
+    <string name="vpn_channel_name">VPN ステータス</string>
+    <string name="vpn_channel_desc">接続ステータスと通信量の統計</string>
+    <string name="share_channel_name">接続の共有</string>
+    <string name="share_channel_desc">このスマートフォンが接続を共有している間に表示されます</string>
+    <string name="share_alert_channel_name">共有リクエスト</string>
+    <string name="share_alert_channel_desc">デバイスが接続をリクエストしたときに通知します</string>
+    <string name="common_cancel">キャンセル</string>
+    <string name="common_close">閉じる</string>
+    <string name="common_delete">削除</string>
+    <string name="common_retry">再試行</string>
+    <string name="common_back">戻る</string>
+    <string name="common_off">オフ</string>
+    <string name="common_unknown">不明</string>
+    <string name="common_request_failed">リクエストに失敗しました。</string>
+    <plurals name="common_devices">
+        <item quantity="other">%d 台のデバイス</item>
+    </plurals>
+</resources>
